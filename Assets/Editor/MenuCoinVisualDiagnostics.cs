@@ -42,7 +42,8 @@ public static class MenuCoinVisualDiagnostics
             var s=CardPlaySettings.Load();Check(s.highlightColor==s.enemyHighlightColor&&s.auraColor==s.enemyAuraColor&&s.rippleColor==s.enemyRippleColor&&s.backdropColor==s.enemyBackdropColor&&s.shadowColor==s.enemyShadowColor,"Enemy/player colors differ");
             var coin=Resources.Load<CoinTossSettings>("TCardCoin/CoinTossSettings");var apex=CoinTossMotion.EvaluateShadow(coin,CoinTossMotion.Evaluate(coin,coin.flightPortion*.5f,false));var end=CoinTossMotion.EvaluateShadow(coin,CoinTossMotion.Evaluate(coin,1,false));
             Check(apex.opacity<end.opacity&&apex.radii.x>end.radii.x&&apex.radii.y>end.radii.y,"Shadow does not soften/fade in flight");
-            Check(Mathf.Abs(end.center.y-(924*coin.restingHeightFromTop+coin.positionOffset.y+coin.endDiameter*coin.overallScale*.5f+coin.shadowOffset.y))<.001f,"Wrong shadow landing position/size");
+            float shadowY=924*coin.restingHeightFromTop+coin.positionOffset.y+(coin.useTarotMotion?coin.shadowOffset.y*coin.overallScale:coin.endDiameter*coin.overallScale*.5f+coin.shadowOffset.y);
+            Check(Mathf.Abs(end.center.y-shadowY)<.001f,"Wrong shadow landing position/size");
             Check(!ShaderUtil.ShaderHasError(coin.coinShader),"Coin shader failed");Capture("main-menu");
         }catch(Exception e){failure=e.ToString();}
         if(failure!=null){Finish("FAIL: "+failure);yield break;}

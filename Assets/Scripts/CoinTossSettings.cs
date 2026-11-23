@@ -1,8 +1,58 @@
 using UnityEngine;
+using TMPro;
 
 [CreateAssetMenu(menuName = "T-card/Coin Toss Settings", fileName = "CoinTossSettings")]
 public sealed class CoinTossSettings : ScriptableObject
 {
+    [Header("Tarot Coin / AE motion and lighting")]
+    public bool useTarotMotion;
+    public TMP_FontAsset resultFont;
+    public Font resultSourceFont;
+    [Tooltip("The front (Justice) result means FIRST. Reverse (Wheel) means SECOND.")]
+    public bool justiceMeansFirst = true;
+    [Min(.1f)] public float cameraDistance = 640f;
+    [Range(0f, .8f)] public float depthStrength = .578125f;
+    [Range(0f, .2f)] public float apexSlowdown = .095f;
+    [Range(0f, .3f)] public float launchProgress = .06f;
+    [Min(0f)] public float settlingDamping = 7.5f;
+    [Min(.1f)] public float settlingFrequency = 4.1f;
+    [Min(0f)] public float settlingDelay = .33f;
+    [Min(.01f)] public float resultFadeSeconds = .18f;
+    [Min(.01f)] public float exitSeconds = .55f;
+    [Range(.05f, 1f)] public float collapsePortion = .31f;
+    public Vector2 resultOffset = new Vector2(0,100);
+    public Color resultColor = new Color(.15f,.14f,.12f,1);
+    [Min(8)] public float resultFontSize = 20.8f;
+    [Header("Result visibility / 文字の縁と影")]
+    public Color resultOutlineColor = new Color(1f,.98f,.9f,1f);
+    [Range(0f,.4f)] public float resultOutlineWidth = .11f;
+    [Range(0f,.5f)] public float resultOutlineSoftness = .035f;
+    [Range(0f,1f)] public float resultTextGlow = .65f;
+    [Range(0f,.4f)] public float resultTextFaceDilate = .12f;
+    [Range(0f,.6f)] public float resultTextHaloSpread = .26f;
+    [Range(.1f,1f)] public float resultTextHaloSoftness = .9f;
+    public Color resultTextShadowColor = new Color(.015f,.02f,.03f,.75f);
+    [Range(0f,1f)] public float resultTextShadowSoftness = .4f;
+    [Header("Result coin highlight / 結果表示と同時に発光")]
+    public Color resultCoinHighlightColor = new Color(1f,.96f,.82f,1f);
+    [Min(.01f)] public float resultCoinHighlightFadeIn = .1f;
+    [Range(0f,2f)] public float resultCoinHighlightStrength = .55f;
+    [Range(0f,2f)] public float resultCoinRimStrength = .7f;
+    [Range(0f,2f)] public float resultCoinHaloStrength = .32f;
+    [Min(.1f)] public float resultCoinHaloSpread = 10f;
+    public float ResultHighlightAt(float seconds) => Mathf.SmoothStep(0,1,Mathf.Clamp01((seconds-ResultStart)/Mathf.Max(.01f,resultCoinHighlightFadeIn)));
+
+    [Range(0f,1f)] public float reflectionStrength = 1f;
+    [Range(.01f,1f)] public float reflectionWidth = .247f;
+    [Range(0f,1f)] public float reflectionEdgeStrength = .06f;
+    [Range(0f,.3f)] public float reflectionFill = .03f;
+    public Color reflectionColor = new Color(1,.945f,.84f,1);
+    [Range(0f,2f)] public float exitLightStrength = 1f;
+    [Min(1)] public float exitLightWidth = 176f;
+    public Color exitLightColor = new Color(1,.94f,.8f,1);
+    public float ResultStart => Mathf.Max(.1f,duration) + Mathf.Max(0,settlingDelay);
+    public float ExitStart => ResultStart + Mathf.Max(.01f,resultFadeSeconds) + Mathf.Max(0,resultHoldSeconds);
+    public float TotalSeconds => ExitStart + Mathf.Max(.01f,exitSeconds);
     [Header("Design / デザイン")]
     public Texture2D butterflyTexture;
     public Texture2D moonTexture;
@@ -56,7 +106,7 @@ public sealed class CoinTossSettings : ScriptableObject
     [Tooltip("着地位置からの影オフセット。Yは下向き (432×924基準)")]
     public Vector2 shadowOffset = new Vector2(8,4);
     [Range(.1f,1.5f)] public float shadowWidthRatio = .7f;
-    [Range(.01f,.3f)] public float shadowHeightRatio = .085f;
+    [Range(.01f,1.5f)] public float shadowHeightRatio = .085f;
     [Range(.2f,3f)] public float shadowSoftness = 1f;
     [Range(0,1)] public float airborneShadowFade = .6f;
     [Range(0,1)] public float contactShadowStrength = .3f;

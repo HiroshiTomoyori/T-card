@@ -14,6 +14,10 @@ public sealed class LiquidResourceSettings : ScriptableObject
     public Vector2 numberOffset = new Vector2(60.34f,22.63f);
     [Min(.1f)] public float separatorWidth = 3.33f;
     [Min(0)] public float numberGlow = 1;
+    [Tooltip("数字とスラッシュの縁の影。グローの色とは独立して調整します")]
+    public Color numberShadowColor = new Color(.12f, .08f, .23f, 1f);
+    [Range(0, 1)] public float numberShadowStrength = .85f;
+    [Range(0, .2f)] public float numberShadowWidth = .055f;
     public bool behindHand = true;
     [Min(10)] public float fontSize = 90.51f;
     public Color numberColor = Color.white;

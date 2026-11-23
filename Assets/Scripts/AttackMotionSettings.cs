@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 [CreateAssetMenu(menuName="T-card/Attack Motion Settings")]
 public sealed class AttackMotionSettings : ScriptableObject
 {
@@ -30,6 +30,18 @@ public sealed class AttackMotionSettings : ScriptableObject
     [Min(0)] public float hitShake=3;
     [Min(0)] public float hitShakeFrequency=84;
     [Min(0)] public float hitShakeDecay=14;
+    [Header("Screen shake / 命中時の画面の揺れ・720px幅基準")]
+    public bool screenShakeEnabled = true;
+    public bool screenShakeOnWalls = true;
+    [Min(0), Tooltip("攻撃方向への最初の衝撃の強さ")]
+    public float screenShakeStrength = 17.6f;
+    [Min(0)] public float screenShakeSideways = 3.2f;
+    [Min(.01f)] public float screenShakeDuration = .30f;
+    [Min(1), Tooltip("跳ね返りの角周波数。83で短く鋭い揺れ")]
+    public float screenShakeFrequency = 83f;
+    [Min(.1f)] public float screenShakeDecay = 2.4f;
+    [Range(0f, .15f), Tooltip("衝撃時の追加ズーム。画面端の隙間も抑える")]
+    public float screenShakeZoom = .055f;
     [Header("Glow / 実行中の発光")]
     public Color attackerColor=new Color(.322f,.878f,.82f,1);
     public Color targetColor=new Color(.8392f,.2196f,.3137f,1);

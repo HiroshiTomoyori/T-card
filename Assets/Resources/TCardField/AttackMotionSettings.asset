@@ -14,15 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   speed: 1
   liftDuration: 0.22
-  anticipationDuration: 0.33
-  lungeDuration: 0.09
-  impactPause: 0.01
+  anticipationDuration: 0.365
+  lungeDuration: 0.055
+  impactPause: 0.04
   returnDuration: 0.2
   beforeLand: 0.03
   landDuration: 0.2
   finishDuration: 0.27
   liftDistance: 22.4
-  lungeDistance: 80
+  lungeDistance: 99.2
   floatingScale: 1.16
   lungeZoom: 1.07
   defenderMotion: 1
@@ -31,7 +31,7 @@ MonoBehaviour:
   defenderLiftDistance: 11.2
   defenderLungeDistance: 20.8
   defenderFloatingScale: 1.08
-  defenderRecoilDistance: 13.6
+  defenderRecoilDistance: 35.2
   defenderRecoilDuration: 0.3
   hitShake: 3
   hitShakeFrequency: 84
@@ -64,3 +64,11 @@ MonoBehaviour:
   wallZoneHighlightScale: 1.2
   wallPadding: 12
   sortingOffset: 140
+  screenShakeEnabled: 1
+  screenShakeOnWalls: 1
+  screenShakeStrength: 14.96
+  screenShakeSideways: 2.72
+  screenShakeDuration: 0.3
+  screenShakeFrequency: 83
+  screenShakeDecay: 2.4
+  screenShakeZoom: 0.04675

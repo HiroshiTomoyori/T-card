@@ -41,17 +41,22 @@ public class GameFlowManager : MonoBehaviour
         if (coinTossPanel != null)
             coinTossPanel.SetActive(false);
 
+        // Tarot coin already includes the result and its hold/disappearance.
+        var coinSettings=Resources.Load<CoinTossSettings>("TCardCoin/CoinTossSettings");
+        if(coinSettings==null||!coinSettings.useTarotMotion)
+        {
         // 3. 先攻後攻表示
         if (turnResultPanel != null)
             turnResultPanel.SetActive(true);
 
         if (turnResultText != null)
-            turnResultText.text = PlayerFirst ? "先攻" : "後攻";
+            turnResultText.text = PlayerFirst ? "First" : "Second";
 
         yield return new WaitForSeconds(1.0f);
 
         if (turnResultPanel != null)
             turnResultPanel.SetActive(false);
+        }
 
         // 4. 山札シャッフル
         if (deckShuffle != null)

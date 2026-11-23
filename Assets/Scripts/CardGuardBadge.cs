@@ -165,7 +165,7 @@ public sealed class CardGuardBadge : MonoBehaviour
             if (outline == null && focusGlow > 0f)
                 outline = CreateEffect("Shield contour glow", 1.65f, out outlineMaterial);
             UpdateEffect(outline, outlineMaterial, settings.guardRippleColor, focusGlow,
-                new Vector4(wavePhase, 1f, 1f, pulse));
+                new Vector4(wavePhase, 1f, settings.guardIdleGlowSpread, pulse));
 
             float rippleStrength = settings.guardRippleStrength * focus;
             float sparkleStrength = settings.guardSparkleStrength * focus;
@@ -174,7 +174,7 @@ public sealed class CardGuardBadge : MonoBehaviour
             if (ripple != null)
                 SetEffectExtent(ripple.rectTransform, 1.65f * settings.guardRippleSize / 1.4f);
             UpdateEffect(ripple, rippleMaterial, settings.guardRippleColor, rippleStrength,
-                new Vector4(wavePhase, 2f, 1f, sparkleStrength));
+                new Vector4(wavePhase, 2f, settings.guardIdleGlowSpread, sparkleStrength));
         }
 
         static void UpdateEffect(RawImage effect, Material material, Color color, float strength, Vector4 parameters)

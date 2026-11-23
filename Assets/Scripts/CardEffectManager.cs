@@ -64,7 +64,7 @@ public partial class CardEffectManager :
         }
     }
 
-    void ResolveOnSummon(CardController card, bool isShieldTrigger, bool isEnemy, bool skipDeckEffects=false)
+    void ResolveOnSummon(CardController card, bool isShieldTrigger, bool isEnemy, bool skipDeckEffects=false, bool skipDiscardEffect=false)
     {
         if (card == null)
         {
@@ -172,11 +172,12 @@ public partial class CardEffectManager :
                     break;
 
                 case EffectType.DiscardEnemyHand:
+                    if (skipDiscardEffect) break;
                     if (handDealer != null)
                     {
                         Debug.Log(
                             "効果発動：" +
-                            "相手手札を1枚選んで破棄"
+                            "相手手札をランダムに1枚破棄"
                         );
 
                         handDealer
@@ -192,6 +193,7 @@ public partial class CardEffectManager :
                     break;
 
                 case EffectType.RecoverWall:
+                    if(skipDeckEffects)break;
                     if (handDealer != null)
                     {
                         Debug.Log(

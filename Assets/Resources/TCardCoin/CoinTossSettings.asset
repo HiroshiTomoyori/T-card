@@ -12,41 +12,88 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 29daa46a21d74bdf9d9a90506ef91731, type: 3}
   m_Name: CoinTossSettings
   m_EditorClassIdentifier: 
-  butterflyTexture: {fileID: 2800000, guid: 4b7e11e021884ce8bd54fea02a50a7f5, type: 3}
-  moonTexture: {fileID: 2800000, guid: 31ecf64a31f5427fb702d252b4ca2ce7, type: 3}
+  useTarotMotion: 1
+  resultFont: {fileID: 0}
+  resultSourceFont: {fileID: 12800000, guid: 16e23fb9f126400095986f205ffa25cf, type: 3}
+  justiceMeansFirst: 1
+  cameraDistance: 640
+  depthStrength: 0.578125
+  apexSlowdown: 0.095
+  launchProgress: 0
+  settlingDamping: 7.5
+  settlingFrequency: 4.1
+  settlingDelay: 0.33
+  resultFadeSeconds: 0.18
+  exitSeconds: 0.55
+  collapsePortion: 0.31
+  resultOffset: {x: 0, y: 125}
+  resultColor: {r: 0.15, g: 0.14, b: 0.12, a: 1}
+  resultFontSize: 60
+  reflectionStrength: 1
+  reflectionWidth: 0.247
+  reflectionEdgeStrength: 0.06
+  reflectionFill: 0.03
+  reflectionColor: {r: 1, g: 0.945, b: 0.84, a: 1}
+  exitLightStrength: 1
+  exitLightWidth: 100
+  exitLightColor: {r: 1, g: 0.94, b: 0.8, a: 1}
+  butterflyTexture: {fileID: 2800000, guid: 390b98aea3254492a6daa038ab0022b3, type: 3}
+  moonTexture: {fileID: 2800000, guid: 91ade7fe4cd64159817f2e6ada1f0312, type: 3}
   coinShader: {fileID: 4800000, guid: 53ebfbb472dc488f8c0937c4dff47757, type: 3}
-  butterflyUV: {x: 0.016746411, y: 0.025518341, z: 0.96411484, w: 0.95614034}
-  moonUV: {x: 0.023125997, y: 0.03030303, z: 0.94896334, w: 0.94896334}
-  coinTint: {r: 0.9811321, g: 0.9568634, b: 0.7821289, a: 1}
-  brightness: 1.573
+  butterflyUV: {x: 0.014322917, y: 0.013020833, z: 0.9713542, w: 0.9739583}
+  moonUV: {x: 0.014322917, y: 0.013020833, z: 0.9713542, w: 0.9739583}
+  coinTint: {r: 1, g: 1, b: 1, a: 1}
+  brightness: 1
   saturation: 1
   sheen: 0.09
   backgroundDim: 0.059
-  overallScale: 0.2
-  startDiameter: 180
-  endDiameter: 224
-  perspectiveStrength: 0.43
-  positionOffset: {x: 0, y: -100}
-  restingHeightFromTop: 0.59
-  jumpHeight: 100
-  lateralDrift: 10
-  duration: 1.5
+  overallScale: 0.35
+  startDiameter: 118.4
+  endDiameter: 118.4
+  perspectiveStrength: 0.578125
+  positionOffset: {x: 0, y: -20}
+  restingHeightFromTop: 0.5
+  jumpHeight: 25.6
+  lateralDrift: 0
+  duration: 0.96
   playbackSpeed: 1
-  resultHoldSeconds: 0.9
+  resultHoldSeconds: 0.72
   useUnscaledTime: 1
   flightPortion: 0.82
   spinPortion: 0.91
-  fullRotations: 4
-  initialFlipDegrees: 12
+  fullRotations: 1
+  initialFlipDegrees: 48
   brakingStart: 0.83
   initialRollDegrees: -12
-  rollSwayDegrees: 5
-  bounceHeight: 15
-  settlingWobbleDegrees: 7
-  thicknessRatio: 0.0807
-  edgeDark: {r: 0.39607844, g: 0.27058825, b: 0.10980392, a: 1}
-  edgeLight: {r: 0.77254903, g: 0.5607843, b: 0.25490195, a: 1}
-  edgeHighlight: {r: 0.9372549, g: 0.76862746, b: 0.43529412, a: 1}
-  reedingSpacing: 5
+  rollSwayDegrees: 0
+  bounceHeight: 0
+  settlingWobbleDegrees: 20.142
+  thicknessRatio: 0.052
+  edgeDark: {r: 0.28, g: 0.2212, b: 0.14, a: 1}
+  edgeLight: {r: 0.58, g: 0.4582, b: 0.29, a: 1}
+  edgeHighlight: {r: 0.78, g: 0.66, b: 0.46, a: 1}
+  reedingSpacing: 1.6
   reedingStrength: 0.55
-  shadowOpacity: 0.45
+  shadowOpacity: 0.28
+  shadowColor: {r: 0, g: 0, b: 0, a: 1}
+  shadowOffset: {x: 0, y: 16}
+  shadowWidthRatio: 1
+  shadowHeightRatio: 0.966
+  shadowSoftness: 1
+  airborneShadowFade: 0.8214286
+  contactShadowStrength: 0
+  resultOutlineColor: {r: 1, g: 0.98, b: 0.9, a: 1}
+  resultOutlineWidth: 0.012
+  resultOutlineSoftness: 0.025
+  resultTextGlow: 0.65
+  resultTextShadowColor: {r: 0.015, g: 0.02, b: 0.03, a: 0.75}
+  resultTextShadowSoftness: 0.4
+  resultCoinHighlightColor: {r: 1, g: 0.96, b: 0.82, a: 1}
+  resultCoinHighlightFadeIn: 0.1
+  resultCoinHighlightStrength: 0.38
+  resultCoinRimStrength: 0.7
+  resultCoinHaloStrength: 0.32
+  resultCoinHaloSpread: 10
+  resultTextFaceDilate: 0.12
+  resultTextHaloSpread: 0.26
+  resultTextHaloSoftness: 0.9

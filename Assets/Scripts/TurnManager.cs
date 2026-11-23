@@ -3842,6 +3842,7 @@ void FreezeBattleAtResult()
 
 void OnDestroy()
 {
+    CloseEnemyHandChoice();
     if (enemyHandChoiceOverlay != null) Destroy(enemyHandChoiceOverlay.gameObject);
     if (handLimitChoiceOverlay != null) Destroy(handLimitChoiceOverlay.gameObject);
     if (playerDecisionOverlay != null) Destroy(playerDecisionOverlay.gameObject);
@@ -4262,6 +4263,7 @@ public partial class TurnManager
         decision = default;
         if (IsChoosingEnemyHand)
         {
+            if (!enemyHandReady) return false;
             decision = new PendingDecision(TimedDecision.EnemyHand, enemyHandChoiceTimer, enemyHandChoiceBody,
                 "enemy-hand:" + enemyHandChoiceRevision, "CHOOSE HAND");
             return true;
@@ -4603,7 +4605,7 @@ public partial class TurnManager
             : anchor != null ? anchor.position : parent.TransformPoint(parent.rect.center);
         Vector3 local = parent.InverseTransformPoint(point);
         if (enemyHandTimer && enemyHandChoiceBody != null)
-            local = parent.InverseTransformPoint(enemyHandChoiceBody.TransformPoint(new Vector3(0f, -205f, 0f)));
+            local = parent.InverseTransformPoint(enemyHandChoiceBody.GetChild(0).TransformPoint(new Vector3(0f, -38f, 0f)));
         else if (handLimitTimer)
             local = parent.InverseTransformPoint(handLimitChoiceBody.TransformPoint(new Vector3(0f, -262f, 0f)));
         else local += (Vector3)decision.rule.offset;
@@ -4951,14 +4953,15 @@ public partial class TurnManager
         float pulse = Mathf.Lerp(settings.minimumPulse, 1f, .5f - .5f * Mathf.Cos(phase));
         Camera camera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
         int count = 0;
-        AddFocus(playerDecisionCard, playerDecisionGlowStrength);
+        if (playerDecisionCard == null || playerDecisionCard.GetComponent<CardDrag>()?.IsAwaitingPlayConfirmation != true)
+            AddFocus(playerDecisionCard, playerDecisionGlowStrength);
         AddFocus(playerDecisionSecondCard, 1f);
         var shade = new Color(0f, 0f, 0f, .18f);
         playerDecisionFocus.enabled = count > 0;
         playerDecisionOverlay.GetComponent<Image>().color = count > 0 ? Color.clear : ConfirmationTheme.Load().StrengthenLowlight(shade);
         if (count > 0)
             playerDecisionFocus.Configure(this, settings, playerDecisionBoxes, playerDecisionColors,
-                playerDecisionFlags, count, 1f, captureInput: false, lowlight: shade);
+                playerDecisionFlags, count, 1f, captureInput: false, confirmation: 1f, lowlight: shade);
 
         void AddFocus(CardController card, float strength)
         {
@@ -5014,104 +5017,274 @@ public partial class TurnManager
 {
     RectTransform enemyHandChoiceOverlay;
     RectTransform enemyHandChoiceBody;
-    int enemyHandChoiceRevision;
+    CanvasGroup enemyHandSource;
+    float enemyHandSourceAlpha, enemyHandOpen;
+    bool enemyHandReady;
+    int enemyHandChoiceRevision, enemyDiscardIndex;
+    CardData enemyDiscardCard;
+    bool enemyDiscardSourceIsEnemy;
+    CardController playerDiscardTarget;
+    readonly List<CardController> playerDiscardHand = new List<CardController>();
+    readonly List<Button> enemyHandOptions = new List<Button>();
+    readonly List<Vector2> enemyHandOriginCenters = new List<Vector2>();
+    readonly List<Vector2> enemyHandOriginSizes = new List<Vector2>();
     public bool IsChoosingEnemyHand { get; private set; }
-    readonly InactivityTimerRule enemyHandChoiceTimer = new InactivityTimerRule(10f)
-        { offset = new Vector2(0f, -205f) };
+    readonly InactivityTimerRule enemyHandChoiceTimer = new InactivityTimerRule(10f);
 
     public void BeginEnemyHandChoice()
     {
         if (IsBattleEnded || IsChoosingEnemyHand || handDealer == null ||
             handDealer.enemyHandCards == null || handDealer.enemyHandCards.Count == 0) return;
-        if (handDealer.enemyHandCards.Count == 1)
+        int index = UnityEngine.Random.Range(0, handDealer.enemyHandCards.Count);
+        StartCoroutine(ShowEnemyHandDiscard(index, handDealer.enemyHandCards[index]));
+    }
+
+    internal IEnumerator ShowEnemyHandDiscard(int index, CardData discarded, bool sourceIsEnemy = false,
+        CardController playerTarget = null)
+    {
+        if (IsBattleEnded || IsChoosingEnemyHand || handDealer == null || discarded == null) yield break;
+        enemyDiscardSourceIsEnemy = sourceIsEnemy;
+        playerDiscardTarget = playerTarget;
+        playerDiscardHand.Clear();
+        if (sourceIsEnemy) playerDiscardHand.AddRange(TCardAIUnityBridge.GetCards(handDealer.handArea));
+        int count = sourceIsEnemy ? playerDiscardHand.Count : handDealer.enemyHandCards.Count;
+        if (count == 0) yield break;
+        if (sourceIsEnemy && !playerDiscardHand.Contains(playerTarget)) yield break;
+        EnsurePlayerDecisionUi();
+        if (playerDecisionOverlay == null || handDealer.cardBackSprite == null)
         {
-            handDealer.DiscardEnemyHandAt(0);
-            return;
+            CommitEnemyHandDiscard(index, discarded);
+            yield break;
         }
-        EnsurePlayerDecisionUi(); // Share the board reference.
-        if (playerDecisionOverlay == null) return;
+
         if (enemyHandChoiceOverlay != null) Destroy(enemyHandChoiceOverlay.gameObject);
-        Canvas source = playerDecisionOverlay.GetComponentInParent<Canvas>().rootCanvas;
-        GameObject overlay = new GameObject("Enemy Hand Choice", typeof(RectTransform), typeof(Canvas),
-            typeof(GraphicRaycaster), typeof(Image), typeof(CanvasGroup));
+        var source = playerDecisionOverlay.GetComponentInParent<Canvas>().rootCanvas;
+        var overlay = new GameObject("Enemy Hand Choice", typeof(RectTransform), typeof(Canvas),
+            typeof(GraphicRaycaster), typeof(Image));
         overlay.layer = source.gameObject.layer;
-        enemyHandChoiceOverlay = overlay.GetComponent<RectTransform>();
+        enemyHandChoiceOverlay = (RectTransform)overlay.transform;
         enemyHandChoiceOverlay.SetParent(source.transform, false);
         enemyHandChoiceOverlay.anchorMin = Vector2.zero;
         enemyHandChoiceOverlay.anchorMax = Vector2.one;
         enemyHandChoiceOverlay.offsetMin = enemyHandChoiceOverlay.offsetMax = Vector2.zero;
-        Canvas canvas = overlay.GetComponent<Canvas>();
+        var canvas = overlay.GetComponent<Canvas>();
         canvas.overrideSorting = true;
         canvas.sortingLayerID = source.sortingLayerID;
         canvas.sortingOrder = source.sortingOrder + 230;
-        overlay.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.65f);
-        CanvasGroup group = overlay.GetComponent<CanvasGroup>();
-        group.ignoreParentGroups = true;
-        group.interactable = group.blocksRaycasts = true;
-        GameObject body = new GameObject("Hand Choice Content", typeof(RectTransform), typeof(Image), typeof(Outline));
-        body.layer = overlay.layer;
-        enemyHandChoiceBody = body.GetComponent<RectTransform>();
-        enemyHandChoiceBody.SetParent(overlay.transform, false);
-        enemyHandChoiceBody.anchorMin = enemyHandChoiceBody.anchorMax = new Vector2(0.5f, 0.5f);
-        enemyHandChoiceBody.sizeDelta = new Vector2(440f, 470f);
-        body.GetComponent<Image>().color = new Color(0.16f, 0.12f, 0.08f, 1f);
-        Outline frame = body.GetComponent<Outline>();
-        frame.effectColor = new Color(0.86f, 0.69f, 0.36f, 1f);
-        frame.effectDistance = new Vector2(2f, -2f);
-        CreateResultLabel(body.transform, "Title", "Rank 10 Effect", new Vector2(0f, 197f),
-            new Vector2(410f, 40f), 28, new Color(1f, 0.85f, 0.52f, 1f));
-        CreateResultLabel(body.transform, "Instruction", "Choose a card to discard from the opponent's hand.", new Vector2(0f, 154f),
-            new Vector2(410f, 38f), 21, Color.white);
-        int count = handDealer.enemyHandCards.Count;
-        int rows = Mathf.CeilToInt(count / 5f);
-        // Fit even an unexpected over-limit hand without extending past the modal.
-        float height = Mathf.Min(96f, (235f - (rows - 1) * 16f) / rows);
-        float width = Mathf.Min(64f, height * 2f / 3f);
-        float pitch = width + 16f;
+        overlay.GetComponent<Image>().color = Color.clear;
+
+        enemyHandChoiceBody = NewEnemyHandRect(enemyHandChoiceOverlay, "Opponent hand fan");
+        var prompt = NewEnemyHandRect(enemyHandChoiceBody, "Prompt");
+        var promptBackground = prompt.gameObject.AddComponent<Image>();
+        promptBackground.color = new Color(.06f, .08f, .115f, .9f);
+        promptBackground.raycastTarget = false;
+        var label = CreateResultLabel(prompt, "Prompt text", sourceIsEnemy ? "Opponent chooses a card" : "Choose a card", Vector2.zero,
+            new Vector2(275f, 42f), 36, new Color(1f, .96f, .85f));
+        var labelRect = label.rectTransform;
+        labelRect.anchorMin = Vector2.zero;
+        labelRect.anchorMax = Vector2.one;
+        labelRect.offsetMin = new Vector2(10f, 2f);
+        labelRect.offsetMax = new Vector2(-10f, -2f);
+        label.raycastTarget = false;
+        prompt.gameObject.SetActive(false);
+        enemyHandOptions.Clear();
+        enemyHandOriginCenters.Clear();
+        enemyHandOriginSizes.Clear();
+        CacheEnemyHandOrigins();
         for (int i = 0; i < count; i++)
         {
-            int index = i;
-            int rowCount = Mathf.Min(5, count - (i / 5) * 5);
-            GameObject card = new GameObject("Hidden Card " + (i + 1), typeof(RectTransform), typeof(Image), typeof(Button));
-            card.layer = overlay.layer;
-            RectTransform rect = card.GetComponent<RectTransform>();
-            rect.SetParent(body.transform, false);
-            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
-            rect.sizeDelta = new Vector2(width, height);
-            rect.anchoredPosition = new Vector2((i % 5 - (rowCount - 1) * 0.5f) * pitch,
-                115f - height * 0.5f - (i / 5) * (height + 16f));
-            Image back = card.GetComponent<Image>();
-            back.sprite = handDealer.cardBackSprite;
-            back.preserveAspect = true;
-            back.color = back.sprite != null ? Color.white : new Color(0.23f, 0.31f, 0.46f, 1f);
-            Button button = card.GetComponent<Button>();
-            button.targetGraphic = back;
-            Navigation navigation = button.navigation;
-            navigation.mode = Navigation.Mode.None;
-            button.navigation = navigation;
-            button.onClick.AddListener(() => ChooseEnemyHandCard(index));
-            if (back.sprite == null)
-                CreateResultLabel(rect, "Hidden", "?", Vector2.zero, rect.sizeDelta, 28, Color.white);
+            var rect = NewEnemyHandRect(enemyHandChoiceBody, "Hand selection card " + (i + 1));
+            var image = rect.gameObject.AddComponent<Image>();
+            image.sprite = sourceIsEnemy ? playerDiscardHand[i].data.artwork : handDealer.cardBackSprite;
+            var shadow = rect.gameObject.AddComponent<Shadow>();
+            shadow.effectColor = new Color(.04f, .03f, .055f, .85f);
+            shadow.effectDistance = new Vector2(1.5f, -4f);
+            var edge = rect.gameObject.AddComponent<Outline>();
+            edge.effectColor = new Color(1f, .87f, .63f, .84f);
+            edge.effectDistance = new Vector2(1f, -1f);
+            var button = rect.gameObject.AddComponent<Button>();
+            button.targetGraphic = image;
+            button.transition = Selectable.Transition.None;
+            button.interactable = false;
+            int slot = i;
+            button.onClick.AddListener(() => ChooseEnemyHandCard(slot));
+            enemyHandOptions.Add(button);
         }
-        CreateResultLabel(body.transform, "Timeout Hint", "The leftmost card is discarded after 10 seconds.", new Vector2(0f, -158f),
-            new Vector2(418f, 34f), 17, new Color(0.88f, 0.84f, 0.74f, 1f));
+
+        enemyDiscardIndex = index;
+        enemyDiscardCard = discarded;
+        int revision = ++enemyHandChoiceRevision;
         IsChoosingEnemyHand = true;
-        enemyHandChoiceRevision++;
+        enemyHandReady = false;
+        enemyHandOpen = 0f;
         decisionCountdown.Reset();
-        PositionEnemyHandChoice();
+        try
+        {
+            var shade = overlay.GetComponent<Image>();
+            const float openingDuration = .28f;
+            for (float elapsed = 0f; elapsed < openingDuration; elapsed += Time.unscaledDeltaTime)
+            {
+                if (!IsChoosingEnemyHand || IsBattleEnded) yield break;
+                enemyHandOpen = Mathf.Clamp01(elapsed / openingDuration);
+                shade.color = new Color(.025f, .038f, .065f, .38f * enemyHandOpen);
+                PositionEnemyHandChoice();
+                yield return null;
+            }
+            if (!IsChoosingEnemyHand || IsBattleEnded) yield break;
+            shade.color = new Color(.025f, .038f, .065f, .38f);
+            enemyHandOpen = 1f;
+            PositionEnemyHandChoice();
+            prompt.gameObject.SetActive(true);
+            foreach (var button in enemyHandOptions) button.interactable = !sourceIsEnemy;
+            enemyHandReady = true;
+            decisionCountdown.Reset();
+            if (sourceIsEnemy)
+            {
+                yield return new WaitForSecondsRealtime(.34f);
+                if (IsChoosingEnemyHand && !IsBattleEnded && revision == enemyHandChoiceRevision)
+                    ChooseEnemyHandCard(playerDiscardHand.IndexOf(playerTarget));
+            }
+            while (IsChoosingEnemyHand && !IsBattleEnded && revision == enemyHandChoiceRevision)
+                yield return null;
+        }
+        finally
+        {
+            if (IsChoosingEnemyHand && revision == enemyHandChoiceRevision) CloseEnemyHandChoice();
+        }
     }
 
-    void ChooseEnemyHandCard(int index)
+    static RectTransform NewEnemyHandRect(RectTransform parent, string objectName)
     {
-        if (!IsChoosingEnemyHand || IsBattleEnded) return;
-        // Close first so a queued click or the timeout cannot discard twice.
-        CloseEnemyHandChoice();
-        if (handDealer != null) handDealer.DiscardEnemyHandAt(index);
+        var obj = new GameObject(objectName, typeof(RectTransform));
+        obj.layer = parent.gameObject.layer;
+        var rect = (RectTransform)obj.transform;
+        rect.SetParent(parent, false);
+        rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(.5f, .5f);
+        return rect;
+    }
+
+    void CacheEnemyHandOrigins()
+    {
+        var hand = enemyDiscardSourceIsEnemy ? handDealer.handArea : handDealer.enemyHandArea;
+        if (hand == null) return;
+        Canvas.ForceUpdateCanvases();
+        foreach (Transform child in hand)
+        {
+            if (!child.gameObject.activeInHierarchy || !(child is RectTransform rect)) continue;
+            enemyHandOriginCenters.Add(enemyHandChoiceOverlay.InverseTransformPoint(rect.TransformPoint(rect.rect.center)));
+            enemyHandOriginSizes.Add(new Vector2(
+                enemyHandChoiceOverlay.InverseTransformVector(rect.TransformVector(Vector3.right * rect.rect.width)).magnitude,
+                enemyHandChoiceOverlay.InverseTransformVector(rect.TransformVector(Vector3.up * rect.rect.height)).magnitude));
+        }
+        enemyHandSource = hand.GetComponent<CanvasGroup>();
+        if (enemyHandSource == null) enemyHandSource = hand.gameObject.AddComponent<CanvasGroup>();
+        enemyHandSourceAlpha = enemyHandSource.alpha;
+        enemyHandSource.alpha = 0f;
+    }
+
+    void ChooseEnemyHandCard(int slot)
+    {
+        if (!IsChoosingEnemyHand || !enemyHandReady || IsBattleEnded || slot < 0 || slot >= enemyHandOptions.Count) return;
+        enemyHandReady = false;
+        foreach (var button in enemyHandOptions) button.interactable = false;
+        decisionCountdown.Reset();
+        StartCoroutine(AnimateEnemyHandDiscard(slot, enemyHandChoiceRevision));
+    }
+
+    IEnumerator AnimateEnemyHandDiscard(int slot, int revision)
+    {
+        var card = (RectTransform)enemyHandOptions[slot].transform;
+        var origin = (Vector2)enemyHandChoiceOverlay.InverseTransformPoint(card.position);
+        Vector2 startSize = card.sizeDelta;
+        float startAngle = card.localEulerAngles.z;
+        float bodyScale = enemyHandChoiceBody.localScale.x;
+        startSize *= bodyScale;
+        card.SetParent(enemyHandChoiceOverlay, false);
+        card.localRotation = Quaternion.Euler(0f, 0f, startAngle);
+        card.anchoredPosition = origin;
+        card.sizeDelta = startSize;
+        card.GetComponent<Outline>().effectColor = new Color(1f, .96f, .81f);
+        var shade = enemyHandChoiceOverlay.GetComponent<Image>();
+        enemyHandChoiceBody.GetChild(0).gameObject.SetActive(false);
+
+        const float hold = .07f, travel = .27f;
+        try
+        {
+            for (float elapsed = 0f; elapsed < hold + travel; elapsed += Time.unscaledDeltaTime)
+            {
+                if (IsBattleEnded || !IsChoosingEnemyHand) yield break;
+                float t = Mathf.Clamp01((elapsed - hold) / travel);
+                float path = 1f - Mathf.Pow(1f - t, 2.5f);
+                if ((enemyDiscardSourceIsEnemy ? playerGraveyard : enemyGraveyard) is RectTransform pile)
+                {
+                    var destination = (Vector2)enemyHandChoiceOverlay.InverseTransformPoint(pile.TransformPoint(pile.rect.center));
+                    Vector2 size = GetDiscardCardSize(pile);
+                    Vector2 converted = new Vector2(
+                        enemyHandChoiceOverlay.InverseTransformVector(pile.TransformVector(Vector3.right * size.x)).magnitude,
+                        enemyHandChoiceOverlay.InverseTransformVector(pile.TransformVector(Vector3.up * size.y)).magnitude);
+                    card.anchoredPosition = Vector2.Lerp(origin, destination, path) +
+                        Vector2.up * (Mathf.Sin(path * Mathf.PI) * Mathf.Min(110f, enemyHandChoiceOverlay.rect.height * .075f));
+                    card.sizeDelta = Vector2.Lerp(startSize, converted, path);
+                    card.localRotation = Quaternion.Euler(0f, 0f, Mathf.LerpAngle(startAngle, 0f, path));
+                }
+                else
+                {
+                    card.anchoredPosition = origin + Vector2.up * (startSize.y * path);
+                    card.sizeDelta = startSize * (1f - .7f * path);
+                }
+                enemyHandOpen = 1f - Mathf.SmoothStep(0f, 1f, t);
+                shade.color = new Color(.025f, .038f, .065f, .38f * enemyHandOpen);
+                PositionEnemyHandChoice();
+                yield return null;
+            }
+            if (!IsBattleEnded && IsChoosingEnemyHand && revision == enemyHandChoiceRevision)
+                CommitEnemyHandDiscard(enemyDiscardIndex, enemyDiscardCard);
+        }
+        finally
+        {
+            if (revision == enemyHandChoiceRevision) CloseEnemyHandChoice();
+        }
+    }
+
+    void CommitEnemyHandDiscard(int index, CardData discarded)
+    {
+        if (enemyDiscardSourceIsEnemy)
+        {
+            if (playerDiscardTarget != null && handDealer != null &&
+                playerDiscardTarget.transform.parent == handDealer.handArea)
+            {
+                DiscardPlayerHandCard(playerDiscardTarget);
+                handDealer.handController?.RefreshProLayout();
+            }
+            return;
+        }
+        var cards = handDealer != null ? handDealer.enemyHandCards : null;
+        if (cards == null || discarded == null) return;
+        if (index < 0 || index >= cards.Count || cards[index] != discarded) index = cards.IndexOf(discarded);
+        if (index >= 0) handDealer.DiscardEnemyHandAt(index);
+    }
+
+    internal void RecordEnemyHandDiscard(CardData data)
+    {
+        var prefab = handDealer != null && handDealer.cardPrefab != null ? handDealer.cardPrefab : cardPrefab;
+        if (enemyGraveyard == null || prefab == null) return;
+        var instance = Instantiate(prefab, transform);
+        if (!instance.TryGetComponent<CardController>(out var card))
+        {
+            Destroy(instance);
+            return;
+        }
+        card.SetData(data);
+        SendToGraveyard(instance, enemyGraveyard);
     }
 
     void CloseEnemyHandChoice()
     {
-        IsChoosingEnemyHand = false;
+        IsChoosingEnemyHand = enemyHandReady = false;
+        if (enemyHandSource != null) enemyHandSource.alpha = enemyHandSourceAlpha;
+        enemyHandSource = null;
+        enemyDiscardCard = null;
+        playerDiscardTarget = null;
         if (enemyHandChoiceOverlay != null) enemyHandChoiceOverlay.gameObject.SetActive(false);
         decisionCountdown.Reset();
     }
@@ -5119,17 +5292,42 @@ public partial class TurnManager
     void PositionEnemyHandChoice()
     {
         if (!IsChoosingEnemyHand || enemyHandChoiceBody == null) return;
-        RectTransform board = playerDecisionBoard != null ? playerDecisionBoard : enemyHandChoiceOverlay;
-        Vector2 size = board.rect.size;
-        float scale = Mathf.Min(Mathf.Max(0.5f, playerDecisionPanelScale),
-            Mathf.Min(size.x / 460f, size.y / 490f) * 0.92f);
-        enemyHandChoiceBody.localScale = Vector3.one * Mathf.Max(0.1f, scale);
-        ConfirmationWindow.PositionOnScreen(enemyHandChoiceBody, enemyHandChoiceOverlay,
-            board.TransformPoint(board.rect.center), ConfirmationTheme.Load().enemyHandDiscardOffset);
-        enemyHandChoiceOverlay.SetAsLastSibling();
+        var overlay = enemyHandChoiceOverlay;
+        var canvas = overlay.GetComponentInParent<Canvas>().rootCanvas;
+        Camera camera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+        Rect safe = Screen.safeArea;
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(overlay, safe.min, camera, out var min);
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(overlay, safe.max, camera, out var max);
+        Vector2 available = max - min;
+        float fanWidth = Mathf.Max(1f, Mathf.Min(available.x * .86f, available.y * .82f));
+        enemyHandChoiceBody.localScale = Vector3.one;
+        float direction = enemyDiscardSourceIsEnemy ? -1f : 1f;
+        enemyHandChoiceBody.anchoredPosition = (min + max) * .5f + Vector2.up * (available.y * .15f * direction);
+        float width = Mathf.Max(1f, Mathf.Min(fanWidth * .22f, available.y * .157f));
+        float height = width / .704f;
+        int count = enemyHandOptions.Count;
+        float pitch = Mathf.Min(width * .65f, (fanWidth - width * 1.25f) / Mathf.Max(1, count - 1));
+        float center = (count - 1) * .5f;
+        for (int i = 0; i < count; i++)
+        {
+            var rect = (RectTransform)enemyHandOptions[i].transform;
+            if (rect.parent != enemyHandChoiceBody) continue;
+            float offset = i - center;
+            float edge = offset / Mathf.Max(1f, center);
+            float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((enemyHandOpen - .075f * Mathf.Abs(edge)) / .925f));
+            var end = new Vector2(offset * pitch, direction * edge * edge * height * .12f);
+            var start = i < enemyHandOriginCenters.Count ? enemyHandOriginCenters[i] - enemyHandChoiceBody.anchoredPosition
+                : new Vector2(offset * width * .38f, direction * available.y * .50f);
+            var startSize = i < enemyHandOriginSizes.Count ? enemyHandOriginSizes[i] : new Vector2(width, height) * .65f;
+            rect.anchoredPosition = Vector2.Lerp(start, end, t);
+            rect.sizeDelta = Vector2.Lerp(startSize, new Vector2(width, height), t);
+            rect.localRotation = Quaternion.Euler(0f, 0f, direction * edge * 17f * t);
+        }
+        var prompt = (RectTransform)enemyHandChoiceBody.GetChild(0);
+        prompt.anchoredPosition = new Vector2(0f, -height * .95f);
+        prompt.sizeDelta = new Vector2(fanWidth * .50f, Mathf.Max(22f, width * .45f));
     }
 }
-
 
 public partial class TurnManager
 {

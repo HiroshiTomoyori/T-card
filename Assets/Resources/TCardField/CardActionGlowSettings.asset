@@ -32,7 +32,7 @@ MonoBehaviour:
   guardIdleMinimum: 0.22
   guardIdleGlowColor: {r: 0.16862746, g: 0.6313726, b: 1, a: 1}
   guardIdleGlowStrength: 1
-  guardIdleGlowSpread: 1
+  guardIdleGlowSpread: 1.15
   guardRippleColor: {r: 0.19215684, g: 0.7085828, b: 0.84313726, a: 1}
   guardRipplePeriod: 2
   guardRippleSize: 1.4

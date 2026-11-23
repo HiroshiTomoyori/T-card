@@ -349,6 +349,8 @@ public class BattleAreaLayout : MonoBehaviour, UnityEngine.EventSystems.IDropHan
             if (rect == null)
                 continue;
 
+            ResetFieldTilt(card);
+
             // Frontの実際の幅から拡大率を計算
             float visualWidth =
                 GetVisualWidth(card, rect);
@@ -403,6 +405,21 @@ public class BattleAreaLayout : MonoBehaviour, UnityEngine.EventSystems.IDropHan
         RememberState();
     }
 
+    // Field roots are upright, but the hand's 3D tilt lives on nested visual transforms.
+    // Clear only those hand-only rotations; leave the flipper and gameplay root untouched.
+    public static void ResetFieldTilt(CCP.Card card)
+    {
+        if (card == null) return;
+        ResetHandRotation(card.cardTilter);
+        ResetHandRotation(card.cardDragRotator);
+    }
+    static void ResetHandRotation(GameObject visual)
+    {
+        if (visual == null) return;
+        visual.transform.DOKill();
+        visual.transform.localRotation = Quaternion.identity;
+    }
+
     // Predict the final slot while the committed card is still outside the field.
     public void GetIncomingPlacement(CardController replaced,out Vector3 position,out Vector2 visualSize)
     {
@@ -432,7 +449,7 @@ public class BattleAreaLayout : MonoBehaviour, UnityEngine.EventSystems.IDropHan
         CollectCards();int index=fieldCards.IndexOf(controller);if(index<0)return;
         Slot(fieldCards.Count,index,out Vector3 position,out float width);
         var rt=controller.GetComponent<RectTransform>();if(rt==null)return;
-        var card=controller.GetComponent<CCP.Card>();float scale=width/Mathf.Max(1,GetVisualWidth(card,rt))*Mathf.Max(.01f,cardSize);ApplyReadiness(controller,ref position,ref scale,true);rt.DOKill();rt.localPosition=position;rt.localRotation=Quaternion.identity;
+        var card=controller.GetComponent<CCP.Card>();ResetFieldTilt(card);float scale=width/Mathf.Max(1,GetVisualWidth(card,rt))*Mathf.Max(.01f,cardSize);ApplyReadiness(controller,ref position,ref scale,true);rt.DOKill();rt.localPosition=position;rt.localRotation=Quaternion.identity;
         rt.localScale=Vector3.one*scale;
         controller.GetComponent<CardReadinessVisual>()?.NotifyFieldLanded();
     }

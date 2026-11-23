@@ -75,7 +75,7 @@ Shader "T-card/UI/Guard Badge Ripple"
                 float inner = abs(distance - (radius - .025));
                 float travellingCrest = (1 - smoothstep(.003, .011 + aa, inner)) * arc;
                 return fade * float2(.42 * crest + .58 * travellingCrest,
-                    .24 * Gaussian(delta, .074) + .36 * Gaussian(delta, .025));
+                    .24 * Gaussian(delta, .074 * _Ripple.z) + .36 * Gaussian(delta, .025 * _Ripple.z));
             }
 
             float2 Sparkles(float2 p, float phase, float aa)
@@ -120,7 +120,7 @@ Shader "T-card/UI/Guard Badge Ripple"
                     float edge = ShieldEdgeDistance(p);
                     float spread = _Ripple.z * lerp(.83, 1.08, _Ripple.x);
                     bloom = _Strength * (.40 * Gaussian(edge, .27 * spread)
-                        + .34 * Gaussian(edge, .106 * spread) + .20 * Gaussian(edge, .040));
+                        + .34 * Gaussian(edge, .106 * spread) + .20 * Gaussian(edge, .040 * spread));
                     bloom *= 1 - smoothstep(1.42, 1.64, max(abs(p.x), abs(p.y)));
                 }
                 else if (_Ripple.y < 1.5)
@@ -129,7 +129,7 @@ Shader "T-card/UI/Guard Badge Ripple"
                     float angle = atan2(p.y, p.x);
                     float reflection = pow(saturate(.5 + .5 * cos(angle - _Ripple.x * Tau)), 12);
                     core = (1 - smoothstep(.004, .014 + aa, edge)) * (.29 + .71 * reflection);
-                    bloom = Gaussian(edge, .030) * (.21 + .30 * reflection);
+                    bloom = Gaussian(edge, .030 * _Ripple.z) * (.21 + .30 * reflection);
                     core *= _Strength * lerp(.68, 1, _Ripple.w);
                     bloom *= _Strength;
                 }

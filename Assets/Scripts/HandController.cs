@@ -2,6 +2,53 @@
 using System.Collections.Generic;
 using DG.Tweening;
 using UnityEngine.Events;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+public sealed class HandExpandTouchZone : MonoBehaviour, ICanvasRaycastFilter,
+    IPointerDownHandler, IPointerUpHandler, IPointerClickHandler,
+    IBeginDragHandler, IDragHandler, IEndDragHandler
+{
+    internal HandController Owner;
+    Vector2 origin;
+    bool swiped, pressed;
+    public bool IsRaycastLocationValid(Vector2 point, Camera camera)
+    {
+        if (Owner == null || !Owner.CanUseHandGestures) return false;
+        Rect safe = Screen.safeArea;
+        if (safe.width <= 0 || safe.height <= 0) return false;
+        var p = new Vector2((point.x - safe.x) / safe.width, (point.y - safe.y) / safe.height);
+        return Owner.handGestureArea.Contains(p) || Owner.handGestureLowerArea.Contains(p);
+    }
+    public void OnPointerDown(PointerEventData data)
+    {
+        pressed = data.button == PointerEventData.InputButton.Left;
+        origin = data.position;
+        swiped = false;
+    }
+    void Complete(PointerEventData data)
+    {
+        if (!pressed) return;
+        pressed = false;
+        Vector2 delta = data.position - origin;
+        if (Owner != null && Owner.CanUseHandGestures && Mathf.Abs(delta.y) >= Screen.safeArea.height * Owner.handSwipeDistance
+            && Mathf.Abs(delta.y) > Mathf.Abs(delta.x) * 1.2f)
+        {
+            swiped = true;
+            Owner.ResetDoubleClick();
+            Owner.ChangeState(delta.y < 0f);
+        }
+    }
+    public void OnPointerUp(PointerEventData data) { Complete(data); }
+    public void OnPointerClick(PointerEventData data)
+    {
+        if (!swiped && Owner != null && data.button == PointerEventData.InputButton.Left)
+            Owner.RegisterHandCardClick();
+    }
+    public void OnBeginDrag(PointerEventData data) { }
+    public void OnDrag(PointerEventData data) { }
+    public void OnEndDrag(PointerEventData data) { Complete(data); }
+}
 
 public class HandController : MonoBehaviour
 {
@@ -128,6 +175,42 @@ public void RefreshProLayout()
 
     [Header("ダブルクリック")]
     public float doubleClickTime = 0.6f;
+    [Header("手札展開の操作範囲 / 画面のセーフエリアに対する比率")]
+    public Rect handGestureArea = new Rect(.23f, .07f, .63f, .14f);
+    public Rect handGestureLowerArea = new Rect(.29f, 0f, .41f, .10f);
+    [Range(.01f, .2f)] public float handSwipeDistance = .05f;
+    HandExpandTouchZone gestureZone;
+
+    internal bool CanUseHandGestures
+    {
+        get
+        {
+            if (isOpeningLook || PresentationSequenceLock.IsLocked || CardPlayPresentation.IsPlaying ||
+                AttackMotionPresentation.IsPlaying || Time.timeScale <= 0f ||
+                HandDealer.IsRedrawSelecting || CCP.Card.movingCard != null) return false;
+            if (handDealer == null || handDealer.IsHandLimitSelecting || handDealer.IsTurnDrawAnimating) return false;
+            var turn = handDealer.turnManager;
+            return turn == null || (!turn.IsBattleEnded && !turn.IsChoosingEnemyHand && !turn.IsPlayerDecisionOpen &&
+                !turn.AttackSelectionActive && !turn.DefenseSelectionActive && !turn.IsSelectingDestroyTarget());
+        }
+    }
+
+    void CreateHandGestureZone()
+    {
+        if (gestureZone != null || !(transform.parent is RectTransform parent)) return;
+        var area = new GameObject("Hand expand tap and swipe area", typeof(RectTransform), typeof(Image),
+            typeof(HandExpandTouchZone));
+        area.layer = gameObject.layer;
+        var rect = (RectTransform)area.transform;
+        rect.SetParent(parent, false);
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = rect.offsetMax = Vector2.zero;
+        rect.SetSiblingIndex(transform.GetSiblingIndex());
+        area.GetComponent<Image>().color = Color.clear;
+        gestureZone = area.GetComponent<HandExpandTouchZone>();
+        gestureZone.Owner = this;
+    }
 
     bool isIdle = true;
     bool isOpeningLook = false;
@@ -177,6 +260,7 @@ void OnProHandCardClicked(CCP.Card card)
 
 void OnDestroy()
 {
+    if (gestureZone != null) Destroy(gestureZone.gameObject);
     if (clickBoundGroup != null &&
         clickBoundGroup.onClickCustom != null)
     {
@@ -206,6 +290,7 @@ void Start()
         handDealer = FindFirstObjectByType<HandDealer>();
 
     BindProHandClicks();
+    CreateHandGestureZone();
     ChangeState(true);
 }
 
@@ -320,6 +405,7 @@ public void ChangeState(bool toIdle)
     /// </summary>
 public void RegisterHandCardClick()
 {
+    if (!CanUseHandGestures) { ResetDoubleClick(); return; }
     // 初期手札確認・手札上限選択中は切り替えない。
     if (isOpeningLook ||
         (handDealer != null &&

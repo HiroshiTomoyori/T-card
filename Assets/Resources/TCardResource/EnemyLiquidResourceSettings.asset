@@ -12,17 +12,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a8f2295da8414c5db19470dc88009461, type: 3}
   m_Name: EnemyLiquidResourceSettings
   m_EditorClassIdentifier: 
-  panelSize: {x: 130, y: 77.616005}
+  panelSize: {x: 117.000000, y: 69.854405}
   offset: {x: -75, y: -20}
-  auraPadding: 40
-  cornerRadius: 17.83
+  auraPadding: 36.000000
+  cornerRadius: 16.047000
   numberFont: {fileID: 0}
   sourceFont: {fileID: 12800000, guid: 16e23fb9f126400095986f205ffa25cf, type: 3}
-  numberOffset: {x: 30, y: 10.8}
-  separatorWidth: 3.33
+  numberOffset: {x: 27.000000, y: 9.720000}
+  separatorWidth: 2.997000
   numberGlow: 1
+  numberShadowColor: {r: 0.12, g: 0.08, b: 0.23, a: 1}
+  numberShadowStrength: 0.85
+  numberShadowWidth: 0.055
   behindHand: 1
-  fontSize: 48
+  fontSize: 43.200000
   numberColor: {r: 1, g: 1, b: 1, a: 1}
   liquidShader: {fileID: 4800000, guid: 76608fc07f594eb89a1f874c52ce3149, type: 3}
   dryColor: {r: 0.17599179, g: 0.13665895, b: 0.3490566, a: 1}

@@ -1,8 +1,10 @@
 using UnityEngine;
 using UnityEngine.UI;
+[RequireComponent(typeof(CanvasRenderer))]
 public sealed class TurnDrawHighlightGraphic : MaskableGraphic
 {
     public bool surface;
+    public float rimWidth = 2.1f;
     float amount,spread,sweep;Color tint;
     public void Configure(float strength,float width,float progress,Color value){amount=Mathf.Max(0,strength);spread=Mathf.Max(0,width);sweep=progress;tint=value;SetVerticesDirty();}
     Vector2 Corner(int index,Vector2 half,float radius)
@@ -30,7 +32,7 @@ public sealed class TurnDrawHighlightGraphic : MaskableGraphic
                 float p=i/(float)bands,q=(i+1)/(float)bands;
                 Ring(vh,center,half,radius,p*spread,q*spread,amount*.75f*Mathf.Pow(1-p,2.5f),amount*.75f*Mathf.Pow(1-q,2.5f));
             }
-            Ring(vh,center,half,radius,.2f,2.1f,amount*.9f,0);return;
+            Ring(vh,center,half,radius,.2f,Mathf.Max(.21f,rimWidth),amount*.9f,0);return;
         }
         Ring(vh,center,half-Vector2.one*1.1f,radius,0,1,amount*.65f,0);
         // A clipped diagonal light sweep leaves the card artwork readable.

@@ -6,11 +6,11 @@ public sealed class FieldDropPresentation : MonoBehaviour
 {
     static FieldDropPresentation current;
     BattleDropZone owner;HandDealer dealer;TurnManager manager;RectTransform root;
-    Image target;FieldHighlightGraphic glow,raiseGlow,raiseKingGlow;CardDrag drag;Vector2 pointer;Camera pointerCamera;
+    Image target;FieldHighlightGraphic glow,raiseGlow;TurnDrawHighlightGraphic raiseCore;CardDrag drag;Vector2 pointer;Camera pointerCamera;
     float opacity,start,targetAlpha,transitionTime=1,clock;bool activeDrag;
     internal static readonly Color RaiseViolet = new Color(.41f, .095f, .84f);
     internal const float RaiseKingGlowStrength = .60f;
-    static readonly Color RaiseRim = new Color(.78f, .43f, 1f);
+    static readonly Color RaiseRim = new Color(.72f, .28f, 1f);
     public Rect ScreenRectangle {get;private set;}
     public float Opacity=>opacity;
     public bool IsTargeted=>targetAlpha>0;
@@ -106,7 +106,7 @@ public sealed class FieldDropPresentation : MonoBehaviour
     void HideRaiseGlows()
     {
         if (raiseGlow != null) raiseGlow.enabled = false;
-        if (raiseKingGlow != null) raiseKingGlow.enabled = false;
+        if (raiseCore != null) raiseCore.enabled = false;
     }
 
     void RefreshRaiseGlows(CardController targetCard, CardController king)
@@ -121,7 +121,6 @@ public sealed class FieldDropPresentation : MonoBehaviour
         float unit = root.rect.width / Mathf.Max(1, ScreenRectangle.width) * Screen.width / 720f * .42f;
         float pulseTime = Time.unscaledTime;
         ShowRaiseGlow(ref raiseGlow, targetCard, "Raise target violet glow", settings, unit, pulseTime, false);
-        ShowRaiseGlow(ref raiseKingGlow, king, "Dragged King violet glow", settings, unit, pulseTime, true);
     }
 
     void ShowRaiseGlow(ref FieldHighlightGraphic graphic, CardController card, string name,
@@ -160,6 +159,32 @@ public sealed class FieldDropPresentation : MonoBehaviour
         rect.sizeDelta = b - a + Vector2.one * (settings.outwardSpread + settings.blur * 4 + 30) * localUnit * 2f;
         float strength = followsDraggedCard ? RaiseKingGlowStrength : 1f;
         graphic.Show(settings, b - a, localUnit, strength, pulseTime, RaiseViolet, RaiseRim, 1.36f);
+        // This material belongs only to the raise aura; keep normal field-play breathing unchanged.
+        var raiseBreath = graphic.material.GetVector("_Breath");
+        raiseBreath.y = Mathf.Min(raiseBreath.z, settings.minimumPulseBrightness + .08f);
+        graphic.material.SetVector("_Breath", raiseBreath);
+        // Keep the original purple aura; only add a fine white light core at its card edge.
+        if (raiseCore == null)
+        {
+            var visual = new GameObject("Raise target fine white core", typeof(RectTransform), typeof(CanvasRenderer), typeof(TurnDrawHighlightGraphic));
+            visual.layer = root.gameObject.layer;
+            raiseCore = visual.GetComponent<TurnDrawHighlightGraphic>();
+            raiseCore.surface = false; raiseCore.raycastTarget = false; raiseCore.maskable = false;
+        }
+        var coreRect = raiseCore.rectTransform;
+        var coreParent = artwork.parent as RectTransform;
+        if (coreParent == null) coreParent = parent;
+        if (coreRect.parent != coreParent) coreRect.SetParent(coreParent, false);
+        // The fine edge must remain visible above the artwork's own drop shadow.
+        coreRect.SetAsLastSibling();
+        coreRect.anchorMin = coreRect.anchorMax = coreRect.pivot = new Vector2(.5f, .5f);
+        coreRect.localPosition = coreParent.InverseTransformPoint(artwork.TransformPoint(artwork.rect.center));
+        coreRect.localScale = artwork.localScale; coreRect.localRotation = artwork.localRotation;
+        coreRect.sizeDelta = artwork.rect.size + Vector2.one * 10f;
+        float pulse = (1f - Mathf.Cos(pulseTime / Mathf.Max(.2f, settings.pulsePeriod) * Mathf.PI * 2f)) * .5f;
+        raiseCore.rimWidth = Mathf.Max(1.2f, localUnit * 1.2f);
+        raiseCore.Configure(Mathf.Lerp(.65f, 1.2f, pulse), 1.8f * localUnit, 0f, Color.white);
+        raiseCore.enabled = true;
         graphic.enabled = true;
     }
 
@@ -171,5 +196,5 @@ public sealed class FieldDropPresentation : MonoBehaviour
     }
     void OnDisable(){activeDrag=false;drag=null;HideRaiseGlows();opacity=start=targetAlpha=0;if(root!=null)root.gameObject.SetActive(false);}
     void OnEnable(){if(root!=null)root.gameObject.SetActive(true);}
-    void OnDestroy(){if(raiseKingGlow!=null)Destroy(raiseKingGlow.gameObject);if(root!=null)Destroy(root.gameObject);if(current==this)current=null;}
+    void OnDestroy(){if(raiseCore!=null)Destroy(raiseCore.gameObject);if(root!=null)Destroy(root.gameObject);if(current==this)current=null;}
 }

@@ -56,6 +56,7 @@ public class CardDrag :
     Coroutine dropSnapCoroutine;
     bool playPresentationRunning;
     bool playConfirmationPending;
+    float alphaBeforeConfirmation = 1f;
     bool battlePlacementStarted;
     bool battlePlacementFinished;
 CCP.Card proCard;
@@ -380,16 +381,29 @@ public void OnEndDrag(PointerEventData eventData)
 
 internal void HoldForPlayConfirmation()
 {
-    if (!canDrag) return;
+    if (playConfirmationPending) return;
+    if (!canDrag)
+    {
+        originalParent = transform.parent;
+        originalPosition = transform.localPosition;
+        originalRotation = transform.localRotation;
+        originalScale = transform.localScale;
+        originalSizeDelta = rectTransform.sizeDelta;
+        sourceHand = GetComponentInParent<HandController>();
+        SuspendProCard();
+    }
     canDrag = false;
     playConfirmationPending = true;
     transform.DOKill();
+    alphaBeforeConfirmation = canvasGroup.alpha;
+    canvasGroup.alpha = 0f;
 }
 
 internal void CancelPlayConfirmation()
 {
     if (!playConfirmationPending) return;
     playConfirmationPending = false;
+    canvasGroup.alpha = alphaBeforeConfirmation;
     ReturnToHand();
 }
 
@@ -422,9 +436,9 @@ void ReturnToHand()
     }
     else
     {
-        transform.localPosition = originalPosition;
-        transform.localRotation = originalRotation;
-        transform.localScale = originalScale;
+        transform.DOLocalMove(originalPosition, .22f).SetEase(Ease.OutCubic).SetUpdate(true);
+        transform.DOLocalRotateQuaternion(originalRotation, .22f).SetEase(Ease.OutCubic).SetUpdate(true);
+        transform.DOScale(originalScale, .22f).SetEase(Ease.OutCubic).SetUpdate(true);
     }
 
     if (sourceHand != null)
@@ -642,6 +656,7 @@ public void MarkDroppedSuccessfully()
     {
         var geometry = GetComponent<CCP.Card>();
         if (geometry == null) return;
+        BattleAreaLayout.ResetFieldTilt(geometry);
         if (geometry.cardHoverer != null)
         {
             geometry.cardHoverer.transform.DOKill();

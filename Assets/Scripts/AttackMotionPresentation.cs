@@ -5,6 +5,9 @@ using UnityEngine;
 using UnityEngine.UI;
 public sealed class AttackMotionPresentation : MonoBehaviour
 {
+    AttackScreenShake screenShake;
+    public Vector2 ScreenShakeOffset => screenShake != null ? screenShake.Offset : Vector2.zero;
+    public float ScreenShakeZoom => screenShake != null ? screenShake.Zoom : 1f;
     RectTransform retainedWallRoot;
     int wallFocusHolds;
     public AttackMotionFocusGraphic WallFocusGraphic {get;private set;}
@@ -34,8 +37,8 @@ public sealed class AttackMotionPresentation : MonoBehaviour
         canvas.overrideSorting=true;canvas.sortingLayerID=original.sortingLayerID;canvas.sortingOrder=original.sortingOrder;
         graphic.transform.SetParent(retainedWallRoot,false);Stretch(graphic.rectTransform);WallFocusGraphic=graphic;
     }
-    void OnDisable(){ClearWallDestructionFocus();}
-    void OnDestroy(){ClearWallDestructionFocus();}
+    void OnDisable(){screenShake?.Dispose();ClearWallDestructionFocus();}
+    void OnDestroy(){screenShake?.Dispose();ClearWallDestructionFocus();}
     static int active;
     public static bool IsPlaying=>active>0;
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics(){active=0;}
@@ -229,12 +232,16 @@ public sealed class AttackMotionPresentation : MonoBehaviour
                     ae.battleLateralMotion, slotSpacing);
                 attackerCorrection.x*=lateral;defenderCorrection.x*=lateral;
             }
+            screenShake = new AttackScreenShake((RectTransform)source.transform);
             for(Elapsed=0;Elapsed<duration;Elapsed+=Time.unscaledDeltaTime*Mathf.Max(.05f,s.speed))
             {
                 if(owner==null||owner.IsBattleEnded||attacker==null||!attacker.gameObject.activeInHierarchy)yield break;
                 // Render the exact contact pose once even when a frame steps over its timestamp.
                 float motionTime=!ImpactEmitted&&Elapsed>=s.ImpactTime?s.ImpactTime:Elapsed;
                 float age=motionTime-s.ImpactTime;int count=0;
+                // Move before computing screen-space glow/lowlight bounds, so they stay aligned.
+                screenShake.Apply(wallZone == null || s.screenShakeOnWalls
+                    ? AttackScreenShake.Sample(s, age, direction) : Vector3.zero);
                 float opacity=Smooth(0,s.fadeIn,Elapsed)*(preserveWallFocus&&wallZone!=null?1:1-Smooth(duration-s.fadeOut,duration,Elapsed));
                 foreach(var actor in actors)
                 {
@@ -324,6 +331,7 @@ public sealed class AttackMotionPresentation : MonoBehaviour
         }
         finally
         {
+            screenShake?.Dispose();screenShake=null;
             foreach (var actor in actors)
             {
                 if (actor.original != null) actor.original.alpha = actor.alpha;

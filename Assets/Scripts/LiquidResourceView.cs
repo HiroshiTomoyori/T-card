@@ -133,7 +133,12 @@ public sealed class LiquidResourceView : MonoBehaviour
         text.enableAutoSizing=true;text.fontSizeMin=Settings.fontSize*.42f;text.fontSizeMax=Settings.fontSize;
         text.rectTransform.sizeDelta=new Vector2(Settings.panelSize.x*.47f,Settings.panelSize.y);
         text.fontSize=Settings.fontSize;text.color=new Color(Settings.numberColor.r,Settings.numberColor.g,Settings.numberColor.b,alpha*Settings.numberColor.a);
-        if(text.fontSharedMaterial!=null && text.fontSharedMaterial.HasProperty("_OutlineColor"))text.fontSharedMaterial.SetColor("_OutlineColor",Settings.glowColor);
+        if(text.fontSharedMaterial!=null && text.fontSharedMaterial.HasProperty("_OutlineColor"))
+        {
+            var shadow=Settings.numberShadowColor;shadow.a*=Settings.numberShadowStrength;
+            text.fontSharedMaterial.SetColor("_OutlineColor",shadow);
+            text.fontSharedMaterial.SetFloat("_OutlineWidth",Settings.numberShadowWidth);
+        }
         var mat=text.fontSharedMaterial;
         if(mat!=null && mat.HasProperty("_UnderlayColor")){mat.SetColor("_UnderlayColor",Settings.glowColor*new Color(1,1,1,Settings.numberGlow));mat.SetFloat("_UnderlayDilate",.04f);mat.SetFloat("_UnderlaySoftness",.45f);}
         if(mat!=null && mat.HasProperty("_GlowColor")){mat.EnableKeyword("GLOW_ON");mat.SetColor("_GlowColor",Settings.glowColor);mat.SetFloat("_GlowPower",Settings.numberGlow*.25f);mat.SetFloat("_GlowOuter",.1f);}

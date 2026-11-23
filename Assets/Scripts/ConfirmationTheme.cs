@@ -7,7 +7,7 @@ public sealed class ConfirmationTheme : ScriptableObject
     public Vector2 windowSize = new Vector2(366f, 208f);
     [Min(0)] public float cornerRadius = 11f;
     [Range(0, 32)] public float backdropBlur = 12f;
-    [Range(0, .3f)] public float confirmationLowlightBoost = .10f;
+    [Range(0, .3f)] public float confirmationLowlightBoost = .15f;
     [Range(0, 1)] public float glassOpacity = .67f;
     public Color glassColor = new Color32(17, 29, 50, 255);
     public Color lowerLight = new Color32(88, 121, 159, 255);

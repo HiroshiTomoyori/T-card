@@ -2443,6 +2443,7 @@ bool shieldTrigger =
             return false;
         }
         CardData data = deck[0];
+        if (fromKing) layout.ConfigureKingDeal(enemy ? enemyDeckPosition : deckPosition, openingShuffleSettings);
         if (!CreateWallCard(data, enemy, fromKing)) return false;
         deck.RemoveAt(0);
         if(fromKing)
@@ -2482,21 +2483,7 @@ bool shieldTrigger =
                 enemyHandCards.Count
             );
 
-        CardData removed =
-            enemyHandCards[index];
-
-        enemyHandCards.RemoveAt(index);
-
-        RefreshEnemyHandVisual();
-
-        enemyHandCount--;
-
-        UpdateEnemyHandCountText();
-
-        Debug.Log(
-            "効果発動：敵手札墓地 → " +
-            removed.cardName
-        );
+        DiscardEnemyHandAt(index);
     }
     public void SelectEnemyHandToDiscard(bool sourceIsEnemy)
     {
@@ -2515,6 +2502,7 @@ bool shieldTrigger =
         enemyHandCount = enemyHandCards.Count;
         RefreshEnemyHandVisual();
         UpdateEnemyHandCountText();
+        if (turnManager != null && removed != null) turnManager.RecordEnemyHandDiscard(removed);
         Debug.Log("効果発動：敵手札墓地 → " + (removed != null ? removed.cardName : "unknown"));
         return true;
     }

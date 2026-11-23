@@ -41,6 +41,9 @@ public class WallAreaLayout : MonoBehaviour
     RectTransform openingDeck;
     OpeningShuffleSettings openingSettings;
     public void ConfigureOpeningDeal(RectTransform deck,OpeningShuffleSettings settings){openingDeck=deck;openingSettings=settings;}
+    RectTransform kingDeck;
+    OpeningShuffleSettings kingDealSettings;
+    public void ConfigureKingDeal(RectTransform deck, OpeningShuffleSettings settings) { kingDeck = deck; kingDealSettings = settings; }
     bool collectingOpening;
     public void BeginOpeningPlacement() { collectingOpening = true; }
     public void EndOpeningPlacement() { collectingOpening = false; }
@@ -171,7 +174,12 @@ public class WallAreaLayout : MonoBehaviour
             bool finished = false;
             CCP.IPlaceAnimation animation = item.king ? kingPlacement : normalPlacement;
 
-            animation.Place(item.card, target, () => finished = true);
+            if (item.king)
+            {
+                yield return PlayKingPlacement(item.card, target);
+                finished = true;
+            }
+            else animation.Place(item.card, target, () => finished = true);
             while (!finished && item.card != null && slots[item.slot] == item.card) yield return null;
             if(item.card != null && slots[item.slot] == item.card)
             {
@@ -182,12 +190,63 @@ public class WallAreaLayout : MonoBehaviour
             float elapsed = 0f;
             while (elapsed < placementInterval)
             {
-                elapsed += CCP.CardControllerSettings.Instance.useUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime;
+                elapsed += item.king || CCP.CardControllerSettings.Instance.useUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime;
                 yield return null;
             }
         }
         placementRoutine = null;
     }
+    IEnumerator PlayKingPlacement(CCP.Card card, Vector3 target)
+    {
+        var settings = KingWallAdditionSettings.Load();
+        var rt = card != null ? card.transform as RectTransform : null;
+        if (rt == null) yield break;
+        var deck = kingDeck != null ? kingDeck : openingDeck;
+        var source = deck != null ? OpeningShuffleView.DealPosition(deck) : target;
+        var layer = OpeningDealLayer.Begin(card.gameObject, deck, kingDealSettings);
+        var handLayer = KingWallHandLayer.Begin(rt, settings);
+        try
+        {
+            rt.position = source;
+            rt.localRotation = Quaternion.identity;
+            rt.localScale = Vector3.one;
+            float age = 0f;
+            while (rt != null && age < settings.approachDuration)
+            {
+                float t = Mathf.Clamp01(age / Mathf.Max(.01f, settings.approachDuration));
+                float p = 1f - Mathf.Pow(1f - t, 3f);
+                rt.position = Vector3.Lerp(source, target, p);
+                rt.localScale = Vector3.one * Mathf.Lerp(1f, settings.hoverScale, Mathf.SmoothStep(0f, 1f, t));
+                yield return null;
+                age += Time.unscaledDeltaTime * Mathf.Max(.05f, settings.speed);
+            }
+            if (rt == null) yield break;
+            rt.position = target;
+            rt.localScale = Vector3.one * settings.hoverScale;
+            yield return new WaitForSecondsRealtime(settings.hoverHold / Mathf.Max(.05f, settings.speed));
+            age = 0f;
+            while (rt != null && age < settings.landingDuration)
+            {
+                float p = Mathf.SmoothStep(0f, 1f, age / Mathf.Max(.01f, settings.landingDuration));
+                rt.position = target;
+                rt.localScale = Vector3.one * Mathf.Lerp(settings.hoverScale, 1f, p);
+                yield return null;
+                age += Time.unscaledDeltaTime * Mathf.Max(.05f, settings.speed);
+            }
+            if (rt == null) yield break;
+            rt.position = target;
+            rt.localScale = Vector3.one;
+            yield return KingWallAdditionPresentation.PlayLanding(rt, settings);
+            if (card != null) card.onPlaced?.Invoke();
+        }
+        finally
+        {
+            handLayer?.Dispose();
+            layer?.Dispose();
+            if (rt != null) { rt.localScale = Vector3.one; rt.position = target; }
+        }
+    }
+
     IEnumerator PlayOpeningSpread(List<Placement> batch)
     {
         Vector3 stack=openingDeck!=null?transform.InverseTransformPoint(OpeningShuffleView.DealPosition(openingDeck)):new Vector3(layoutCenter.x+openingStackOffset.x,layoutCenter.y+openingStackOffset.y,0);

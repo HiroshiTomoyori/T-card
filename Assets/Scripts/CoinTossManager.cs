@@ -20,6 +20,10 @@ public class CoinTossManager : MonoBehaviour
     private AudioSource spinSource;
     private bool finished;
     private bool started;
+    private TextMeshProUGUI tarotLabel;
+    private TMP_FontAsset runtimeResultFont;
+    private Material resultLabelMaterial;
+    private PresentationSequenceLock.Lease inputLock;
     public bool IsSpinning => routine != null;
 
     private void Start()
@@ -77,6 +81,11 @@ public class CoinTossManager : MonoBehaviour
 
     private IEnumerator TossRoutine()
     {
+        if(settings.useTarotMotion)
+        {
+            yield return TarotRoutine();
+            yield break;
+        }
         bool front = Random.value > 0.5f;
         bool firstPlayer = !front; // Existing rule: butterfly = second, moon = first.
         finished = false;
@@ -122,6 +131,78 @@ public class CoinTossManager : MonoBehaviour
         else Debug.LogError("GameFlowManager が見つかりません。", this);
     }
 
+    private IEnumerator TarotRoutine()
+    {
+        bool front=Random.value>.5f;
+        bool firstPlayer=front==settings.justiceMeansFirst;
+        inputLock=PresentationSequenceLock.Acquire(this);
+        if(resultTextObject!=null)resultTextObject.SetActive(false);
+        graphic.gameObject.SetActive(true);
+        if(tarotLabel==null)
+        {
+            var go=new GameObject("Tarot result / First or Second",typeof(RectTransform),typeof(TextMeshProUGUI));
+            go.layer=gameObject.layer;go.transform.SetParent(graphic.transform,false);
+            tarotLabel=go.GetComponent<TextMeshProUGUI>();
+            if(resultText!=null)tarotLabel.font=resultText.font;
+            if(settings.resultFont!=null)tarotLabel.font=settings.resultFont;
+            else if(settings.resultSourceFont!=null)
+            {
+                runtimeResultFont=TMP_FontAsset.CreateFontAsset(settings.resultSourceFont,90,12,UnityEngine.TextCore.LowLevel.GlyphRenderMode.SDFAA,1024,1024);
+                runtimeResultFont.hideFlags=HideFlags.HideAndDontSave;
+                tarotLabel.font=runtimeResultFont;
+            }
+            tarotLabel.alignment=TextAlignmentOptions.Center;
+            tarotLabel.textWrappingMode=TextWrappingModes.NoWrap;
+            tarotLabel.raycastTarget=false;tarotLabel.extraPadding=true;
+        }
+        tarotLabel.text=firstPlayer?"FIRST":"SECOND";
+        if(appearSE!=null&&seSource!=null)seSource.PlayOneShot(appearSE);
+        if(spinSE!=null){spinSource.clip=spinSE;spinSource.Play();}
+        float elapsed=0;bool landed=false;
+        // Prepare the glyph atlas/materials before starting the flight clock.
+        // A slow first-frame font upload must never skip the launch animation.
+        var initialLabelColor=settings.resultColor;initialLabelColor.a=0;tarotLabel.color=initialLabelColor;
+        CoinTossGraphic.StyleResult(tarotLabel,settings,ref resultLabelMaterial);
+        tarotLabel.ForceMeshUpdate();
+        graphic.ShowFrame(settings,CoinTossMotion.EvaluateTime(settings,0,front));
+        Canvas.ForceUpdateCanvases();
+        try
+        {
+            // Render the launch pose once, then measure time from that frame.
+            yield return new WaitForEndOfFrame();
+            double previousClock=settings.useUnscaledTime?Time.realtimeSinceStartupAsDouble:Time.timeAsDouble;
+            while(elapsed<settings.TotalSeconds)
+            {
+                graphic.ShowFrame(settings,CoinTossMotion.EvaluateTime(settings,elapsed,front));
+                if(!landed&&elapsed>=settings.duration)
+                {
+                    landed=true;StopSpinSound();
+                    if(stopSE!=null&&seSource!=null)seSource.PlayOneShot(stopSE);
+                }
+                float enter=Mathf.SmoothStep(0,1,Mathf.Clamp01((elapsed-settings.ResultStart)/Mathf.Max(.01f,settings.resultFadeSeconds)));
+                float exit=Mathf.SmoothStep(0,1,Mathf.Clamp01((elapsed-settings.ExitStart)/(Mathf.Max(.01f,settings.exitSeconds)*Mathf.Max(.05f,settings.collapsePortion))));
+                var rect=graphic.rectTransform.rect;float fit=Mathf.Min(rect.width/432,rect.height/924);
+                Vector2 center=new Vector2(216,924*settings.restingHeightFromTop)+settings.positionOffset+settings.resultOffset*settings.overallScale;
+                tarotLabel.rectTransform.anchorMin=tarotLabel.rectTransform.anchorMax=new Vector2(.5f,.5f);
+                tarotLabel.rectTransform.anchoredPosition=new Vector2(center.x-216,462-center.y)*fit;
+                tarotLabel.rectTransform.sizeDelta=new Vector2(rect.width,80*fit);
+                tarotLabel.fontSize=settings.resultFontSize*settings.overallScale*fit;
+                var color=settings.resultColor;color.a*=enter*(1-exit);tarotLabel.color=color;
+                CoinTossGraphic.StyleResult(tarotLabel,settings,ref resultLabelMaterial);
+                yield return null;
+                double now=settings.useUnscaledTime?Time.realtimeSinceStartupAsDouble:Time.timeAsDouble;
+                elapsed+=(float)System.Math.Max(0,now-previousClock)*Mathf.Max(.05f,settings.playbackSpeed);
+                previousClock=now;
+            }
+        }
+        finally {inputLock?.Dispose();inputLock=null;StopSpinSound();}
+        graphic.gameObject.SetActive(false);
+        routine=null;finished=true;
+        if(gameBgmSource!=null)gameBgmSource.Play();
+        var flow=FindFirstObjectByType<GameFlowManager>();
+        if(flow!=null)flow.OnCoinTossFinished(firstPlayer);else Debug.LogError("GameFlowManager is missing.",this);
+    }
+
     private void StopSpinSound()
     {
         if (spinSource != null && spinSource.isPlaying) spinSource.Stop();
@@ -130,12 +211,20 @@ public class CoinTossManager : MonoBehaviour
     private void OnDisable()
     {
         StopAllCoroutines(); routine = null; StopSpinSound();
+        inputLock?.Dispose();inputLock=null;
         if (graphic != null) graphic.gameObject.SetActive(false);
         if (resultTextObject != null) resultTextObject.SetActive(false);
     }
 
     private void OnDestroy()
     {
+        if(resultLabelMaterial!=null)Destroy(resultLabelMaterial);
         if (graphic != null) Destroy(graphic.gameObject);
+        if(runtimeResultFont!=null)
+        {
+            if(runtimeResultFont.material!=null)Destroy(runtimeResultFont.material);
+            foreach(var atlas in runtimeResultFont.atlasTextures)if(atlas!=null)Destroy(atlas);
+            Destroy(runtimeResultFont);
+        }
     }
 }
