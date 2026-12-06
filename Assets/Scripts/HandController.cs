@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using System.Collections.Generic;
 using DG.Tweening;
 using UnityEngine.Events;
@@ -18,7 +18,7 @@ public sealed class HandExpandTouchZone : MonoBehaviour, ICanvasRaycastFilter,
         Rect safe = Screen.safeArea;
         if (safe.width <= 0 || safe.height <= 0) return false;
         var p = new Vector2((point.x - safe.x) / safe.width, (point.y - safe.y) / safe.height);
-        return Owner.handGestureArea.Contains(p) || Owner.handGestureLowerArea.Contains(p);
+        return Owner.handGestureArea.Contains(p) || Owner.handGestureLowerArea.Contains(p) || Owner.ContainsIdleHandPoint(point, camera);
     }
     public void OnPointerDown(PointerEventData data)
     {
@@ -67,15 +67,14 @@ public void RefreshProLayout()
 
     if (isIdle)
     {
+        GetIdleLayout(out float width, out Vector2 center);
         proHandGroup.SetTCardLayout(
-            idleMaxWidth,
-            idleMaxSpacing,
-            idleScale,
+            width,
+            effectiveIdleSpacing,
+            effectiveIdleScale,
             0f,
             0f,
-            isOpeningLook
-                ? openingLayoutCenter
-                : Vector2.zero
+            center
         );
     }
     else
@@ -119,6 +118,55 @@ public void RefreshProLayout()
     public float idleMaxWidth = 500f;
     public float idleMaxSpacing = 80f;
     public float idleMinSpacing = 20f;
+    [Min(0f), Tooltip("Extra clearance between the full card edges and Resource / End Turn UI (includes hover room).")]
+    public float idleUIClearance = 18f;
+    [Range(.18f, .5f), Tooltip("Minimum visible card-width fraction containing the corner rank and suit.")]
+    public float idleVisibleIndexFraction = .24f;
+    [Min(2), Tooltip("Compact the standby hand from this card count onward.")]
+    public int idleCompactStartCount = 7;
+    [Range(.18f, .5f), Tooltip("Visible corner strip for compact standby hands. Card size stays fixed.")]
+    public float idleCompactIndexFraction = .18f;
+    float effectiveIdleScale, effectiveIdleSpacing;
+    float lastIdleSpan = -1f;
+    Vector2 lastIdleCenter;
+
+    void GetIdleLayout(out float width, out Vector2 center)
+    {
+        center = isOpeningLook ? openingLayoutCenter : Vector2.zero;
+        width = idleMaxWidth;
+        effectiveIdleScale = idleScale;
+        effectiveIdleSpacing = idleMaxSpacing;
+        if (isOpeningLook) return;
+        float cardWidth = 0f;
+        foreach (Transform child in transform)
+            if (child is RectTransform rect && child.GetComponent<CardController>() is CardController card)
+            {
+                float visibleWidth = rect.rect.width;
+                if (card.artworkImage != null)
+                {
+                    var art = card.artworkImage.rectTransform;
+                    visibleWidth = Mathf.Max(visibleWidth, AttackMotionPresentation.ArtworkRect(card.artworkImage).width *
+                        rect.InverseTransformVector(art.TransformVector(Vector3.right)).magnitude);
+                }
+                cardWidth = Mathf.Max(cardWidth, visibleWidth * idleScale);
+            }
+        if (cardWidth <= 0f && handDealer != null && handDealer.proHandCardPrefab != null)
+            cardWidth = handDealer.handCardSize.x * idleScale;
+        width = HandStandbyLayout.CenterSpan(transform as RectTransform, cardWidth,
+            idleMaxWidth, false, idleUIClearance, out float x);
+        int count = proHandGroup != null ? proHandGroup.cards.Count : transform.childCount;
+        bool compact = count >= Mathf.Max(2, idleCompactStartCount);
+        float visibleFraction = Mathf.Clamp(compact ? idleCompactIndexFraction : idleVisibleIndexFraction, .18f, .5f);
+        // Preserve card size and corner readability, even if a full hand extends
+        // slightly into the neighbouring UI. The safe band is a soft limit.
+        float minimumSpan = cardWidth * Mathf.Max(0, count - 1) * visibleFraction;
+        width = compact ? minimumSpan : Mathf.Max(width, minimumSpan);
+        effectiveIdleSpacing = count > 1
+            ? Mathf.Min(cardWidth * .95f, width / (count - 1)) : 0f;
+        center.x = x;
+        lastIdleSpan = width;
+        lastIdleCenter = center;
+    }
 
     [Header("展開レイアウト")]
     public float expandMaxWidth = 760f;
@@ -210,6 +258,36 @@ public void RefreshProLayout()
         area.GetComponent<Image>().color = Color.clear;
         gestureZone = area.GetComponent<HandExpandTouchZone>();
         gestureZone.Owner = this;
+    }
+
+    internal bool ContainsIdleHandPoint(Vector2 point, Camera camera)
+    {
+        if (!isIdle || isOpeningLook) return false;
+        foreach (Transform child in transform)
+            if (child.gameObject.activeInHierarchy && child.GetComponent<CardController>() != null &&
+                child is RectTransform rect && (RectTransformUtility.RectangleContainsScreenPoint(rect, point, camera) ||
+                (child.GetComponent<CardController>().artworkImage != null && RectTransformUtility.RectangleContainsScreenPoint(
+                    child.GetComponent<CardController>().artworkImage.rectTransform, point, camera))))
+                return true;
+        return false;
+    }
+
+    void UpdateGestureLayer()
+    {
+        if (gestureZone == null) return;
+        if (isIdle && !isOpeningLook)
+        {
+            // Idle cards cannot be played: catch their tap/swipe before card handlers.
+            if (gestureZone.transform.GetSiblingIndex() != transform.parent.childCount - 1)
+                gestureZone.transform.SetAsLastSibling();
+        }
+        else
+        {
+            int handIndex = transform.GetSiblingIndex();
+            int zoneIndex = gestureZone.transform.GetSiblingIndex();
+            if (zoneIndex > handIndex) gestureZone.transform.SetSiblingIndex(handIndex);
+            else if (zoneIndex != handIndex - 1) gestureZone.transform.SetSiblingIndex(Mathf.Max(0, handIndex - 1));
+        }
     }
 
     bool isIdle = true;
@@ -315,12 +393,22 @@ void Start()
 
     void LateUpdate()
     {
+        UpdateGestureLayer();
         RefreshTurnPosition();
         if (!isIdle && !isOpeningLook && layoutSettingsChanged) ChangeState(false);
 
         if (proHandGroup != null)
         {
-            if (layoutSettingsChanged || lastProCardCount != proHandGroup.cards.Count)
+            bool idleBoundsChanged = false;
+            if (isIdle && !isOpeningLook)
+            {
+                float previousWidth = lastIdleSpan;
+                Vector2 previousCenter = lastIdleCenter;
+                GetIdleLayout(out float width, out Vector2 center);
+                idleBoundsChanged = Mathf.Abs(previousWidth - width) > .05f ||
+                    Vector2.Distance(previousCenter, center) > .05f;
+            }
+            if (layoutSettingsChanged || idleBoundsChanged || lastProCardCount != proHandGroup.cards.Count)
             {
                 RefreshProLayout();
             }
@@ -554,15 +642,11 @@ public void RegisterHandCardClick()
 
     void ApplyIdleLayout()
     {
-        Vector2 layoutCenter =
-            isOpeningLook
-                ? openingLayoutCenter
-                : Vector2.zero;
-
+        GetIdleLayout(out float width, out Vector2 layoutCenter);
         ApplyLayout(
-            idleMaxWidth,
-            idleMaxSpacing,
-            idleScale,
+            width,
+            effectiveIdleSpacing,
+            effectiveIdleScale,
             0f,
             0f,
             layoutCenter

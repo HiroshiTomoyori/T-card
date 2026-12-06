@@ -23,7 +23,7 @@ public class GraveyardHover :
                 graveyard.GetChild(i);
 
             // 背景除外
-            if(child.name == "GraveBackground")
+            if(!child.TryGetComponent<CardController>(out _))
                 continue;
 
             count++;

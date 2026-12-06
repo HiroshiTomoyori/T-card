@@ -54,6 +54,8 @@ public class CardData : ScriptableObject
     [Header("Special Effects")]
     public EffectType[] effectTypes;
 
+    public bool IgnoresNine => power == 2;
+
     public void SetPowerFromName()
     {
         string value = cardName;

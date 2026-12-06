@@ -34,6 +34,7 @@ public sealed class ConfirmationGlass : MaskableGraphic
     protected override void OnEnable()
     {
         base.OnEnable();
+        MatchWindowPalette.EnsureReady();
         ApplyTheme();
     }
 
@@ -74,9 +75,9 @@ public sealed class ConfirmationGlass : MaskableGraphic
             float activeBrightness = Mathf.Min(states.normalColor.r, states.highlightedColor.r, states.selectedColor.r);
             float tint = canvasRenderer.GetColor().r / Mathf.Max(.01f, states.colorMultiplier);
             float idle = button.IsInteractable() ? Mathf.InverseLerp(states.pressedColor.r, activeBrightness, tint) : 0f;
-            fill = Color.Lerp(new Color32(29, 30, 43, 245), new Color32(39, 42, 57, 245), idle);
-            lower = Color.Lerp(new Color32(58, 56, 69, 255), new Color32(92, 93, 112, 255), idle);
-            frame = new Color32(180, 171, 184, 148);
+            fill = Color.Lerp(new Color32(31, 31, 31, 245), new Color32(43, 43, 43, 245), idle);
+            lower = Color.Lerp(new Color32(60, 60, 60, 255), new Color32(98, 98, 98, 255), idle);
+            frame = new Color32(178, 178, 178, 148);
         }
         ownedMaterial.SetColor("_Fill", fill);
         ownedMaterial.SetColor("_Lower", lower);
@@ -103,7 +104,11 @@ public sealed class ConfirmationGlass : MaskableGraphic
 
     protected override void OnDestroy()
     {
-        if (ownedMaterial != null) Destroy(ownedMaterial);
+        if (ownedMaterial != null)
+        {
+            if (Application.isPlaying) Destroy(ownedMaterial);
+            else DestroyImmediate(ownedMaterial);
+        }
         base.OnDestroy();
     }
 }

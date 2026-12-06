@@ -15,6 +15,9 @@ public partial class TurnManager : MonoBehaviour
     [Min(0f)] public float enemyAceSelectionDuration = 1.2f;
     AceSelectionEffect aceSelectionEffect;
     int turnCount = 1;
+    // The player intro runs immediately before StartPlayerTurn increments it.
+    public int GetTurnSignalNumber(bool opponent) => Mathf.Max(1, turnCount +
+        (!opponent && !(isFirstTurnStarting && isPlayerFirst) ? 1 : 0));
 
     int wallBreakCount = 0;
     int maxWallBreakCount = 1;
@@ -35,7 +38,7 @@ public bool CanDragPlayerHand
             resourcePhaseManager != null &&
             resourcePhaseManager.IsRunning();
 
-        return !PresentationSequenceLock.IsLocked && !CardPlayPresentation.IsPlaying && !AttackMotionPresentation.IsPlaying && !IsChoosingEnemyHand && !IsPlayerDecisionOpen && (CardEffectManager.I == null || !CardEffectManager.I.IsResolvingNine && !CardEffectManager.I.IsResolvingSummon) && (handDealer == null || (!handDealer.IsHandLimitSelecting && !handDealer.IsTurnDrawAnimating && !handDealer.IsWallPlacementRunning && !handDealer.IsResolvingWallAttack)) && isPlayerTurnActive &&
+        return !ZoneInspection.IsOpen && !PresentationSequenceLock.IsLocked && !CardPlayPresentation.IsPlaying && !AttackMotionPresentation.IsPlaying && !IsChoosingEnemyHand && !IsPlayerDecisionOpen && (CardEffectManager.I == null || !CardEffectManager.I.IsResolvingNine && !CardEffectManager.I.IsResolvingSummon) && (handDealer == null || (!handDealer.IsHandLimitSelecting && !handDealer.IsTurnDrawAnimating && !handDealer.IsWallPlacementRunning && !handDealer.IsResolvingWallAttack)) && isPlayerTurnActive &&
                !isEndingTurn &&
                !isBattlePhase &&
                !HandDealer.IsRedrawSelecting &&
@@ -1331,7 +1334,7 @@ IEnumerator EnemyResourcePhase()
 
     if(enemyResourceManager != null)
     {
-        enemyResourceManager.AddResource();
+        enemyResourceManager.AddResource(chargeCard);
     }
 
     yield return new WaitForSeconds(Mathf.Max(0,EnemyPresentationSettings.Load().afterChargeDelay));
@@ -2920,7 +2923,8 @@ void ShowBlockableCards()
         }
 
         var effect = arrival.Image.rectTransform;
-        effect.SetParent(card, false);
+        var discardSurface=pile.Find("GraveBackground");
+        effect.SetParent(discardSurface!=null&&discardSurface.GetComponent<DiscardZoneView>()!=null?discardSurface:card, false);
         effect.anchorMin = effect.anchorMax = new Vector2(.5f, .5f);
         effect.pivot = new Vector2(.5f, 1f - 608f / 780f);
         effect.sizeDelta = new Vector2(640f, 780f) * (card.rect.width * DiscardArrivalPreviewScale);
@@ -3034,14 +3038,17 @@ void ShowBlockableCards()
         var background=graveyard.Find("GraveBackground") as RectTransform;
         if(background!=null){background.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,size.x);background.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,size.y);}
         Transform top=null;
-        foreach(Transform child in graveyard)if(child.GetComponent<CardController>()!=null)top=child;
+        foreach(Transform child in graveyard)if(child.TryGetComponent<CardController>(out _))top=child;
+        var discardView=DiscardZoneView.Ensure(graveyard,background);
+        discardView.Show(top!=null?top.GetComponent<CardController>():null,size);
+        bool customDiscard=discardView.IsReady;
         foreach(Transform child in graveyard)
         {
-            if(child.GetComponent<CardController>()==null)continue;
+            if(!child.TryGetComponent<CardController>(out _))continue;
             bool visible=child==top;
             var cg=child.GetComponent<CanvasGroup>();if(cg==null)cg=child.gameObject.AddComponent<CanvasGroup>();
-            cg.alpha=visible?1:0;cg.blocksRaycasts=false;cg.interactable=false;
-            // Keep history/data, but render only the latest discard and its shadow.
+            cg.alpha=visible&&!customDiscard?1:0;cg.blocksRaycasts=false;cg.interactable=false;
+            // Keep history/data while the zone renders the latest artwork under its emblem.
             if(child.gameObject.activeSelf!=visible)child.gameObject.SetActive(visible);
             if(!visible)continue;
             var layout=child.GetComponent<LayoutElement>();if(layout!=null)layout.ignoreLayout=true;
@@ -3578,7 +3585,8 @@ public bool IsSelectingDestroyTarget()
 
             if(target != null)
             {
-                target.Tap();
+                if(target.data!=null&&target.data.IgnoresNine){if(CardEffectManager.I!=null)CardEffectManager.I.PlayNineImmunityPulse(target);}
+                else target.Tap();
             }
         }
     }
@@ -4141,15 +4149,14 @@ void OnSelectJokerClear()
         if(area == null) return;
         foreach(Transform child in area)
         {
-            CardController controller = child.GetComponent<CardController>();
-            if(controller == null) continue;
-            CardActionIcon icon = child.GetComponent<CardActionIcon>();
+            if(!child.TryGetComponent<CardController>(out var controller)) continue;
+            child.TryGetComponent<CardActionIcon>(out var icon);
             bool attack = child.gameObject.activeInHierarchy && attackMode && CardActionIcon.CanAttack(controller);
             bool block = child.gameObject.activeInHierarchy && defenseMode && CardActionIcon.CanBlock(controller);
             // Aura eligibility spans the complete turn, independently of battle-only action icons.
             bool glowAttack = child.gameObject.activeInHierarchy && glowAttackMode && CardActionIcon.CanAttack(controller);
             bool glowBlock = child.gameObject.activeInHierarchy && glowDefenseMode && CardActionIcon.CanBlock(controller);
-            var glow = child.GetComponent<CardActionGlow>();
+            child.TryGetComponent<CardActionGlow>(out var glow);
             if (glow == null && (glowAttack || glowBlock)) glow = child.gameObject.AddComponent<CardActionGlow>();
             if (glow != null) glow.SetAvailability(area, glowAttack, glowBlock);
             if(icon == null && (attack || block)) icon = child.gameObject.AddComponent<CardActionIcon>();
@@ -4221,12 +4228,7 @@ public partial class TurnManager
     [SerializeField] InactivityTimerRule shieldTimer = new InactivityTimerRule(15f);
     [SerializeField] InactivityTimerRule effectTimer = new InactivityTimerRule(20f);
     [SerializeField] InactivityTimerRule discardTimer = new InactivityTimerRule(25f);
-    [Header("Inactivity timer display")]
-    [SerializeField] Vector2 inactivityTimerSize = new Vector2(172f, 44f);
-    [SerializeField, Min(0.5f)] float inactivityTimerScale = 1.7f;
-    [SerializeField] Sprite inactivityTimerPanelSprite;
-    [SerializeField] Color inactivityTimerColor = new Color(0.95f, 0.77f, 0.35f, 1f);
-    [SerializeField] Color inactivityTimerWarningColor = new Color(1f, 0.34f, 0.22f, 1f);
+
     readonly DecisionCountdown decisionCountdown = new DecisionCountdown();
     readonly DecisionCountdown mainTurnCountdown = new DecisionCountdown();
 
@@ -4238,9 +4240,7 @@ public partial class TurnManager
         mainTurnCountdown.Advance("player-turn", 30f, 0f, false, false);
     }
     RectTransform decisionTimerPanel;
-    RectTransform decisionTimerFill;
-    TMPro.TextMeshProUGUI decisionTimerText;
-    Image decisionTimerFillImage;
+    HourglassTimerView decisionTimerView;
     Canvas decisionTimerCanvas;
     Vector3 previousDecisionPointer;
     float nextDragRefresh;
@@ -4411,8 +4411,8 @@ public partial class TurnManager
         if (sub) timeout = decisionCountdown.Advance(decision.key, 10f, Time.unscaledDeltaTime, false, false);
         else decisionCountdown.Reset();
         if (decisionTimerPanel != null) decisionTimerPanel.gameObject.SetActive(false);
-        if (sub && decisionCountdown.Remaining <= 5f) ShowDecisionTimer(decision);
-        else if (mainRunning && mainTurnCountdown.Remaining <= 10f)
+        if (sub && HourglassTimerView.ShouldShow(decisionCountdown.Remaining, decisionCountdown.Duration)) ShowDecisionTimer(decision);
+        else if (mainRunning && HourglassTimerView.ShouldShow(mainTurnCountdown.Remaining, mainTurnCountdown.Duration))
             ShowDecisionTimer(new PendingDecision(TimedDecision.Main, mainTimer, playerBattleArea,
                 "player-turn", "TURN"), mainTurnCountdown);
         if (!timeout) return;
@@ -4530,56 +4530,16 @@ public partial class TurnManager
         if (source == null) source = FindFirstObjectByType<Canvas>();
         if (source == null) return;
         source = source.rootCanvas;
-        GameObject panel = new GameObject("Decision Timer", typeof(RectTransform), typeof(Canvas), typeof(Image), typeof(Outline));
+        var panel = new GameObject("Decision Timer - AE hourglass", typeof(RectTransform), typeof(Canvas), typeof(CanvasGroup));
         panel.layer = source.gameObject.layer;
         decisionTimerPanel = panel.GetComponent<RectTransform>();
         decisionTimerPanel.SetParent(source.transform, false);
-        decisionTimerPanel.anchorMin = decisionTimerPanel.anchorMax = new Vector2(0.5f, 0.5f);
         decisionTimerCanvas = panel.GetComponent<Canvas>();
         decisionTimerCanvas.overrideSorting = true;
         decisionTimerCanvas.sortingLayerID = source.sortingLayerID;
         decisionTimerCanvas.sortingOrder = source.sortingOrder + 150;
-        Image background = panel.GetComponent<Image>();
-        background.color = new Color(0.12f, 0.09f, 0.06f, 0.94f);
-        background.raycastTarget = false;
-        Image existingPanel = resultPanel != null ? resultPanel.GetComponent<Image>() : null;
-        background.sprite = inactivityTimerPanelSprite != null ? inactivityTimerPanelSprite
-            : existingPanel != null ? existingPanel.sprite : null;
-        background.type = Image.Type.Sliced;
-        Outline outline = panel.GetComponent<Outline>();
-        outline.effectColor = new Color(0.82f, 0.64f, 0.3f, 0.9f);
-        outline.effectDistance = new Vector2(1f, -1f);
-        GameObject label = new GameObject("Time Remaining", typeof(RectTransform), typeof(TMPro.TextMeshProUGUI));
-        label.layer = panel.layer;
-        label.transform.SetParent(panel.transform, false);
-        decisionTimerText = label.GetComponent<TMPro.TextMeshProUGUI>();
-        TMPro.TMP_Text template = source.GetComponentInChildren<TMPro.TMP_Text>(true);
-        if (template != null && template != decisionTimerText && template.font != null) decisionTimerText.font = template.font;
-        decisionTimerText.fontSize = 13f;
-        decisionTimerText.enableAutoSizing = true;
-        decisionTimerText.fontSizeMin = 9f;
-        decisionTimerText.fontSizeMax = 13f;
-        decisionTimerText.alignment = TMPro.TextAlignmentOptions.Center;
-        decisionTimerText.raycastTarget = false;
-        RectTransform textRect = label.GetComponent<RectTransform>();
-        textRect.anchorMin = Vector2.zero; textRect.anchorMax = Vector2.one;
-        textRect.offsetMin = new Vector2(6f, 8f); textRect.offsetMax = new Vector2(-6f, -2f);
-        GameObject track = new GameObject("Time Track", typeof(RectTransform), typeof(Image));
-        track.layer = panel.layer;
-        track.transform.SetParent(panel.transform, false);
-        Image trackImage = track.GetComponent<Image>();
-        trackImage.color = new Color(1f, 1f, 1f, 0.15f); trackImage.raycastTarget = false;
-        RectTransform trackRect = track.GetComponent<RectTransform>();
-        trackRect.anchorMin = new Vector2(0f, 0f); trackRect.anchorMax = new Vector2(1f, 0f);
-        trackRect.pivot = new Vector2(0.5f, 0f);
-        trackRect.offsetMin = new Vector2(7f, 5f); trackRect.offsetMax = new Vector2(-7f, 8f);
-        GameObject fill = new GameObject("Time Fill", typeof(RectTransform), typeof(Image));
-        fill.layer = panel.layer;
-        fill.transform.SetParent(track.transform, false);
-        decisionTimerFill = fill.GetComponent<RectTransform>();
-        decisionTimerFill.anchorMin = Vector2.zero; decisionTimerFill.anchorMax = Vector2.one;
-        decisionTimerFill.offsetMin = decisionTimerFill.offsetMax = Vector2.zero;
-        decisionTimerFillImage = fill.GetComponent<Image>(); decisionTimerFillImage.raycastTarget = false;
+        decisionTimerView = panel.AddComponent<HourglassTimerView>();
+        decisionTimerView.Initialize();
     }
 
     void ShowDecisionTimer(PendingDecision decision, DecisionCountdown countdown = null)
@@ -4588,39 +4548,12 @@ public partial class TurnManager
         EnsureDecisionTimerUi();
         if (decisionTimerPanel == null) return;
         decisionTimerPanel.gameObject.SetActive(true);
-        bool handLimitTimer = decision.kind == TimedDecision.Discard && handLimitChoiceBody != null;
-        bool enemyHandTimer = decision.kind == TimedDecision.EnemyHand;
-        decisionTimerCanvas.sortingOrder = decisionTimerCanvas.rootCanvas.sortingOrder + (enemyHandTimer || handLimitTimer ? 250 : 150);
-        float displayScale = Mathf.Max(0.5f, inactivityTimerScale);
-        if (enemyHandTimer && enemyHandChoiceBody != null) displayScale *= enemyHandChoiceBody.localScale.x;
-        if (handLimitTimer) displayScale *= handLimitChoiceBody.localScale.x;
-        decisionTimerPanel.sizeDelta = new Vector2(Mathf.Max(100f, inactivityTimerSize.x), Mathf.Max(30f, inactivityTimerSize.y)) * displayScale;
-        decisionTimerText.fontSizeMin = 9f * displayScale;
-        decisionTimerText.fontSizeMax = 13f * displayScale;
+        bool choiceOverlay = decision.kind == TimedDecision.EnemyHand || decision.kind == TimedDecision.Discard;
+        decisionTimerCanvas.sortingOrder = decisionTimerCanvas.rootCanvas.sortingOrder + (choiceOverlay ? 250 : 150);
         decisionTimerPanel.SetAsLastSibling();
-        Transform anchor = decision.rule.anchor != null ? decision.rule.anchor : decision.anchor;
-        RectTransform parent = decisionTimerPanel.parent as RectTransform;
-        RectTransform anchorRect = anchor as RectTransform;
-        Vector3 point = anchorRect != null ? anchorRect.TransformPoint(anchorRect.rect.center)
-            : anchor != null ? anchor.position : parent.TransformPoint(parent.rect.center);
-        Vector3 local = parent.InverseTransformPoint(point);
-        if (enemyHandTimer && enemyHandChoiceBody != null)
-            local = parent.InverseTransformPoint(enemyHandChoiceBody.GetChild(0).TransformPoint(new Vector3(0f, -38f, 0f)));
-        else if (handLimitTimer)
-            local = parent.InverseTransformPoint(handLimitChoiceBody.TransformPoint(new Vector3(0f, -262f, 0f)));
-        else local += (Vector3)decision.rule.offset;
-        float halfWidth = decisionTimerPanel.sizeDelta.x * 0.5f;
-        float halfHeight = decisionTimerPanel.sizeDelta.y * 0.5f;
-        local.x = Mathf.Clamp(local.x, parent.rect.xMin + halfWidth + 6f, parent.rect.xMax - halfWidth - 6f);
-        local.y = Mathf.Clamp(local.y, parent.rect.yMin + halfHeight + 6f, parent.rect.yMax - halfHeight - 6f);
-        local.z = 0f;
-        decisionTimerPanel.localPosition = local;
-        Color color = countdown.Remaining <= 5f ? inactivityTimerWarningColor : inactivityTimerColor;
-        decisionTimerText.color = color;
-        decisionTimerText.text = decision.label + "  " + Mathf.CeilToInt(countdown.Remaining) + "s";
-        decisionTimerFill.anchorMax = new Vector2(Mathf.Clamp01(countdown.Remaining / Mathf.Max(0.01f, countdown.Duration)), 1f);
-        decisionTimerFillImage.color = color;
+        decisionTimerView.Present(countdown.Remaining, countdown.Duration, countdown.Context);
     }
+
 }
 
 public partial class TurnManager
@@ -5126,12 +5059,12 @@ public partial class TurnManager
             {
                 if (!IsChoosingEnemyHand || IsBattleEnded) yield break;
                 enemyHandOpen = Mathf.Clamp01(elapsed / openingDuration);
-                shade.color = new Color(.025f, .038f, .065f, .38f * enemyHandOpen);
+                shade.color = new Color(0f, 0f, 0f, .38f * enemyHandOpen);
                 PositionEnemyHandChoice();
                 yield return null;
             }
             if (!IsChoosingEnemyHand || IsBattleEnded) yield break;
-            shade.color = new Color(.025f, .038f, .065f, .38f);
+            shade.color = new Color(0f, 0f, 0f, .38f);
             enemyHandOpen = 1f;
             PositionEnemyHandChoice();
             prompt.gameObject.SetActive(true);
@@ -5233,7 +5166,7 @@ public partial class TurnManager
                     card.sizeDelta = startSize * (1f - .7f * path);
                 }
                 enemyHandOpen = 1f - Mathf.SmoothStep(0f, 1f, t);
-                shade.color = new Color(.025f, .038f, .065f, .38f * enemyHandOpen);
+                shade.color = new Color(0f, 0f, 0f, .38f * enemyHandOpen);
                 PositionEnemyHandChoice();
                 yield return null;
             }
@@ -5334,7 +5267,14 @@ public partial class TurnManager
     RectTransform handLimitChoiceOverlay;
     RectTransform handLimitChoiceBody;
     Button handLimitConfirmButton;
+    Text handLimitSelectionCount;
+    CanvasGroup handLimitHandVisibility;
+    bool handLimitHandHidden;
+    float handLimitSavedHandAlpha;
     readonly Dictionary<GameObject, Outline> handLimitChoiceOutlines = new Dictionary<GameObject, Outline>();
+    readonly Dictionary<GameObject, RectTransform> handLimitCardPreviews = new Dictionary<GameObject, RectTransform>();
+    readonly Dictionary<GameObject, Vector2> handLimitPreviewPositions = new Dictionary<GameObject, Vector2>();
+    readonly HashSet<GameObject> handLimitIncomingPreviews = new HashSet<GameObject>();
 
     public void ShowHandLimitChoice(List<CardController> cards)
     {
@@ -5342,115 +5282,177 @@ public partial class TurnManager
         EnsurePlayerDecisionUi();
         if (playerDecisionOverlay == null) return;
         if (handLimitChoiceOverlay != null) Destroy(handLimitChoiceOverlay.gameObject);
-        handLimitChoiceOutlines.Clear();
+        handLimitChoiceOutlines.Clear(); handLimitCardPreviews.Clear(); handLimitPreviewPositions.Clear(); handLimitIncomingPreviews.Clear();
         Canvas source = playerDecisionOverlay.GetComponentInParent<Canvas>().rootCanvas;
-        GameObject overlay = new GameObject("Hand Limit Choice", typeof(RectTransform), typeof(Canvas),
-            typeof(GraphicRaycaster), typeof(Image), typeof(CanvasGroup));
+        var overlay = new GameObject("Hand Limit Choice", typeof(RectTransform), typeof(Canvas), typeof(GraphicRaycaster), typeof(Image), typeof(CanvasGroup));
         overlay.layer = source.gameObject.layer;
-        handLimitChoiceOverlay = overlay.GetComponent<RectTransform>();
+        handLimitChoiceOverlay = (RectTransform)overlay.transform;
         handLimitChoiceOverlay.SetParent(source.transform, false);
-        handLimitChoiceOverlay.anchorMin = Vector2.zero;
-        handLimitChoiceOverlay.anchorMax = Vector2.one;
+        handLimitChoiceOverlay.anchorMin = Vector2.zero; handLimitChoiceOverlay.anchorMax = Vector2.one;
         handLimitChoiceOverlay.offsetMin = handLimitChoiceOverlay.offsetMax = Vector2.zero;
-        Canvas canvas = overlay.GetComponent<Canvas>();
-        canvas.overrideSorting = true;
-        canvas.sortingLayerID = source.sortingLayerID;
-        canvas.sortingOrder = source.sortingOrder + 235;
-        overlay.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.65f);
-        CanvasGroup group = overlay.GetComponent<CanvasGroup>();
-        group.ignoreParentGroups = true;
+        var canvas = overlay.GetComponent<Canvas>(); canvas.overrideSorting = true;
+        canvas.sortingLayerID = source.sortingLayerID; canvas.sortingOrder = source.sortingOrder + 235;
+        overlay.GetComponent<Image>().color = new Color(0, 0, 0, .57f);
+        var group = overlay.GetComponent<CanvasGroup>(); group.ignoreParentGroups = true;
         group.interactable = group.blocksRaycasts = true;
-        GameObject body = new GameObject("Discard Content", typeof(RectTransform));
-        body.layer = overlay.layer;
-        handLimitChoiceBody = body.GetComponent<RectTransform>();
+        var body = new GameObject("Discard Content", typeof(RectTransform)); body.layer = overlay.layer;
+        handLimitChoiceBody = (RectTransform)body.transform;
         handLimitChoiceBody.SetParent(overlay.transform, false);
-        handLimitChoiceBody.anchorMin = handLimitChoiceBody.anchorMax = new Vector2(0.5f, 0.5f);
-        handLimitChoiceBody.sizeDelta = new Vector2(660f, 610f);
-        ConfirmationWindow.AddSurface(handLimitChoiceBody);
-        var theme = ConfirmationTheme.Load();
-        CreateResultLabel(body.transform, "Title", "Hand Limit: Discard a Card", new Vector2(0f, 266f),
-            new Vector2(620f, 40f), 28, theme.textColor);
-        CreateResultLabel(body.transform, "Instruction",
-            $"Hand: {cards.Count} / Limit: {handDealer.maxHandSize}. Choose one card to discard.",
-            new Vector2(0f, 222f), new Vector2(628f, 34f), 20, Color.white);
-        int rows = Mathf.CeilToInt(cards.Count / 6f);
-        float height = Mathf.Min(132f, (304f - (rows - 1) * 20f) / rows);
-        float width = height * 2f / 3f;
-        float pitch = width + 16f;
-        for (int i = 0; i < cards.Count; i++)
+        handLimitChoiceBody.anchorMin = handLimitChoiceBody.anchorMax = new Vector2(.5f, .5f);
+        // The root includes both the window and the incoming cards for safe-area placement.
+        handLimitChoiceBody.sizeDelta = new Vector2(660, 900);
+        var surface = new GameObject("Hand Limit Window", typeof(RectTransform)); surface.layer = body.layer;
+        var surfaceRect = (RectTransform)surface.transform; surfaceRect.SetParent(body.transform, false);
+        ConfirmationWindow.SetRect(surfaceRect, new Vector2(0, 115), new Vector2(660, 670));
+        ConfirmationWindow.AddSurface(surfaceRect);
+        int required = handDealer.RequiredHandLimitDiscards;
+        CreateResultLabel(body.transform, "Title", "Hand Limit", new Vector2(0, 410), new Vector2(600, 44), 32, Color.white);
+        CreateResultLabel(body.transform, "Instruction", $"Select {required} card{(required == 1 ? "" : "s")} to keep your hand at {handDealer.maxHandSize}.",
+            new Vector2(0, 350), new Vector2(620, 34), 21, new Color(.87f, .89f, .94f));
+        var incoming = new List<CardController>(); var existing = new List<CardController>();
+        foreach (var original in cards)
         {
-            CardController original = cards[i];
-            int rowCount = Mathf.Min(6, cards.Count - (i / 6) * 6);
-            GameObject preview = new GameObject("Discard Candidate " + (i + 1), typeof(RectTransform), typeof(Image), typeof(Button), typeof(Outline));
-            preview.layer = overlay.layer;
-            RectTransform rect = preview.GetComponent<RectTransform>();
-            rect.SetParent(body.transform, false);
-            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
-            rect.sizeDelta = new Vector2(width, height);
-            rect.anchoredPosition = new Vector2((i % 6 - (rowCount - 1) * 0.5f) * pitch,
-                185f - height * 0.5f - (i / 6) * (height + 20f));
-            Image image = preview.GetComponent<Image>();
-            image.sprite = original.data.artwork;
-            image.preserveAspect = true;
-            image.color = image.sprite != null ? Color.white : new Color(0.3f, 0.27f, 0.21f, 1f);
-            Outline outline = preview.GetComponent<Outline>();
-            outline.effectColor = new Color(1f, 0.8f, 0.25f, 1f);
-            outline.effectDistance = new Vector2(3f, -3f);
-            outline.enabled = false;
-            handLimitChoiceOutlines.Add(original.gameObject, outline);
-            Button button = preview.GetComponent<Button>();
-            button.targetGraphic = image;
-            Navigation navigation = button.navigation;
-            navigation.mode = Navigation.Mode.None;
-            button.navigation = navigation;
-            button.onClick.AddListener(() => handDealer.SelectHandLimitDiscardCard(original.gameObject));
-            if (image.sprite == null)
-                CreateResultLabel(rect, "Card Name", original.data.cardName, Vector2.zero, rect.sizeDelta, 18, Color.white);
-            if (original.gameObject == handDealer.HandLimitDrawnCardObject)
-                CreateResultLabel(rect, "New Card", "New Card", new Vector2(0f, -height * 0.5f - 8f),
-                    new Vector2(width + 12f, 20f), 13, new Color(1f, 0.85f, 0.52f, 1f));
+            bool added = false;
+            foreach (var item in handDealer.HandLimitIncomingCards) if (item == original.gameObject) { added = true; break; }
+            if (added) incoming.Add(original); else existing.Add(original);
         }
-        handLimitConfirmButton = ConfirmationWindow.CreateChoice(handLimitChoiceBody, "Discard", "Discard", true,
-            handDealer.ConfirmHandLimitDiscard);
-        var reselect = ConfirmationWindow.CreateChoice(handLimitChoiceBody, "Reselect", "Clear Selection", false,
-            handDealer.CancelHandLimitDiscardSelection);
-        var choiceSize = new Vector2(Mathf.Clamp(theme.buttonSize.x * 1.7f, 100f, 280f),
-            Mathf.Clamp(theme.buttonSize.y * 1.35f, 42f, 64f));
-        ConfirmationWindow.SetRect((RectTransform)handLimitConfirmButton.transform, new Vector2(-146f, -166f), choiceSize);
-        ConfirmationWindow.SetRect((RectTransform)reselect.transform, new Vector2(146f, -166f), choiceSize);
+        // Keep the usual 9-10 existing cards inside; recover sensibly if additions were not recorded.
+        while (incoming.Count > 2 && existing.Count < handDealer.maxHandSize) { existing.Add(incoming[0]); incoming.RemoveAt(0); }
+        while (existing.Count > handDealer.maxHandSize) { incoming.Insert(0, existing[existing.Count - 1]); existing.RemoveAt(existing.Count - 1); }
+        for (int i = 0; i < existing.Count; i++)
+        {
+            int row = i / 5, rowCount = Mathf.Min(5, existing.Count - row * 5);
+            CreateHandLimitCandidate(existing[i], new Vector2((i % 5 - (rowCount - 1) * .5f) * 118, 210 - row * 180), false);
+        }
+        for (int i = 0; i < incoming.Count; i++)
+        {
+            int row = i / 5, rowCount = Mathf.Min(5, incoming.Count - row * 5);
+            CreateHandLimitCandidate(incoming[i], new Vector2((i % 5 - (rowCount - 1) * .5f) * 164, -348 - row * 225), true);
+        }
+        handLimitSelectionCount = CreateResultLabel(body.transform, "Selection Count", $"0 / {required} selected", new Vector2(0, -96),
+            new Vector2(600, 30), 20, new Color(.95f, .88f, .69f));
+        var clear = ConfirmationWindow.CreateChoice(handLimitChoiceBody, "Clear Selection", "Clear Selection", false, handDealer.CancelHandLimitDiscardSelection);
+        handLimitConfirmButton = ConfirmationWindow.CreateChoice(handLimitChoiceBody, "Discard", "Discard", true, handDealer.ConfirmHandLimitDiscard);
+        ConfirmationWindow.SetRect((RectTransform)clear.transform, new Vector2(-140, -167), new Vector2(238, 54));
+        ConfirmationWindow.SetRect((RectTransform)handLimitConfirmButton.transform, new Vector2(140, -167), new Vector2(238, 54));
         handLimitConfirmButton.interactable = false;
-        CreateResultLabel(body.transform, "Timeout Hint", "After 10 seconds, the selected card or the new card is discarded.",
-            new Vector2(0f, -220f), new Vector2(640f, 30f), 16, new Color(0.88f, 0.84f, 0.74f, 1f));
-        decisionCountdown.Reset();
-        PositionHandLimitChoice();
+        if (!handLimitHandHidden && handDealer.handArea != null)
+        {
+            handLimitHandVisibility = handDealer.handArea.GetComponent<CanvasGroup>();
+            if (handLimitHandVisibility == null) handLimitHandVisibility = handDealer.handArea.gameObject.AddComponent<CanvasGroup>();
+            handLimitSavedHandAlpha = handLimitHandVisibility.alpha;
+            handLimitHandVisibility.alpha = 0;
+            handLimitHandHidden = true;
+        }
+        decisionCountdown.Reset(); PositionHandLimitChoice();
     }
 
-    public void UpdateHandLimitChoiceSelection(GameObject selected)
+    void CreateHandLimitCandidate(CardController original, Vector2 position, bool incoming)
+    {
+        var preview = new GameObject(incoming ? "Incoming Card" : "Existing Hand Card", typeof(RectTransform), typeof(Image), typeof(Button), typeof(Outline));
+        preview.layer = handLimitChoiceBody.gameObject.layer;
+        var rect = (RectTransform)preview.transform; rect.SetParent(handLimitChoiceBody, false);
+        ConfirmationWindow.SetRect(rect, position, incoming ? new Vector2(132, 202) : new Vector2(98, 150));
+        var image = preview.GetComponent<Image>(); image.sprite = original.data.artwork; image.preserveAspect = true;
+        image.color = image.sprite != null ? Color.white : new Color(.3f, .27f, .21f, 1);
+        var outline = preview.GetComponent<Outline>(); outline.effectColor = new Color(1, .88f, .52f, 1);
+        outline.effectDistance = new Vector2(3, -3); outline.enabled = false;
+        handLimitChoiceOutlines.Add(original.gameObject, outline);
+        handLimitCardPreviews.Add(original.gameObject, rect); handLimitPreviewPositions.Add(original.gameObject, position);
+        if (incoming) handLimitIncomingPreviews.Add(original.gameObject);
+        var button = preview.GetComponent<Button>(); button.targetGraphic = image; button.transition = Selectable.Transition.None;
+        button.navigation = new Navigation { mode = Navigation.Mode.None };
+        button.onClick.AddListener(() => handDealer.SelectHandLimitDiscardCard(original.gameObject));
+        if (image.sprite == null) CreateResultLabel(rect, "Card Name", original.data.cardName, Vector2.zero, rect.sizeDelta, 18, Color.white);
+    }
+
+    public void UpdateHandLimitChoiceSelection()
     {
         foreach (var choice in handLimitChoiceOutlines)
-            if (choice.Value != null) choice.Value.enabled = choice.Key == selected;
-        if (handLimitConfirmButton != null) handLimitConfirmButton.interactable = selected != null;
+        {
+            bool selected = handDealer != null && handDealer.IsHandLimitDiscardSelected(choice.Key);
+            if (choice.Value != null) choice.Value.enabled = selected;
+            if (handLimitCardPreviews.TryGetValue(choice.Key, out var rect) && rect != null)
+                rect.anchoredPosition = handLimitPreviewPositions[choice.Key] + (selected ? new Vector2(0, 7) : Vector2.zero);
+        }
+        int count = handDealer != null ? handDealer.SelectedHandLimitDiscardCards.Count : 0;
+        int required = handDealer != null ? handDealer.RequiredHandLimitDiscards : 0;
+        if (handLimitSelectionCount != null) handLimitSelectionCount.text = $"{count} / {required} selected";
+        if (handLimitConfirmButton != null) handLimitConfirmButton.interactable = required > 0 && count == required;
+    }
+
+    public IEnumerator AnimateHandLimitDiscards(List<GameObject> discarded, System.Action commit)
+    {
+        if (handLimitChoiceOverlay == null || !handLimitChoiceOverlay.gameObject.activeSelf) { commit?.Invoke(); yield break; }
+        var group = handLimitChoiceOverlay.GetComponent<CanvasGroup>(); group.interactable = false;
+        decisionCountdown.Reset();
+        var previews = new List<RectTransform>(); var starts = new List<Vector3>();
+        foreach (var card in discarded)
+            if (handLimitCardPreviews.TryGetValue(card, out var rect) && rect != null)
+            {
+                previews.Add(rect); starts.Add(rect.position);
+                if (rect.TryGetComponent<Outline>(out var outline)) outline.enabled = false;
+                rect.SetAsLastSibling();
+            }
+        var graveRect = playerGraveyard as RectTransform;
+        Vector3 target = graveRect != null ? graveRect.TransformPoint(graveRect.rect.center) :
+            playerGraveyard != null ? playerGraveyard.position : handLimitChoiceBody.TransformPoint(new Vector3(-280, -420));
+        float elapsed = 0;
+        while (elapsed < .36f && !IsBattleEnded)
+        {
+            elapsed += Time.unscaledDeltaTime; float t = Mathf.SmoothStep(0, 1, Mathf.Clamp01(elapsed / .36f));
+            for (int i = 0; i < previews.Count; i++) if (previews[i] != null)
+            {
+                previews[i].position = Vector3.Lerp(starts[i], target, t);
+                previews[i].localScale = Vector3.one * Mathf.Lerp(1, .25f, t);
+                previews[i].GetComponent<Image>().color = new Color(1, 1, 1, 1 - Mathf.Clamp01((t - .8f) / .2f));
+            }
+            yield return null;
+        }
+        if (IsBattleEnded) yield break;
+        commit?.Invoke();
+        // A layout frame settles the actual hand after its selected cards are removed.
+        yield return null;
+        var joins = new List<RectTransform>(); var joinStarts = new List<Vector3>(); var destinations = new List<RectTransform>();
+        foreach (var card in handLimitIncomingPreviews)
+        {
+            if (card == null || card.transform.parent != handDealer.handArea || !handLimitCardPreviews.TryGetValue(card, out var rect) || rect == null) continue;
+            var controller = card.GetComponent<CardController>();
+            joins.Add(rect); joinStarts.Add(rect.position);
+            destinations.Add(controller != null && controller.artworkImage != null ? controller.artworkImage.rectTransform : (RectTransform)card.transform);
+        }
+        elapsed = 0;
+        while (elapsed < .24f && !IsBattleEnded)
+        {
+            elapsed += Time.unscaledDeltaTime; float t = Mathf.SmoothStep(0, 1, Mathf.Clamp01(elapsed / .24f));
+            for (int i = 0; i < joins.Count; i++) if (joins[i] != null && destinations[i] != null)
+            {
+                joins[i].position = Vector3.Lerp(joinStarts[i], destinations[i].TransformPoint(destinations[i].rect.center), t);
+                joins[i].GetComponent<Image>().color = new Color(1, 1, 1, 1 - t);
+            }
+            if (group != null) group.alpha = 1 - t;
+            yield return null;
+        }
     }
 
     public void CloseHandLimitChoice()
     {
+        if (handLimitHandHidden && handLimitHandVisibility != null) handLimitHandVisibility.alpha = handLimitSavedHandAlpha;
+        handLimitHandHidden = false;
         if (handLimitChoiceOverlay != null) handLimitChoiceOverlay.gameObject.SetActive(false);
-        handLimitChoiceOutlines.Clear();
+        handLimitChoiceOutlines.Clear(); handLimitCardPreviews.Clear(); handLimitPreviewPositions.Clear(); handLimitIncomingPreviews.Clear();
         if (handLimitConfirmButton != null) handLimitConfirmButton.interactable = false;
         decisionCountdown.Reset();
     }
 
     void PositionHandLimitChoice()
     {
-        if (handLimitChoiceBody == null || handLimitChoiceOverlay == null ||
-            !handLimitChoiceOverlay.gameObject.activeSelf) return;
+        if (handLimitChoiceBody == null || handLimitChoiceOverlay == null || !handLimitChoiceOverlay.gameObject.activeSelf) return;
         RectTransform board = playerDecisionBoard != null ? playerDecisionBoard : handLimitChoiceOverlay;
         Vector2 size = board.rect.size;
-        float scale = Mathf.Min(Mathf.Max(0.5f, playerDecisionPanelScale),
-            Mathf.Min(size.x / 680f, size.y / 630f) * 0.92f);
-        handLimitChoiceBody.localScale = Vector3.one * Mathf.Max(0.1f, scale);
-        ConfirmationWindow.PositionOnScreen(handLimitChoiceBody, handLimitChoiceOverlay,
-            board.TransformPoint(board.rect.center), ConfirmationTheme.Load().handLimitOffset);
+        float scale = Mathf.Min(Mathf.Max(.5f, playerDecisionPanelScale), Mathf.Min(size.x / 720f, size.y / 1040f));
+        handLimitChoiceBody.localScale = Vector3.one * Mathf.Max(.1f, scale);
+        ConfirmationWindow.PositionOnScreen(handLimitChoiceBody, handLimitChoiceOverlay, board.TransformPoint(board.rect.center), ConfirmationTheme.Load().handLimitOffset);
         handLimitChoiceOverlay.SetAsLastSibling();
     }
 }

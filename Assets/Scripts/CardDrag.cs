@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.EventSystems;
 using System.Collections;
 using DG.Tweening;
@@ -752,6 +752,7 @@ public void MarkDroppedSuccessfully()
                 0f;
         }
 
+        GameAudioSettings.AssignEffect(dropSnapAudioSource);
         dropSnapAudioSource.PlayOneShot(
             clip,
             dropSnapSEVolume

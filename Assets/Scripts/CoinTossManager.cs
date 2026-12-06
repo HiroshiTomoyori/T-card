@@ -26,6 +26,27 @@ public class CoinTossManager : MonoBehaviour
     private PresentationSequenceLock.Lease inputLock;
     public bool IsSpinning => routine != null;
 
+    public static void PreloadMatchAssets(GameObject matchRoot)
+    {
+        if(matchRoot == null) return;
+        foreach(var coin in matchRoot.GetComponentsInChildren<CoinTossManager>(true))
+        {
+            if(coin.settings == null) coin.settings = Resources.Load<CoinTossSettings>("TCardCoin/CoinTossSettings");
+            var config = coin.settings;
+            if(config != null && config.resultFont == null && config.resultSourceFont != null && coin.runtimeResultFont == null)
+            {
+                coin.runtimeResultFont=TMP_FontAsset.CreateFontAsset(config.resultSourceFont,90,12,UnityEngine.TextCore.LowLevel.GlyphRenderMode.SDFAA,1024,1024);
+                coin.runtimeResultFont.hideFlags=HideFlags.HideAndDontSave;
+                coin.runtimeResultFont.TryAddCharacters("FIRSTSECOND");
+            }
+            // Decode before the backdrop starts moving, rather than blocking the
+            // launch frame or the transition from the coin to the initial deal.
+            foreach(var clip in new[] {coin.appearSE, coin.spinSE, coin.stopSE,
+                        coin.gameBgmSource != null ? coin.gameBgmSource.clip : null})
+                if(clip != null && clip.loadState == AudioDataLoadState.Unloaded) clip.LoadAudioData();
+        }
+    }
+
     private void Start()
     {
         started = true;
@@ -147,8 +168,11 @@ public class CoinTossManager : MonoBehaviour
             if(settings.resultFont!=null)tarotLabel.font=settings.resultFont;
             else if(settings.resultSourceFont!=null)
             {
-                runtimeResultFont=TMP_FontAsset.CreateFontAsset(settings.resultSourceFont,90,12,UnityEngine.TextCore.LowLevel.GlyphRenderMode.SDFAA,1024,1024);
-                runtimeResultFont.hideFlags=HideFlags.HideAndDontSave;
+                if(runtimeResultFont==null)
+                {
+                    runtimeResultFont=TMP_FontAsset.CreateFontAsset(settings.resultSourceFont,90,12,UnityEngine.TextCore.LowLevel.GlyphRenderMode.SDFAA,1024,1024);
+                    runtimeResultFont.hideFlags=HideFlags.HideAndDontSave;
+                }
                 tarotLabel.font=runtimeResultFont;
             }
             tarotLabel.alignment=TextAlignmentOptions.Center;

@@ -48,7 +48,7 @@ public sealed class CoinTossSettings : ScriptableObject
     [Range(0f,.3f)] public float reflectionFill = .03f;
     public Color reflectionColor = new Color(1,.945f,.84f,1);
     [Range(0f,2f)] public float exitLightStrength = 1f;
-    [Min(1)] public float exitLightWidth = 176f;
+    [Min(1)] public float exitLightWidth = 70f;
     public Color exitLightColor = new Color(1,.94f,.8f,1);
     public float ResultStart => Mathf.Max(.1f,duration) + Mathf.Max(0,settlingDelay);
     public float ExitStart => ResultStart + Mathf.Max(.01f,resultFadeSeconds) + Mathf.Max(0,resultHoldSeconds);
@@ -94,7 +94,7 @@ public sealed class CoinTossSettings : ScriptableObject
     [Min(0)] public float settlingWobbleDegrees = 7f;
 
     [Header("Edge / 厚み・側面")]
-    [Range(0f, 0.1f)] public float thicknessRatio = 0.041f;
+    [Range(0f, 0.1f)] public float thicknessRatio = 0.082f;
     public Color edgeDark = new Color(101f / 255f, 69f / 255f, 28f / 255f);
     public Color edgeLight = new Color(197f / 255f, 143f / 255f, 65f / 255f);
     public Color edgeHighlight = new Color(239f / 255f, 196f / 255f, 111f / 255f);

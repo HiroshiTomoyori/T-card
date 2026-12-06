@@ -32,7 +32,11 @@ Shader "T-card/UI/Wall Destruction Platinum Light"
    v2f vert(appdata v){v2f o;o.vertex=UnityObjectToClipPos(v.vertex);o.uv=v.uv;o.color=v.color;return o;}
    fixed4 frag(v2f i):SV_Target
    {
-    float a=tex2D(_MainTex,i.uv).r;
+    float a=max(0,tex2D(_MainTex,i.uv).r-1.0/255.0);
+    // Dissolve the low-level cropped-frame haze without a visible alpha cutoff.
+    a*=smoothstep(0,.02,a);
+    float cropEdge=min(min(i.uv.x,1-i.uv.x),min(i.uv.y,1-i.uv.y));
+    a*=smoothstep(0,.22,cropEdge);
     float y=_CropY.x+i.uv.y*_CropY.y;
     float t=saturate((y-.25)/.65);t=t*t*(3-2*t);
     float3 platinum=lerp(_BottomColor.rgb,_TopColor.rgb,t);

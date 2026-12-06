@@ -47,7 +47,7 @@ public partial class HandDealer
                 var view=enemy?enemyResources?.EnsureLiquidView():resources?.EnsureLiquidView();if(view==null)yield break;
                 var liquid=view.Settings;
                 // Keep one continuous trajectory from the revealed pose to the water.
-                yield return view.DropCard(preview,true,s.chargeTravel/Mathf.Max(.05f,s.speed));if(enemy)enemyResources.AddResource(false);else resources.AddResource();committed=true;
+                yield return view.DropCard(preview,true,s.chargeTravel/Mathf.Max(.05f,s.speed));if(enemy)enemyResources.AddResource(false,data);else resources.AddResource(data);committed=true;
                 yield return new WaitForSecondsRealtime(Mathf.Max(0,liquid.beamDuration+liquid.rootGlowTail));
             }
             else if(enemy)

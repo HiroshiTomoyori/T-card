@@ -1,4 +1,4 @@
-Shader "T-card/Coin Toss 2D"
+﻿Shader "T-card/Coin Toss 2D"
 {
     Properties
     {
@@ -19,7 +19,7 @@ Shader "T-card/Coin Toss 2D"
         Lighting Off
         ZWrite Off
         ZTest [unity_GUIZTestMode]
-        Blend SrcAlpha OneMinusSrcAlpha
+        Blend One OneMinusSrcAlpha
         ColorMask [_ColorMask]
         Pass
         {
@@ -67,7 +67,7 @@ Shader "T-card/Coin Toss 2D"
                 float d=length(p/max(radius,float2(.05,.05)));
                 return exp(-d*d*9)*.6+exp(-d*d*2.4)*.4;
             }
-            float4 tarot(float2 panel,v2f i)
+            float4 tarot(float2 panel,v2f i,out float3 emission)
             {
                 float4 result=float4(0,0,0,saturate(_Appearance.w));
                 float2 sh=(panel-_ShadowPose.xy)/max(_ShadowPose.zw,float2(1,1));
@@ -85,8 +85,17 @@ Shader "T-card/Coin Toss 2D"
                 float resultRadius=_Pose.z*.5*projection*contraction;
                 float radialDistance=length(panel-projectedCenter)-resultRadius;
                 float haloSpread=max(.1,_ResultHighlight.w*projection);
-                float halo=exp(-pow(max(0,radialDistance)/haloSpread,2))*smoothstep(-.2,.8,radialDistance)*resultLight*_ResultHighlight.z;
-                result=over(float4(_ResultHighlightColor.rgb,saturate(halo)),result);
+                // Continuous optical falloff from the bright coin edge: no outer cutoff band.
+                float haloDistance=max(0,radialDistance)/haloSpread;
+                // A luminous contact edge and two continuous Gaussian tails.
+                float haloGradient = .78*exp(-3.6*haloDistance*haloDistance)
+                    + .22*exp(-1.25*haloDistance*haloDistance);
+                float2 lightDirection = normalize(panel-projectedCenter+float2(.001,.001));
+                float softbox = .76+.24*dot(lightDirection,normalize(float2(-.5,-.8)));
+                float halo=haloGradient*smoothstep(-.5,.65,radialDistance)*softbox*resultLight*_ResultHighlight.z;
+                // Independent emissive layer: no extra opacity over the background.
+                // Added after ordinary compositing so the scene retains its detail.
+                emission=_ResultHighlightColor.rgb*max(0,halo);
                 // Reject the conservative projected bounding sphere before any
                 // cylinder intersections or texture reads (important on phones).
                 float bound=(_Pose.z*.5)*camera/max(1,camera+_TarotFlight.x-_Pose.z*.5)*1.15+4;
@@ -126,7 +135,7 @@ Shader "T-card/Coin Toss 2D"
                     metal*=.72+.65*edgeDiffuse;
                     float lip=pow(saturate(abs(side.z)/max(.01,thickness*.5)),12);
                     metal=lerp(metal,_EdgeHighlight.rgb,lip*(.2+.45*edgeDiffuse));
-                    float4 body=float4((metal+_ResultHighlightColor.rgb*resultLight*_ResultHighlight.y*.18)*_CoinTint.rgb,sideAlpha*_CoinTint.a);
+                    float4 body=float4((metal+_ResultHighlightColor.rgb*resultLight*_ResultHighlight.y*.22)*_CoinTint.rgb,sideAlpha*_CoinTint.a);
                     float2 facePoint=cap.xy/max(1,_Pose.z);
                     if(_Pose.w<0)facePoint.y=-facePoint.y;
                     float2 uv=float2(facePoint.x+.5,.5-facePoint.y);
@@ -148,8 +157,8 @@ Shader "T-card/Coin Toss 2D"
                     face.rgb=lerp(face.rgb,_ExitLightColor.rgb,collapse*.65);
                     // Result lighting is confined to the physical outside rim.
                     // The central engraving receives no added result exposure.
-                    float resultRim=smoothstep(.965,.998,length(cap.xy)/radius);
-                    face.rgb+=_ResultHighlightColor.rgb*resultLight*_ResultHighlight.y*.22*resultRim;
+                    float resultRim=smoothstep(.952,.996,length(cap.xy)/radius);
+                    face.rgb+=_ResultHighlightColor.rgb*resultLight*_ResultHighlight.y*.29*resultRim;
                     face.a*=capAlpha*_CoinTint.a;
                     // A visible cap is always in front of the side at this pixel.
                     body=over(face,body);
@@ -157,12 +166,11 @@ Shader "T-card/Coin Toss 2D"
                 }
                 if(exit>0)
                 {
-                    float2 p=panel-float2(_Pose.x,924*.5);
-                    // Center follows the configured resting position, never the jump.
-                    p=panel-_Pose.xy;
+                    // Scale the whole exit light, including its vertical bloom and central spark.
+                    float2 p=(panel-_Pose.xy)/max(.01,_ExitLight.x/100);
                     float attack=smoothstep(0,.23,exit),fade=pow(1-smoothstep(.31,1,exit),1.4);
                     float lengthScale=.2+1-pow(1-exit,3);
-                    float glow=lightBlob(p,float2(max(1,_ExitLight.x)*lengthScale,2.8))*.82;
+                    float glow=lightBlob(p,float2(100*lengthScale,2.8))*.82;
                     glow+=lightBlob(p,float2(74*lengthScale,9.6))*.45;
                     glow+=lightBlob(p,float2(11*lengthScale,4.8))*.85;
                     float alpha=saturate(glow*attack*fade*_ExitLight.y);
@@ -177,9 +185,12 @@ Shader "T-card/Coin Toss 2D"
                 panel.y=-panel.y; panel+=float2(216,462);
                 if(_Tarot>.5)
                 {
-                    float4 color=tarot(panel,i)*i.color;
+                    float3 emission;
+                    float4 color=tarot(panel,i,emission)*i.color;
+                    // Premultiplied body + additive optical emission in one UI draw.
+                    color.rgb=color.rgb*color.a+emission*i.color.rgb*i.color.a;
                     #ifdef UNITY_UI_CLIP_RECT
-                    color.a*=UnityGet2DClipping(i.local.xy,_ClipRect);
+                    color*=UnityGet2DClipping(i.local.xy,_ClipRect);
                     #endif
                     #ifdef UNITY_UI_ALPHACLIP
                     clip(color.a-.001);
@@ -229,6 +240,7 @@ Shader "T-card/Coin Toss 2D"
                 #ifdef UNITY_UI_ALPHACLIP
                 clip(result.a-0.001);
                 #endif
+                result.rgb*=result.a;
                 return result;
             }
             ENDCG

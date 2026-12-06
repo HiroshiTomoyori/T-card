@@ -9,17 +9,17 @@ public sealed class ConfirmationTheme : ScriptableObject
     [Range(0, 32)] public float backdropBlur = 12f;
     [Range(0, .3f)] public float confirmationLowlightBoost = .15f;
     [Range(0, 1)] public float glassOpacity = .67f;
-    public Color glassColor = new Color32(17, 29, 50, 255);
-    public Color lowerLight = new Color32(88, 121, 159, 255);
-    public Color frameColor = new Color32(173, 193, 218, 105);
+    public Color glassColor = new Color32(29, 29, 29, 255);
+    public Color lowerLight = new Color32(121, 121, 121, 255);
+    public Color frameColor = new Color32(193, 193, 193, 105);
     [Range(0, 1)] public float reflectionStrength = .76f;
     public Color textColor = new Color32(248, 249, 251, 255);
 
     [Header("Choice buttons")]
     public Vector2 buttonSize = new Vector2(134f, 44f);
     [Min(0)] public float buttonCornerRadius = 6f;
-    public Color primaryButtonColor = new Color32(50, 70, 94, 232);
-    public Color secondaryButtonColor = new Color32(29, 41, 58, 232);
+    public Color primaryButtonColor = new Color32(70, 70, 70, 232);
+    public Color secondaryButtonColor = new Color32(41, 41, 41, 232);
     public Color buttonTextColor = new Color32(251, 252, 255, 255);
 
     [Header("Attack positions / +X right, +Y up")]
@@ -110,6 +110,7 @@ public sealed class ConfirmationTheme : ScriptableObject
 
     internal Color StrengthenLowlight(Color color, float amount = 1f)
     {
+        color.r = color.g = color.b = 0f;
         color.a = Mathf.Clamp01(color.a + confirmationLowlightBoost * Mathf.Clamp01(amount));
         return color;
     }

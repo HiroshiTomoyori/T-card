@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 public sealed class CardPlayPresentation : MonoBehaviour
@@ -65,8 +65,9 @@ public sealed class CardPlayPresentation : MonoBehaviour
                 float light=s.highlightStrength*Smooth(rotate*.08f,rotate*.84f,elapsed)*fade,sweep=Mathf.InverseLerp(rotate*.64f,rotate*1.34f,elapsed);
                 halo.Configure(light*s.outerGlowStrength,s.glowSpread*fit,sweep,s.Highlight(isEnemy));surface.Configure(light,0,sweep,s.Highlight(isEnemy));
                 atmosphere.Configure(s,reveal,elapsed,fit,isEnemy);
-                Color dim=s.Backdrop(isEnemy);dim.a*=s.backdropOpacity*Smooth(0,rotate*.32f,elapsed)*fade;backdrop.color=dim;
+                Color dim=s.Backdrop(isEnemy);dim.r=dim.g=dim.b=0f;dim.a*=s.backdropOpacity*Smooth(0,rotate*.32f,elapsed)*fade;backdrop.color=dim;
                 Vector2 footprint=holder.sizeDelta*new Vector2(Mathf.Max(.2f,holder.localScale.x)*.94f,.9f);shadow.rectTransform.sizeDelta=footprint+Vector2.one*s.shadowBlur*fit*5;shadow.rectTransform.anchoredPosition=holder.anchoredPosition+s.shadowOffset*fit;
+                shadow.SetArtworkCutout(fx.Artwork);
                 shadow.Configure(footprint,Mathf.Max(1,s.shadowBlur)*fit,s.shadowStrength*Smooth(0,rotate*.46f,elapsed)*fade,s.Shadow(isEnemy));
                 yield return null;elapsed+=Time.unscaledDeltaTime*Mathf.Max(.05f,s.speed);
             }

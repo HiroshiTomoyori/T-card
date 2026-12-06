@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   panelSize: {x: 144, y: 97.02}
   offset: {x: -30, y: 0}
-  auraPadding: 36
+  auraPadding: 10
   cornerRadius: 16.047
   numberFont: {fileID: 0}
   sourceFont: {fileID: 12800000, guid: 16e23fb9f126400095986f205ffa25cf, type: 3}
@@ -28,16 +28,16 @@ MonoBehaviour:
   fontSize: 54
   numberColor: {r: 1, g: 1, b: 1, a: 1}
   liquidShader: {fileID: 4800000, guid: 76608fc07f594eb89a1f874c52ce3149, type: 3}
-  dryColor: {r: 0.17599179, g: 0.13665895, b: 0.3490566, a: 1}
+  dryColor: {r: 0.100783825, g: 0.070087224, b: 0.23584908, a: 1}
   liquidColor: {r: 1, g: 0.9451, b: 0.4157, a: 1}
   depthColor: {r: 0.8, g: 0.71, b: 0.96, a: 1}
   wave2Color: {r: 1, g: 1, b: 1, a: 1}
-  glowColor: {r: 0.7686, g: 0.6078, b: 1, a: 1}
+  glowColor: {r: 0.56, g: 0.34, b: 0.88, a: 1}
   liquidGlow: 1
   lightFlicker: 1
   lightFlickerSpeed: 1
   waveColor: {r: 0.6431, g: 0.4784, b: 1, a: 1}
-  auraStrength: 0.609
+  auraStrength: 0.14
   waveAmplitude: 3
   waveSpeed: 1.2
   levelResponse: 0.2

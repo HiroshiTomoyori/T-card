@@ -22,3 +22,6 @@ MonoBehaviour:
   offset: {x: 3, y: -4}
   referenceWidth: 156
   cornerRadiusRatio: 0.08
+  edgeLightEnabled: 1
+  edgeLightOpacity: 0.35
+  edgeLightWidth: 0.6

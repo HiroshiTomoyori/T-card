@@ -1,4 +1,4 @@
-Shader "T-card/Result Text Soft Halo"
+﻿Shader "T-card/Result Text Soft Halo"
 {
  Properties
  {
@@ -55,10 +55,10 @@ Shader "T-card/Result Text Soft Halo"
     float radius=max(.5,_HaloBlurPixels)*(.6+.4*_HaloSoftness);
     float sum=0,weights=0;
     // Gaussian convolution of the actual glyph silhouette, not a hard stroke.
-    [unroll] for(int y=-2;y<=2;y++) [unroll] for(int x=-2;x<=2;x++)
+    [unroll] for(int y=-4;y<=4;y++) [unroll] for(int x=-4;x<=4;x++)
     {
-     float weight=exp(-.65*(x*x+y*y));
-     float2 uv=i.uv+(dx*x+dy*y)*radius*.5;
+     float weight=exp(-.32*(x*x+y*y));
+     float2 uv=i.uv+(dx*x+dy*y)*radius*.28;
      float inside=step(i.bounds.x,uv.x)*step(i.bounds.y,uv.y)*step(uv.x,i.bounds.z)*step(uv.y,i.bounds.w);
      float a=tex2D(_MainTex,uv).a*inside;
      sum+=smoothstep(threshold-aa,threshold+aa,a)*weight;weights+=weight;
@@ -70,7 +70,7 @@ Shader "T-card/Result Text Soft Halo"
     float feather=smoothstep(0,.24,edge.x)*smoothstep(0,.24,edge.y);
     float2 centered=(quad-.5)*2;
     float ambient=exp(-(.9*centered.x*centered.x+1.7*centered.y*centered.y));
-    float alpha=saturate(.3*sum/weights+.8*ambient)*i.color.a*feather;
+    float alpha=pow(saturate(sum/weights),1.25)*i.color.a*feather;
     #ifdef UNITY_UI_CLIP_RECT
     alpha*=UnityGet2DClipping(i.local.xy,_ClipRect);
     #endif

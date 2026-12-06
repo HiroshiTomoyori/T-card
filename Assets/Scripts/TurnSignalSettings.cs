@@ -13,6 +13,8 @@ public sealed class TurnSignalSettings : ScriptableObject
     public float widthRatio = 1f;
     [Min(.05f), Tooltip("縦方向の倍率。1でAE素材の比率を維持")]
     public float heightScale = 1f;
+    [Min(1), Tooltip("右上のターン数の文字サイズ（AE素材の元解像度基準）")]
+    public float turnNumberFontSize = 28f;
     [Tooltip("画面中央からの位置。CanvasのUI座標、正のYで上")]
     public Vector2 centerOffset = Vector2.zero;
     [Header("Appearance / 色・透明度")]
@@ -33,6 +35,13 @@ public sealed class TurnSignalSettings : ScriptableObject
     [HideInInspector] public Vector2 frameSize = new Vector2(1800, 400);
     [HideInInspector] public Texture2D[] playerFrames;
     [HideInInspector] public Texture2D[] opponentFrames;
+    [HideInInspector] public float[] playerTagOpacity;
+    [HideInInspector] public float[] opponentTagOpacity;
+    public float TagOpacity(bool opponent,int index)
+    {
+        var values=opponent?opponentTagOpacity:playerTagOpacity;
+        return values!=null&&index>=0&&index<values.Length?values[index]:1f;
+    }
     static TurnSignalSettings cached;
     public static TurnSignalSettings Load()
     {

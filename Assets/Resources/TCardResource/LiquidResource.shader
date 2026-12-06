@@ -32,7 +32,7 @@ Shader "T-card/Liquid Resource"
    float roundBox(float2 p,float2 halfSize,float radius)
    {float2 q=abs(p)-halfSize+radius;return length(max(q,0))+min(max(q.x,q.y),0)-radius;}
    float noise(float t,float seed){float n=floor(t),f=frac(t);f=f*f*(3-2*f);return lerp(frac(sin(n*127.1+seed*311.7)*43758.5453),frac(sin((n+1)*127.1+seed*311.7)*43758.5453),f);}
-   float4 frag(v2f i):SV_Target
+   float4 ShadeResource(v2f i)
    {
     float time=_Motion.x;
     if(_Waves.w>.5)
@@ -62,7 +62,7 @@ Shader "T-card/Liquid Resource"
     float aa=max(fwidth(d),.65);
     float body=1-smoothstep(-aa,aa,d);
     float aura=exp(-max(0,d)/max(1,_Light.w*.34))*_Panel.w*.65;
-    float2 orbit=p/(size*.5+float2(22,26));
+    float2 orbit=p/(size*.5+float2(min(22,_Light.w*.35),min(26,_Light.w*.4)));
     float ang=atan2(orbit.y,orbit.x);
     float orbitRadius=length(orbit);
     float ring=exp(-pow((orbitRadius-1.04-.08*sin(ang*2+time*.6))/.09,2));
@@ -125,10 +125,25 @@ Shader "T-card/Liquid Resource"
     }
     float border=exp(-abs(d+1.4)/1.25)*body;
     col=lerp(col,float3(1,1,.94),border*.6);
-    float3 auraColor=lerp(_GlowColor.rgb,float3(1,1,.95),.4+.25*sin(ang+time*.4));
+    float3 auraColor=_GlowColor.rgb*(.94+.06*sin(ang+time*.4));
     float alpha=body+aura*(1-body);
     float3 result=lerp(auraColor,col,body);
     return float4(result,saturate(alpha))*i.color;
+   }
+
+   // Four subpixel samples retain fine liquid ripples, curved borders and light
+   // filaments at the current screen resolution; no low-resolution UI texture.
+   float4 frag(v2f i):SV_Target
+   {
+    float2 dx=ddx(i.uv)*.25,dy=ddy(i.uv)*.25;
+    v2f a=i,b=i,c=i,d=i;
+    a.uv+=dx+dy;b.uv+=dx-dy;c.uv+=-dx+dy;d.uv-=dx+dy;
+    float4 sa=ShadeResource(a),sb=ShadeResource(b),sc=ShadeResource(c),sd=ShadeResource(d);
+    float alpha=(sa.a+sb.a+sc.a+sd.a)*.25;
+    float3 premul=(sa.rgb*sa.a+sb.rgb*sb.a+sc.rgb*sc.a+sd.rgb*sd.a)*.25;
+    float dither=frac(sin(dot(i.pos.xy,float2(12.9898,78.233)))*43758.5453)-.5;
+    float coverage=saturate(alpha+dither/255)*step(.00001,alpha);
+    return float4(premul/max(alpha,.00001),coverage);
    }
    ENDCG
   }

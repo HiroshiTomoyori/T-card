@@ -9,6 +9,7 @@ Shader "T-card/Card Boundary Shadow"
   _StencilWriteMask("Stencil Write Mask",Float)=255
   _StencilReadMask("Stencil Read Mask",Float)=255
   _ColorMask("Color Mask",Float)=15
+  _ArtworkTex("Card face alpha",2D)="white"{}
  }
  SubShader
  {
@@ -25,7 +26,7 @@ Shader "T-card/Card Boundary Shadow"
    #pragma multi_compile_local _ UNITY_UI_CLIP_RECT
    #include "UnityCG.cginc"
    #include "UnityUI.cginc"
-   float4 _RectSize,_Card,_Shadow,_Offset,_ShadowColor,_ClipRect;
+   float4 _RectSize,_Card,_Shadow,_Offset,_ShadowColor,_ClipRect,_EdgeLight,_ArtworkUV;sampler2D _ArtworkTex;
    struct a2v{float4 vertex:POSITION;float2 uv:TEXCOORD0;float4 color:COLOR;};
    struct v2f{float4 pos:SV_POSITION;float2 uv:TEXCOORD0;float4 color:COLOR;float4 local:TEXCOORD1;};
    v2f vert(a2v v){v2f o;o.local=v.vertex;o.pos=UnityObjectToClipPos(v.vertex);o.uv=v.uv;o.color=v.color;return o;}
@@ -44,7 +45,19 @@ Shader "T-card/Card Boundary Shadow"
     #ifdef UNITY_UI_CLIP_RECT
     alpha*=UnityGet2DClipping(i.local.xy,_ClipRect);
     #endif
-    return float4(_ShadowColor.rgb,alpha);
+    float aa=max(fwidth(contact),.05);
+    float lineWidth=max(_EdgeLight.y*_Card.w,aa*.45);
+    float edge=exp(-pow((contact-lineWidth*.35)/lineWidth,2))*smoothstep(-aa*.25,aa*.5,contact)*_EdgeLight.x*i.color.a;
+    #ifdef UNITY_UI_CLIP_RECT
+    edge*=UnityGet2DClipping(i.local.xy,_ClipRect);
+    #endif
+    float2 faceUv=p/max(.001,_Card.xy)+.5;
+    float inFace=step(0,faceUv.x)*step(faceUv.x,1)*step(0,faceUv.y)*step(faceUv.y,1);
+    float faceAlpha=tex2D(_ArtworkTex,lerp(_ArtworkUV.xy,_ArtworkUV.zw,saturate(faceUv))).a;
+    float fromFace=max(abs(p.x)-_Card.x*.5,abs(p.y)-_Card.y*.5);
+    alpha*=smoothstep(0,max(fwidth(fromFace),.5),fromFace);
+    float combined=edge+alpha*(1-edge);
+    return float4((edge.xxx+_ShadowColor.rgb*alpha*(1-edge))/max(.0001,combined),combined);
    }
    ENDCG
   }

@@ -38,7 +38,7 @@ public partial class CardEffectManager
             if(card==null)yield break;
             lease.PauseGame();yield return new WaitForSecondsRealtime(settings.landingDelay/Mathf.Max(.05f,settings.speed));
             if(card==null)yield break;
-            yield return SummonPulse(card,settings,discard || System.Array.Exists(card.data.effectTypes, x => x == EffectType.RecoverWall));
+            yield return SummonPulse(card,settings,true);
             if(card==null)yield break;
             if(dealer!=null)foreach(var effect in card.data.effectTypes)
             {
@@ -53,6 +53,7 @@ public partial class CardEffectManager
         finally{lease.Dispose();resolvingDeckCards.Remove(id);}
         if(card!=null)ResolveOnSummon(card,shield,enemy,true,discard);
     }
+    public void PlayNineImmunityPulse(CardController card){if(card!=null)StartCoroutine(SummonPulse(card,SummonEffectSettings.Load(),true));}
     IEnumerator SummonPulse(CardController card,SummonEffectSettings settings,bool circular=false)
     {
         var source=card.GetComponentInParent<Canvas>();if(source==null||card.artworkImage==null)yield break;source=source.rootCanvas;

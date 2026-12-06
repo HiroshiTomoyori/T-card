@@ -11,6 +11,7 @@ public sealed class FieldHighlightGraphic : MaskableGraphic
             var shader=Shader.Find("T-card/UI/Field Drop Glow");if(shader==null)shader=Resources.Load<Shader>("TCardField/FieldDropGlow");
             if(shader==null)return;owned=new Material(shader){hideFlags=HideFlags.HideAndDontSave};material=owned;
         }
+        owned.SetVector("_RaiseEnergy",Vector4.zero);
         owned.SetVector("_PanelSize",rectTransform.rect.size);
         owned.SetVector("_Shape",new Vector4(size.x,size.y,settings.cornerRadius*scale,Mathf.Max(1,settings.blur*scale)));
         owned.SetVector("_Appearance",new Vector4(opacity,settings.brightness * brightnessMultiplier,settings.interiorGlow,time));

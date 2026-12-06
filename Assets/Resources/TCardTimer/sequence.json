@@ -1,0 +1,14 @@
+{
+  "complete": true,
+  "frameRate": 20,
+  "frameCount": 120,
+  "duration": 6,
+  "size": [
+    256,
+    256
+  ],
+  "alpha": "native AE premultiplied; frame shader unpremultiplies, light uses One One",
+  "hourglassWhiteAlpha": 0.2,
+  "transparentCornersVerified": 121,
+  "source": "Timer-Unity-Editable-v8.aep"
+}

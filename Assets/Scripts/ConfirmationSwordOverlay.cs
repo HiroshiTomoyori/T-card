@@ -82,7 +82,7 @@ internal sealed class ConfirmationSwordOverlay
         {
             if (gradientSprite == null) CreateGradient();
             backdrop.sprite = gradientSprite;
-            backdrop.color = new Color(.015f, .02f, .035f, strength);
+            backdrop.color = new Color(0f, 0f, 0f, strength);
             Place(backdrop.rectTransform, bounds, camera);
         }
         backdrop.gameObject.SetActive(strength > 0f);

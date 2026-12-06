@@ -1,0 +1,23 @@
+{
+  "approvedVariant": "Monarch Purple Breath v2",
+  "createdIn": "After Effects 26.5.3",
+  "frames": 120,
+  "fps": 30,
+  "seconds": 4,
+  "sourceFrames": 240,
+  "foldedCyclesVerifiedPixelIdentical": true,
+  "tile": 192,
+  "pitch": 196,
+  "columns": 6,
+  "rows": 6,
+  "pages": 4,
+  "alpha": "straight; converted from AE premultiplied export",
+  "additionalGlow": {
+    "source": "native AE v2 peak alpha",
+    "maskSize": 1024,
+    "paddedFrameSize": 384,
+    "shader": "TCardAct/ActBadgeGlow",
+    "artworkFit": 1.42,
+    "breathSeconds": 4
+  }
+}

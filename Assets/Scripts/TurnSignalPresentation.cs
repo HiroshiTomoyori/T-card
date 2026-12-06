@@ -1,8 +1,9 @@
-﻿using System.Collections;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
+using TMPro;
 
-// Plays the approved AE frames without rebuilding the typography or warp in Unity.
+// Retains the AE main lettering and motion, with a dynamic turn-number annotation.
 public sealed class TurnSignalPresentation : MonoBehaviour
 {
     public static bool IsPlaying => active > 0;
@@ -19,6 +20,27 @@ public sealed class TurnSignalPresentation : MonoBehaviour
     RectTransform root;
     TurnSignalSettings settings;
     PresentationSequenceLock.Lease inputLock;
+    TextMeshProUGUI turnNumber;
+    Material artworkMaterial;
+    int displayedTurn;
+
+    void CreateTurnNumber()
+    {
+        var shader=Resources.Load<Shader>("TCardTurnSignals/TurnSignalTagReplacement");
+        if(shader==null)return;
+        artworkMaterial=new Material(shader){hideFlags=HideFlags.HideAndDontSave};
+        Artwork.material=artworkMaterial;
+        var go=new GameObject("Current turn number",typeof(RectTransform),typeof(CanvasRenderer),typeof(TextMeshProUGUI));
+        go.layer=gameObject.layer;go.transform.SetParent(Artwork.transform,false);
+        turnNumber=go.GetComponent<TextMeshProUGUI>();
+        turnNumber.font=Resources.Load<TMP_FontAsset>("Fonts & Materials/LiberationSans SDF");
+        turnNumber.text="TURN "+displayedTurn;
+        turnNumber.alignment=TextAlignmentOptions.MidlineRight;
+        turnNumber.textWrappingMode=TextWrappingModes.NoWrap;
+        turnNumber.overflowMode=TextOverflowModes.Overflow;
+        turnNumber.raycastTarget=false;turnNumber.maskable=false;
+    }
+    void OnDestroy(){if(artworkMaterial!=null){if(Application.isPlaying)Destroy(artworkMaterial);else DestroyImmediate(artworkMaterial);}}
 
     void OnEnable() { active++; }
     void OnDisable()
@@ -71,12 +93,25 @@ public sealed class TurnSignalPresentation : MonoBehaviour
         Color tint = IsOpponent ? settings.opponentTint : settings.playerTint;
         tint.a *= settings.opacity;
         Artwork.color = tint;
+        if(turnNumber!=null)
+        {
+            float sourceWidth=Artwork.texture!=null?Artwork.texture.width:1800;
+            float sourceHeight=Artwork.texture!=null?Artwork.texture.height:400;
+            float sx=rect.rect.width/sourceWidth,sy=rect.rect.height/sourceHeight;
+            var label=turnNumber.rectTransform;label.anchorMin=label.anchorMax=label.pivot=new Vector2(.5f,.5f);
+            label.anchoredPosition=new Vector2((1525-sourceWidth*.5f)*sx,(sourceHeight*.5f-70)*sy);
+            label.sizeDelta=new Vector2(300*sx,64*sx);label.localScale=new Vector3(1,sy/Mathf.Max(.001f,sx),1);
+            turnNumber.fontSize=settings.turnNumberFontSize*sx;
+            Color ink=new Color(.52f,.52f,.52f,1);
+            ink*=tint;ink.a=tint.a*(Artwork.enabled?settings.TagOpacity(IsOpponent,FrameIndex):0);
+            turnNumber.color=ink;
+        }
         if (Lowlight != null)
         {
             float fadeIn = settings.lowlightFadeIn <= 0 ? 1f : Mathf.SmoothStep(0,1,Mathf.Clamp01(Elapsed / settings.lowlightFadeIn));
             float fadeOut = settings.lowlightFadeOut <= 0 ? (Elapsed < visualEndTime ? 1f : 0f)
                 : Mathf.SmoothStep(0,1,Mathf.Clamp01((visualEndTime - Elapsed) / settings.lowlightFadeOut));
-            Color dim = settings.lowlightColor;
+            Color dim = new Color(0,0,0,settings.lowlightColor.a);
             dim.a *= settings.lowlightOpacity * settings.opacity * fadeIn * fadeOut;
             Lowlight.color = dim;
         }
@@ -103,6 +138,7 @@ public sealed class TurnSignalPresentation : MonoBehaviour
             fx.root = root;
             fx.settings = config;
             fx.IsOpponent = opponent;
+            fx.displayedTurn = turn.GetTurnSignalNumber(opponent);
             var layer = go.AddComponent<Canvas>();
             layer.overrideSorting = true;
             layer.sortingLayerID = canvas.sortingLayerID;
@@ -130,6 +166,7 @@ public sealed class TurnSignalPresentation : MonoBehaviour
             fx.Artwork = image.GetComponent<RawImage>();
             fx.Artwork.raycastTarget = false;
             fx.Artwork.maskable = false;
+            fx.CreateTurnNumber();
             fx.inputLock = PresentationSequenceLock.Acquire(fx);
             fx.inputLock.PauseGame();
             if (turn.seSource != null && sound != null) turn.seSource.PlayOneShot(sound);

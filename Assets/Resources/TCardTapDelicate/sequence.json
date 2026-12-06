@@ -1,0 +1,14 @@
+{
+  "frames": 60,
+  "fps": 48,
+  "duration": 1.25,
+  "size": [
+    384,
+    384
+  ],
+  "peakBakedAlpha": 0.6705882352941176,
+  "firstAlpha": 0.0,
+  "lastAlpha": 0.0,
+  "transparentEdges": true,
+  "AEExport": true
+}

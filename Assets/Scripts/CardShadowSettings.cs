@@ -3,6 +3,10 @@ using UnityEngine;
 public sealed class CardShadowSettings : ScriptableObject
 {
     public bool shadowsEnabled=true;
+    [Header("Fine white card edge")]
+    public bool edgeLightEnabled=true;
+    [Range(0,1)] public float edgeLightOpacity=.35f;
+    [Range(.1f,2)] public float edgeLightWidth=.6f;
     public Shader shadowShader;
     public Color shadowColor=new Color(24/255f,16/255f,12/255f,1);
     [Range(0,1)] public float strength=.38f;

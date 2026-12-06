@@ -116,11 +116,11 @@ public sealed class DefenseSelectionPresentation:MonoBehaviour
         {
             Add(CardBounds(owner.IncomingAttacker), CurrentAttackerColor, 1f, shared.attackerHighlight, owner.IncomingAttacker);
             if((!pending||owner.SelectedDefenseBlocker==null)&&owner.IncomingFieldTarget!=null)
-                Add(CardBounds(owner.IncomingFieldTarget), CurrentTargetColor, wave, shared.attackerHighlight, owner.IncomingFieldTarget);
+                Add(CardBounds(owner.IncomingFieldTarget), CurrentTargetColor, wave, 0f, owner.IncomingFieldTarget);
             if (!pending || owner.SelectedDefenseBlocker == null)
             {
-                foreach(var wall in wallTargets){var card=wall.GetComponent<CardController>();Add(CardBounds(card),CurrentTargetColor,wave,shared.attackerHighlight);HighlightedWallCount++;}
-                if(owner.IncomingFieldTarget==null&&wallTargets.Count==0&&owner.playerBattleArea is RectTransform direct)Add(Bounds(direct),CurrentTargetColor,wave,shared.attackerHighlight);
+                foreach(var wall in wallTargets){var card=wall.GetComponent<CardController>();Add(CardBounds(card),CurrentTargetColor,wave,0f);HighlightedWallCount++;}
+                if(owner.IncomingFieldTarget==null&&wallTargets.Count==0&&owner.playerBattleArea is RectTransform direct)Add(Bounds(direct),CurrentTargetColor,wave,0f);
             }
             // Light the available guards during the sword preview as well.
             // Their buttons still wait until the defense decision opens.
@@ -130,7 +130,7 @@ public sealed class DefenseSelectionPresentation:MonoBehaviour
                 var bounds=CardBounds(c);bool selected=owner.SelectedDefenseBlocker==c;
                 if (!pending || selected)
                 {
-                    Add(bounds, Color.clear, 0f, selected ? shared.attackerHighlight : 0f, c, useDefenseGlow: true);
+                    Add(bounds, Color.clear, 0f, 0f, c, useDefenseGlow: true);
                     HighlightedGuardCount++;
                 }
                 if(!active||pending)continue;

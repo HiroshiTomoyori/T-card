@@ -1,0 +1,14 @@
+{
+  "approvedVariant": "v12 (previous version, restored)",
+  "source": "Reverse-Mystic-Radiant-v12",
+  "fps": 30,
+  "frames": 360,
+  "seconds": 12,
+  "tile": 256,
+  "pitch": 260,
+  "columns": 6,
+  "rows": 6,
+  "pages": 10,
+  "alpha": "straight; converted from native AE premultiplied export",
+  "normalReference": "reverse-icon-approved-normal.json"
+}

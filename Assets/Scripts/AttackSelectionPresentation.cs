@@ -151,7 +151,7 @@ public sealed class AttackSelectionPresentation : MonoBehaviour
             if(owner.enemyBattleArea!=null)foreach(Transform t in owner.enemyBattleArea)
             {
                 var c=t.GetComponent<CardController>();if(c==null||c.data==null||!c.gameObject.activeInHierarchy)continue;
-                if(owner.CanChooseEnemyAttackTarget(c)){var bounds=CardBounds(c);float highlight=owner.IsAttackConfirmationTarget(c.gameObject)?s.attackerHighlight*confirmation:0;Add(bounds,targetColor,wave,true,highlight,weight:SelectionWeight(c.gameObject));graphic.passThrough.Add(bounds);}
+                if(owner.CanChooseEnemyAttackTarget(c)){var bounds=CardBounds(c);float highlight=0f;Add(bounds,targetColor,wave,true,highlight,weight:SelectionWeight(c.gameObject));graphic.passThrough.Add(bounds);}
                 else if (confirmation < 1f && CardActionIcon.CanBlock(c))
                     c.GetComponent<CardGuardBadge>()?.FocusForAttack(canvas, opacity * (1f - confirmation));
             }
@@ -166,7 +166,7 @@ public sealed class AttackSelectionPresentation : MonoBehaviour
                     bool adorned = owner.IsMonarchAttacker && (selected || owner.IsAttackConfirmationTarget(w));
                     // The filigree identifies the selection. Keep the card's artwork
                     // clear of any pale fill or competing bright outline underneath it.
-                    float highlight = !adorned && owner.IsAttackConfirmationTarget(w) ? s.attackerHighlight * confirmation : 0f;
+                    float highlight = 0f;
                     Add(bounds, targetColor, adorned ? wave * .4f : wave, true, highlight, weight:SelectionWeight(w));
                     if (adorned) ShowWallOrnament(ornamentCount++, bounds, s, breath);
                     if(!confirming||owner.IsAttackConfirmationTarget(w))IndividualWallGlowCount++;

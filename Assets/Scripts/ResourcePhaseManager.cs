@@ -204,6 +204,8 @@ public class ResourcePhaseManager : MonoBehaviour
 
     IEnumerator ChargeRoutine(GameObject cardObj)
     {
+        var sourceCard = cardObj != null ? cardObj.GetComponent<CardController>() : null;
+        var chargedData = sourceCard != null ? sourceCard.data : null;
         DisableResourceDrop();
 
         // Show the actual selected card's artwork falling into the water.
@@ -214,7 +216,7 @@ public class ResourcePhaseManager : MonoBehaviour
             // Keep the released card position until the foreground ghost takes over.
             yield return liquid.DropCard(cardObj);
             if(seSource != null && chargeSE != null) seSource.PlayOneShot(chargeSE);
-            resourceManager.AddResource();
+            resourceManager.AddResource(chargedData);
             Destroy(cardObj);
             yield return new WaitForSecondsRealtime(liquid.Settings.beamDuration+liquid.Settings.rootGlowTail);
             CompleteResourcePhase();
@@ -287,7 +289,7 @@ public class ResourcePhaseManager : MonoBehaviour
 
         if(resourceManager != null)
         {
-            resourceManager.AddResource();
+            resourceManager.AddResource(chargedData);
         }
         else
         {

@@ -205,6 +205,7 @@ public partial class HandDealer : MonoBehaviour
     bool hasRedrawn = false;
     public bool IsHandLimitSelecting { get; private set; } = false;
     public bool IsHandLimitDecisionReady { get; private set; }
+    public bool OpeningHandConfirmed { get; private set; }
     public bool IsOpeningDecisionReady => IsRedrawSelecting && !IsHandLimitSelecting &&
         confirmButton != null && confirmButton.activeInHierarchy &&
         (confirmButton.GetComponent<Button>() == null || confirmButton.GetComponent<Button>().interactable) &&
@@ -212,21 +213,40 @@ public partial class HandDealer : MonoBehaviour
 
     public void ResolveHandLimitInactivity()
     {
-        if (!IsHandLimitSelecting || !IsHandLimitDecisionReady) return;
-        if (SelectedHandLimitDiscardCard == null)
-            SelectHandLimitDiscardCard(HandLimitDrawnCardObject);
+        if (!IsHandLimitSelecting || !IsHandLimitDecisionReady || IsHandLimitDiscardRunning) return;
+        PruneHandLimitSelection();
+        int required = RequiredHandLimitDiscards;
+        // Keep manual selections, then prefer newly drawn cards for the remaining slots.
+        for (int i = handLimitAdditions.Count - 1; i >= 0 && selectedHandLimitCards.Count < required; i--)
+            if (IsCurrentHandCard(handLimitAdditions[i])) selectedHandLimitCards.Add(handLimitAdditions[i]);
+        foreach (var card in TCardAIUnityBridge.GetCards(handArea))
+            if (selectedHandLimitCards.Count < required) selectedHandLimitCards.Add(card.gameObject);
+        turnManager?.UpdateHandLimitChoiceSelection();
         ConfirmHandLimitDiscard();
     }
     public CardData HandLimitDrawnCardData { get; private set; }
     public GameObject HandLimitDrawnCardObject { get; private set; }
-    public GameObject SelectedHandLimitDiscardCard { get; private set; }
+    public bool IsHandLimitDiscardRunning { get; private set; }
+    readonly HashSet<GameObject> selectedHandLimitCards = new HashSet<GameObject>();
+    public IReadOnlyCollection<GameObject> SelectedHandLimitDiscardCards => selectedHandLimitCards;
+    public bool IsHandLimitDiscardSelected(GameObject card) => selectedHandLimitCards.Contains(card);
+    public IReadOnlyList<GameObject> HandLimitIncomingCards => handLimitAdditions;
+    public int RequiredHandLimitDiscards => Mathf.Max(0, TCardAIUnityBridge.GetCards(handArea).Count - Mathf.Max(0, maxHandSize));
+    public GameObject SelectedHandLimitDiscardCard { get { foreach(var card in selectedHandLimitCards) if(card != null) return card; return null; } }
+    bool IsCurrentHandCard(GameObject card) => card != null && handArea != null && card.transform.parent == handArea && card.GetComponent<CardController>() != null;
+    void PruneHandLimitSelection() => selectedHandLimitCards.RemoveWhere(card => !IsCurrentHandCard(card));
     List<CardData> currentDeck = new List<CardData>();
     List<CardData> enemyDeck = new List<CardData>();
+    public int RemainingDeckCount(bool enemy) => (enemy ? enemyDeck : currentDeck)?.Count ?? 0;
     public List<CardData> enemyHandCards =
     new List<CardData>();
 
     [Header("Enemy Hand Visual")]
     public Vector2 enemyHandCardSize = new Vector2(35, 52);
+    [Header("Enemy standby hand / centered safe width")]
+    [Min(0f)] public float enemyStandbyMaxWidth = 300f;
+    [Range(.05f, 1f)] public float enemyStandbyPitchRatio = .65f;
+    [Min(0f)] public float enemyStandbyClearance = 12f;
 
     [Header("Opening Lock")]
     public Button endTurnButton;
@@ -246,6 +266,9 @@ public Transform playerWallArea;
     }
     public void DealStart()
     {
+        OpeningHandConfirmed = false;
+        FindFirstObjectByType<ResourceManager>()?.ClearChargedCards();
+        FindFirstObjectByType<EnemyResourceManager>()?.ClearChargedCards();
         PlayerRaisesRemaining = EnemyRaisesRemaining = RaiseLimit;
         IsRedrawSelecting = true;
 
@@ -286,6 +309,9 @@ public Transform playerWallArea;
 
     void Start()
     {
+        CardBoundaryShadow.EnsureDeckEdges(this);
+        ZoneInspection.Ensure(this);
+        DeckCountView.Ensure(this);
         ApplyRuleBGMClipOnly();
 
         if(enemyHandCountText != null)
@@ -363,7 +389,7 @@ public Transform playerWallArea;
         // Draw randomly, then reserve the final sorted layout before any card is shown.
         var drawn=new List<CardData>();
         for(int i=0;i<dealCount && currentDeck.Count>0;i++){var data=DrawRandomCardData();if(data!=null)drawn.Add(data);}
-        drawn.Sort((a,b)=>{int rank=GetRankOrder(a.cardName??"").CompareTo(GetRankOrder(b.cardName??""));return rank!=0?rank:a.suit.CompareTo(b.suit);});
+        drawn.Sort(CompareHandCards);
         var cards=new List<RectTransform>();
         foreach(var data in drawn)
         {
@@ -933,6 +959,7 @@ IEnumerator AnimateCardToHand(RectTransform cardRect,float durationOverride=-1)
 
     void LateUpdate()
     {
+        HandStandbyLayout.FitEnemy(this);
         if (openingChoice != null && openingChoice.Rect.gameObject.activeInHierarchy)
             PositionOpeningChoice();
     }
@@ -1179,6 +1206,7 @@ if (redrawButton != null)
     void CompleteOpeningSelection()
     {
         RestoreOpeningHandLook();
+        OpeningHandConfirmed = true;
 
         IsRedrawSelecting = false;
         HideButtons();
@@ -1379,6 +1407,7 @@ if (redrawButton != null)
 
     public int HandLimitChoiceRevision { get; private set; }
     readonly List<GameObject> handLimitAdditions = new List<GameObject>();
+    bool handLimitBatchCheckPending;
 
     void CheckHandLimit(GameObject addedCard)
     {
@@ -1390,20 +1419,28 @@ if (redrawButton != null)
             if (IsHandLimitDecisionReady)
             {
                 IsHandLimitDecisionReady = false;
-                SelectedHandLimitDiscardCard = null;
+                selectedHandLimitCards.Clear();
                 if (turnManager != null) turnManager.CloseHandLimitChoice();
             }
             return;
         }
         if (TCardAIUnityBridge.GetCards(handArea).Count <= Mathf.Max(0, maxHandSize))
         {
-            handLimitAdditions.Clear();
+            if (!handLimitBatchCheckPending) StartCoroutine(FinishHandLimitBatch());
             return;
         }
         IsHandLimitSelecting = true;
         IsHandLimitDecisionReady = false;
         HandLimitDrawnCardObject = addedCard;
         StartCoroutine(ResolveHandOverflow());
+    }
+
+    IEnumerator FinishHandLimitBatch()
+    {
+        handLimitBatchCheckPending = true;
+        yield return null;
+        handLimitBatchCheckPending = false;
+        if (!IsHandLimitSelecting) handLimitAdditions.Clear();
     }
 
     IEnumerator ResolveHandOverflow()
@@ -1435,11 +1472,11 @@ if (redrawButton != null)
                 if (HandLimitDrawnCardObject == null) HandLimitDrawnCardObject = cards[cards.Count - 1].gameObject;
             }
             HandLimitDrawnCardData = HandLimitDrawnCardObject.GetComponent<CardController>().data;
-            SelectedHandLimitDiscardCard = null;
+            selectedHandLimitCards.Clear();
             HandLimitChoiceRevision++;
             turnManager.ShowHandLimitChoice(cards);
             IsHandLimitDecisionReady = true;
-            yield return new WaitUntil(() => !IsHandLimitDecisionReady || turnManager == null || turnManager.IsBattleEnded);
+            yield return new WaitUntil(() => (!IsHandLimitDecisionReady && !IsHandLimitDiscardRunning) || turnManager == null || turnManager.IsBattleEnded);
         }
         CancelHandLimitForBattleEnd();
         SortPlayerHand();
@@ -1447,41 +1484,59 @@ if (redrawButton != null)
 
     public void SelectHandLimitDiscardCard(GameObject cardObject)
     {
-        if (!IsHandLimitSelecting || !IsHandLimitDecisionReady || cardObject == null ||
-            !cardObject.transform.IsChildOf(handArea) || cardObject.GetComponent<CardController>() == null) return;
-        SelectedHandLimitDiscardCard = cardObject;
-        if (turnManager != null) turnManager.UpdateHandLimitChoiceSelection(cardObject);
+        if (!IsHandLimitSelecting || !IsHandLimitDecisionReady || IsHandLimitDiscardRunning || !IsCurrentHandCard(cardObject)) return;
+        PruneHandLimitSelection();
+        if (!selectedHandLimitCards.Remove(cardObject) && selectedHandLimitCards.Count < RequiredHandLimitDiscards)
+            selectedHandLimitCards.Add(cardObject);
+        turnManager?.UpdateHandLimitChoiceSelection();
     }
 
     public void CancelHandLimitDiscardSelection()
     {
-        if (!IsHandLimitDecisionReady) return;
-        SelectedHandLimitDiscardCard = null;
-        if (turnManager != null) turnManager.UpdateHandLimitChoiceSelection(null);
+        if (!IsHandLimitDecisionReady || IsHandLimitDiscardRunning) return;
+        selectedHandLimitCards.Clear();
+        turnManager?.UpdateHandLimitChoiceSelection();
     }
 
     public void ConfirmHandLimitDiscard()
     {
-        if (!IsHandLimitSelecting || !IsHandLimitDecisionReady || SelectedHandLimitDiscardCard == null ||
-            turnManager == null || turnManager.IsBattleEnded ||
-            !SelectedHandLimitDiscardCard.transform.IsChildOf(handArea)) return;
-        // Atomically disable this choice before mutating the real hand.
+        if (!IsHandLimitSelecting || !IsHandLimitDecisionReady || IsHandLimitDiscardRunning ||
+            turnManager == null || turnManager.IsBattleEnded) return;
+        PruneHandLimitSelection();
+        int required = RequiredHandLimitDiscards;
+        if (required <= 0 || selectedHandLimitCards.Count != required) return;
+        var discarded = new List<GameObject>();
+        foreach (var card in TCardAIUnityBridge.GetCards(handArea))
+            if (selectedHandLimitCards.Contains(card.gameObject)) discarded.Add(card.gameObject);
         IsHandLimitDecisionReady = false;
-        GameObject discarded = SelectedHandLimitDiscardCard;
-        turnManager.CloseHandLimitChoice();
-        turnManager.DiscardPlayerHandCard(discarded.GetComponent<CardController>());
-        // A missing graveyard uses deferred Destroy; detach immediately for counting.
-        if (discarded != null && discarded.transform.IsChildOf(handArea))
+        IsHandLimitDiscardRunning = true;
+        StartCoroutine(CommitHandLimitDiscards(discarded));
+    }
+
+    IEnumerator CommitHandLimitDiscards(List<GameObject> discarded)
+    {
+        try
         {
-            discarded.transform.SetParent(null, false);
-            discarded.SetActive(false);
+            yield return turnManager.AnimateHandLimitDiscards(discarded, () =>
+            {
+                if (turnManager == null || turnManager.IsBattleEnded) return;
+                foreach (var card in discarded)
+                {
+                    if (!IsCurrentHandCard(card)) continue;
+                    turnManager.DiscardPlayerHandCard(card.GetComponent<CardController>());
+                    // Deferred Destroy without a graveyard must not leave the hand over its limit.
+                    if (card != null && card.transform.parent == handArea) { card.transform.SetParent(null, false); card.SetActive(false); }
+                    handLimitAdditions.Remove(card);
+                    if (HandLimitDrawnCardObject == card) { HandLimitDrawnCardObject = null; HandLimitDrawnCardData = null; }
+                }
+                SortPlayerHand();
+            });
         }
-        SelectedHandLimitDiscardCard = null;
-        handLimitAdditions.Remove(discarded);
-        if (HandLimitDrawnCardObject == discarded)
+        finally
         {
-            HandLimitDrawnCardObject = null;
-            HandLimitDrawnCardData = null;
+            selectedHandLimitCards.Clear();
+            IsHandLimitDiscardRunning = false;
+            if (turnManager != null) turnManager.CloseHandLimitChoice();
         }
     }
 
@@ -1490,7 +1545,7 @@ if (redrawButton != null)
         handLimitAdditions.Clear();
         IsHandLimitDecisionReady = false;
         IsHandLimitSelecting = false;
-        SelectedHandLimitDiscardCard = null;
+        selectedHandLimitCards.Clear();
         HandLimitDrawnCardObject = null;
         HandLimitDrawnCardData = null;
         if (turnManager != null) turnManager.CloseHandLimitChoice();
@@ -1874,22 +1929,7 @@ public void DamageEnemyWall(
             CardData da = ca != null ? ca.data : null;
             CardData db = cb != null ? cb.data : null;
 
-            if (da == null)
-                return db == null ? 0 : 1;
-
-            if (db == null)
-                return -1;
-
-            int rankCompare =
-                GetRankOrder(da.cardName ?? "").CompareTo(
-                    GetRankOrder(db.cardName ?? "")
-                );
-
-            if (rankCompare != 0)
-                return rankCompare;
-
-            // Suitの定義順：Spade → Heart → Club → Diamond
-            return da.suit.CompareTo(db.suit);
+            return CompareHandCards(da, db);
         });
 
         for (int i = 0; i < proHandGroup.cards.Count; i++)
@@ -1935,19 +1975,7 @@ public void DamageEnemyWall(
             CardData db =
                 b.GetComponent<CardController>().data;
 
-            int rankCompare =
-                GetRankOrder(da.cardName)
-                .CompareTo(
-                    GetRankOrder(db.cardName)
-                );
-
-            if(rankCompare != 0)
-                return rankCompare;
-
-            return GetSuitOrder(da.cardName)
-                .CompareTo(
-                    GetSuitOrder(db.cardName)
-                );
+            return CompareHandCards(da, db);
         });
 
         for(int i=0;i<cards.Count;i++)
@@ -1966,7 +1994,16 @@ public void DamageEnemyWall(
         }
     }
 
-    int GetRankOrder(string cardName)
+    // Shared by hand layout and read-only zone inspection.
+    public static int CompareHandCards(CardData a, CardData b)
+    {
+        if(a == null) return b == null ? 0 : 1;
+        if(b == null) return -1;
+        int rank = GetRankOrder(a.cardName ?? "").CompareTo(GetRankOrder(b.cardName ?? ""));
+        return rank != 0 ? rank : a.suit.CompareTo(b.suit);
+    }
+
+    static int GetRankOrder(string cardName)
     {
         if(cardName.Contains("Joker") || cardName.Contains("ジョーカー"))
             return 99;
@@ -2387,8 +2424,9 @@ bool shieldTrigger =
             if(enemyDeck == null || enemyDeck.Count == 0) return;
             EnemyResourceManager manager = FindFirstObjectByType<EnemyResourceManager>();
             if(manager == null) return;
+            var charged = enemyDeck[0];
             enemyDeck.RemoveAt(0);
-            manager.AddResource(false);
+            manager.AddResource(false,charged);
             return;
         }
         if(currentDeck == null ||
@@ -2406,7 +2444,7 @@ bool shieldTrigger =
 
         if(rm != null)
         {
-            rm.AddResource();
+            rm.AddResource(card);
         }
         else
         {
@@ -2668,6 +2706,7 @@ bool shieldTrigger =
             cg.blocksRaycasts = false;
             cg.interactable = false;
         }
+        HandStandbyLayout.FitEnemy(this);
     }
 
     void DisableWallInput(GameObject wallCard)

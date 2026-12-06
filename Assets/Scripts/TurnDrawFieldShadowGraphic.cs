@@ -3,6 +3,18 @@ using UnityEngine.UI;
 // A soft projection rendered at field level, independently of the floating card Canvas.
 public sealed class TurnDrawFieldShadowGraphic : MaskableGraphic
 {
+    Material cornerMaterial;
+    public void SetArtworkCutout(Image artwork)
+    {
+        if(artwork==null||artwork.sprite==null)return;
+        if(cornerMaterial==null){var shader=Resources.Load<Shader>("TCardCards/ArtworkCornerShadow");if(shader==null)return;cornerMaterial=new Material(shader){hideFlags=HideFlags.HideAndDontSave};material=cornerMaterial;}
+        var rect=artwork.rectTransform.rect;
+        cornerMaterial.SetTexture("_ArtworkTex",artwork.sprite.texture);
+        cornerMaterial.SetMatrix("_ArtworkWorldToLocal",artwork.rectTransform.worldToLocalMatrix);
+        cornerMaterial.SetVector("_ArtworkRect",new Vector4(rect.xMin,rect.yMin,rect.width,rect.height));
+        cornerMaterial.SetVector("_ArtworkUV",UnityEngine.Sprites.DataUtility.GetOuterUV(artwork.sprite));
+    }
+    protected override void OnDestroy(){if(cornerMaterial!=null){if(Application.isPlaying)Destroy(cornerMaterial);else DestroyImmediate(cornerMaterial);}base.OnDestroy();}
     Vector2 footprint;float blur=22,strength;Color tint;
     public float Strength=>strength;
     public void Configure(Vector2 size,float softness,float opacity,Color value)

@@ -36,6 +36,14 @@ public sealed class CardActionGlowSettings : ScriptableObject
     [Range(0, 3)] public float guardRippleStrength = 1.8f;
     [Range(0, 2)] public float guardFocusGlowStrength = 1f;
     [Range(0, 2)] public float guardSparkleStrength = 1f;
+    [Header("Act badge / hand only; base placement and glow extent follow Guard")]
+    [Range(.5f, 1.5f)] public float actBadgeSizeMultiplier = 1f;
+    public Vector2 actBadgeOffset = Vector2.zero;
+    public Color actGlowColor = new Color(.92f, .055f, .075f, 1f);
+    [Min(.2f)] public float actBreathPeriod = 6f;
+    [Range(0f, 1f)] public float actIdleMinimum = .22f;
+    [Range(0f, 2f)] public float actGlowStrength = 1f;
+    [Range(.5f, 1.5f)] public float actGlowSpreadMultiplier = 1f;
     static CardActionGlowSettings cached;
     public static CardActionGlowSettings Load()
     {

@@ -6,6 +6,8 @@ public sealed class FieldDropPresentation : MonoBehaviour
 {
     static FieldDropPresentation current;
     BattleDropZone owner;HandDealer dealer;TurnManager manager;RectTransform root;
+    readonly Vector3[] geometryCorners=new Vector3[4];
+    readonly System.Collections.Generic.List<CardController> wallGeometryCards=new System.Collections.Generic.List<CardController>();
     Image target;FieldHighlightGraphic glow,raiseGlow;TurnDrawHighlightGraphic raiseCore;CardDrag drag;Vector2 pointer;Camera pointerCamera;
     float opacity,start,targetAlpha,transitionTime=1,clock;bool activeDrag;
     internal static readonly Color RaiseViolet = new Color(.41f, .095f, .84f);
@@ -53,10 +55,10 @@ public sealed class FieldDropPresentation : MonoBehaviour
         }
         root.SetSiblingIndex(index);
     }
-    static Rect Bounds(RectTransform rect,Camera camera)
+    Rect Bounds(RectTransform rect,Camera camera)
     {
-        var corners=new Vector3[4];rect.GetWorldCorners(corners);Vector2 min=Vector2.positiveInfinity,max=Vector2.negativeInfinity;
-        foreach(var p in corners){Vector2 v=RectTransformUtility.WorldToScreenPoint(camera,p);min=Vector2.Min(min,v);max=Vector2.Max(max,v);}return Rect.MinMaxRect(min.x,min.y,max.x,max.y);
+        rect.GetWorldCorners(geometryCorners);Vector2 min=Vector2.positiveInfinity,max=Vector2.negativeInfinity;
+        foreach(var p in geometryCorners){Vector2 v=RectTransformUtility.WorldToScreenPoint(camera,p);min=Vector2.Min(min,v);max=Vector2.Max(max,v);}return Rect.MinMaxRect(min.x,min.y,max.x,max.y);
     }
     public void RefreshGeometry()
     {
@@ -68,7 +70,8 @@ public sealed class FieldDropPresentation : MonoBehaviour
         if(dealer!=null&&dealer.wallArea is RectTransform wall)
         {
             float wallTop=Bounds(wall,camera).yMax;
-            foreach(var card in wall.GetComponentsInChildren<CardController>())
+            wall.GetComponentsInChildren(false,wallGeometryCards);
+            foreach(var card in wallGeometryCards)
             {
                 var group=card.GetComponentInParent<CanvasGroup>();if(group!=null&&group.alpha<=.01f)continue;
                 var art=card.artworkImage!=null?card.artworkImage.rectTransform:card.transform as RectTransform;
@@ -158,11 +161,16 @@ public sealed class FieldDropPresentation : MonoBehaviour
         rect.localPosition = (a + b) * .5f;
         rect.sizeDelta = b - a + Vector2.one * (settings.outwardSpread + settings.blur * 4 + 30) * localUnit * 2f;
         float strength = followsDraggedCard ? RaiseKingGlowStrength : 1f;
-        graphic.Show(settings, b - a, localUnit, strength, pulseTime, RaiseViolet, RaiseRim, 1.36f);
+        graphic.Show(settings, b - a, localUnit, strength, pulseTime, RaiseViolet, RaiseRim, 1.7f);
         // This material belongs only to the raise aura; keep normal field-play breathing unchanged.
         var raiseBreath = graphic.material.GetVector("_Breath");
-        raiseBreath.y = Mathf.Min(raiseBreath.z, settings.minimumPulseBrightness + .08f);
+        raiseBreath.x = Mathf.Max(.2f,settings.pulsePeriod*.62f);
+        raiseBreath.z *= 1.14f;
+        raiseBreath.y = Mathf.Min(raiseBreath.z, settings.minimumPulseBrightness + .14f);
         graphic.material.SetVector("_Breath", raiseBreath);
+        graphic.material.SetVector("_RaiseEnergy",new Vector4(1f,8f,9f,0));
+        var motion=graphic.material.GetVector("_Motion");motion.x*=.55f;motion.w*=1.4f;
+        graphic.material.SetVector("_Motion",motion);
         // Keep the original purple aura; only add a fine white light core at its card edge.
         if (raiseCore == null)
         {
@@ -180,8 +188,8 @@ public sealed class FieldDropPresentation : MonoBehaviour
         coreRect.anchorMin = coreRect.anchorMax = coreRect.pivot = new Vector2(.5f, .5f);
         coreRect.localPosition = coreParent.InverseTransformPoint(artwork.TransformPoint(artwork.rect.center));
         coreRect.localScale = artwork.localScale; coreRect.localRotation = artwork.localRotation;
-        coreRect.sizeDelta = artwork.rect.size + Vector2.one * 10f;
-        float pulse = (1f - Mathf.Cos(pulseTime / Mathf.Max(.2f, settings.pulsePeriod) * Mathf.PI * 2f)) * .5f;
+        coreRect.sizeDelta = artwork.rect.size + Vector2.one * 18f;
+        float pulse = (1f - Mathf.Cos(pulseTime / Mathf.Max(.2f, settings.pulsePeriod*.62f) * Mathf.PI * 2f)) * .5f;
         raiseCore.rimWidth = Mathf.Max(1.2f, localUnit * 1.2f);
         raiseCore.Configure(Mathf.Lerp(.65f, 1.2f, pulse), 1.8f * localUnit, 0f, Color.white);
         raiseCore.enabled = true;

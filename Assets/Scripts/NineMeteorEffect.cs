@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.UI;
 
 [RequireComponent(typeof(CanvasRenderer))]
@@ -21,6 +21,7 @@ public class NineMeteorEffect : MaskableGraphic
         gameObject.AddComponent<GraphicRaycaster>();
         raycastTarget = true;
         sound = gameObject.AddComponent<AudioSource>();
+        GameAudioSettings.AssignEffect(sound);
         sound.playOnAwake = false;
         sound.spatialBlend = 0f;
         if(clip != null) sound.PlayOneShot(clip, volume);

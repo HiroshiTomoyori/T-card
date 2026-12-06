@@ -12,32 +12,32 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a8f2295da8414c5db19470dc88009461, type: 3}
   m_Name: EnemyLiquidResourceSettings
   m_EditorClassIdentifier: 
-  panelSize: {x: 117.000000, y: 69.854405}
-  offset: {x: -75, y: -20}
-  auraPadding: 36.000000
-  cornerRadius: 16.047000
+  panelSize: {x: 117, y: 69.85441}
+  offset: {x: -70, y: -20}
+  auraPadding: 10
+  cornerRadius: 16.047
   numberFont: {fileID: 0}
   sourceFont: {fileID: 12800000, guid: 16e23fb9f126400095986f205ffa25cf, type: 3}
-  numberOffset: {x: 27.000000, y: 9.720000}
-  separatorWidth: 2.997000
+  numberOffset: {x: 27, y: 9.72}
+  separatorWidth: 2.997
   numberGlow: 1
   numberShadowColor: {r: 0.12, g: 0.08, b: 0.23, a: 1}
   numberShadowStrength: 0.85
   numberShadowWidth: 0.055
   behindHand: 1
-  fontSize: 43.200000
+  fontSize: 43.2
   numberColor: {r: 1, g: 1, b: 1, a: 1}
   liquidShader: {fileID: 4800000, guid: 76608fc07f594eb89a1f874c52ce3149, type: 3}
-  dryColor: {r: 0.17599179, g: 0.13665895, b: 0.3490566, a: 1}
+  dryColor: {r: 0.09153115, g: 0.060875755, b: 0.2264151, a: 1}
   liquidColor: {r: 1, g: 0.9451, b: 0.4157, a: 1}
   depthColor: {r: 0.8, g: 0.71, b: 0.96, a: 1}
   wave2Color: {r: 1, g: 1, b: 1, a: 1}
-  glowColor: {r: 0.7686, g: 0.6078, b: 1, a: 1}
+  glowColor: {r: 0.56, g: 0.34, b: 0.88, a: 1}
   liquidGlow: 1
   lightFlicker: 1
   lightFlickerSpeed: 1
   waveColor: {r: 0.6431, g: 0.4784, b: 1, a: 1}
-  auraStrength: 0.609
+  auraStrength: 0.14
   waveAmplitude: 3
   waveSpeed: 1.2
   levelResponse: 0.2
@@ -70,11 +70,18 @@ MonoBehaviour:
   rootGlowStrength: 1
   rootGlowTail: 0.32
   chargeSortingOffset: 40
+  targetRippleCount: 1
   targetRipplePeriod: 0.72
   targetRippleStrength: 1.55
   targetRippleWidth: 1.5
   targetRippleSpread: 30
   targetGlowStrength: 0.35
+  targetHighlightColor: {r: 0.83, g: 0.69, b: 1, a: 1}
+  targetPulsePeriod: 0.85
+  targetMinimumGlow: 0.65
+  targetEnterFlashStrength: 0.7
+  targetEnterFlashDuration: 0.32
+  targetFillStrength: 0.12
   suitAtlas: {fileID: 2800000, guid: f2a0c86601344cd785e2f71e165810d4, type: 3}
   suitColor: {r: 1, g: 1, b: 1, a: 1}
   suitCount: 6

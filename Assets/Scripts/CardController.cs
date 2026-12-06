@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
@@ -97,6 +97,12 @@ public class CardController : MonoBehaviour
 
         if (CardActionIcon.IsGuard(data) && GetComponent<CardGuardBadge>() == null)
             gameObject.AddComponent<CardGuardBadge>();
+        if (BattleAreaLayout.IsSpell(data) && GetComponent<CardActBadge>() == null)
+            gameObject.AddComponent<CardActBadge>();
+        if (CardSwiftBadge.IsSwift(data) && GetComponent<CardSwiftBadge>() == null)
+            gameObject.AddComponent<CardSwiftBadge>();
+        if (CardMonarchBadge.IsMonarch(data) && GetComponent<CardMonarchBadge>() == null)
+            gameObject.AddComponent<CardMonarchBadge>();
 
 
         // =========================

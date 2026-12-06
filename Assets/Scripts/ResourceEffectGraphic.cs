@@ -4,11 +4,16 @@ using UnityEngine.UI;
 public sealed class ResourceEffectGraphic : MaskableGraphic
 {
     Material owned;
+    static Texture2D lowerFade;
+    public static float LowerPadding(LiquidResourceSettings s)=>Mathf.Max(32,s.rootGlowHeight*2,s.panelSize.y*.9f);
     public void Draw(LiquidResourceSettings s,float clock,float chargeAge,float hoverAge,int mode)
     {
         if(s==null || s.chargeEffectsShader==null)return;
         if(owned==null||owned.shader!=s.chargeEffectsShader){Release();owned=new Material(s.chargeEffectsShader){hideFlags=HideFlags.HideAndDontSave};material=owned;}
         owned.SetVector("_RectSize",rectTransform.rect.size);
+        if(lowerFade==null)lowerFade=Resources.Load<Texture2D>("TCardResource/ChargeLowerFadeHD");
+        owned.SetTexture("_LowerFadeTex",lowerFade!=null?lowerFade:Texture2D.whiteTexture);
+        owned.SetVector("_Lower",new Vector4(LowerPadding(s),lowerFade!=null?1:0,0,0));
         owned.SetVector("_Panel",new Vector4(s.panelSize.x,s.panelSize.y,s.cornerRadius,mode));
         owned.SetVector("_Motion",new Vector4(clock,chargeAge/Mathf.Max(.1f,s.beamDuration),hoverAge,0));
         owned.SetVector("_Shape",new Vector4(Mathf.Max(1,s.beamWidth),Mathf.Max(1,s.beamHeight),s.rootGlowWidth,s.rootGlowHeight));

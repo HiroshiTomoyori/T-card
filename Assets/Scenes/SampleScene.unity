@@ -1,4 +1,4 @@
-%YAML 1.1
+﻿%YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
 --- !u!29 &1
 OcclusionCullingSettings:
@@ -4226,6 +4226,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 71f674e924d0def43993c3010739ef79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  chargedCards: []
   enemyResourceText: {fileID: 694404506}
   liquidSettings: {fileID: 0}
   currentResource: 0
@@ -5542,13 +5543,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   choicePanel: {fileID: 1774339343}
   orderPanel: {fileID: 8100000001}
-  windowSize: {x: 575, y: 456}
+  windowSize: {x: 620, y: 520}
   windowOffset: {x: 0, y: 0}
   windowFade: 0
   reverseCueDuration: 0.815
   glowSpeed: 1
   glowTint: {r: 1, g: 1, b: 1, a: 1}
   cueTint: {r: 1, g: 0.86, b: 0.55, a: 1}
+  reverseIconSize: {x: 240, y: 240}
+  reverseIconGap: 6
+  reverseIconDisplayScale: 1.638
 --- !u!1 &668040678
 GameObject:
   m_ObjectHideFlags: 0
@@ -8716,11 +8720,6 @@ MonoBehaviour:
     seconds: 25
     anchor: {fileID: 0}
     offset: {x: 0, y: 64}
-  inactivityTimerSize: {x: 172, y: 44}
-  inactivityTimerScale: 2
-  inactivityTimerPanelSprite: {fileID: 0}
-  inactivityTimerColor: {r: 0.95, g: 0.77, b: 0.35, a: 1}
-  inactivityTimerWarningColor: {r: 1, g: 0.34, b: 0.22, a: 1}
   resultChoiceScale: 2
   playerDecisionPanelScale: 2
 --- !u!1 &1149260626
@@ -8856,6 +8855,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   liquidSettings: {fileID: 0}
+  chargedCards: []
   resourceText: {fileID: 1407204560}
   resourceHeartSprite: {fileID: 4606908045521496030, guid: 4e05ac200e674c0489a68aa85701b596, type: 3}
   resourceHeartMaterial: {fileID: 2100000, guid: 8ef3fee7716343a0a640262e2b784c06, type: 2}
@@ -9512,7 +9512,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: eeb82c69e8883a04fbc450ecad2628e5, type: 3}
+  m_Sprite: {fileID: 5000927251509650613, guid: be00b90012b94033a1348c634bed8891, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -9771,6 +9771,7 @@ GameObject:
   - component: {fileID: 1269959388}
   - component: {fileID: 1269959390}
   - component: {fileID: 1269959389}
+  - component: {fileID: 1269959391}
   m_Layer: 0
   m_Name: GameBackground
   m_TagString: Untagged
@@ -9817,7 +9818,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -6320252907617597025, guid: 14c0f792b6d8863418863cf96db1790d, type: 3}
+  m_Sprite: {fileID: -6320252907617597025, guid: 3cd3738ac2fd4822ae4e36cdf56203ba, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -9835,6 +9836,27 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1269959387}
   m_CullTransparentMesh: 1
+--- !u!114 &1269959391
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1269959387}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8ed3bc2ac6e3420391e1b85a0de57b06, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  videoClip: {fileID: 32900000, guid: de62efd77d94ab748883e655a7f8a455, type: 3}
+  playbackSpeed: 1
+  tint: {r: 1, g: 1, b: 1, a: 1}
+  visibleUV:
+    serializedVersion: 2
+    x: 0
+    y: 0.0005347594
+    width: 1
+    height: 0.9994652
 --- !u!1 &1283354646
 GameObject:
   m_ObjectHideFlags: 0
@@ -10488,7 +10510,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: eeb82c69e8883a04fbc450ecad2628e5, type: 3}
+  m_Sprite: {fileID: 5000927251509650613, guid: be00b90012b94033a1348c634bed8891, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -11394,7 +11416,7 @@ MonoBehaviour:
   deckPosition: {fileID: 1207640806}
   dealStartOffset: {x: 0, y: 0}
   wallArea: {fileID: 1149260627}
-  cardBackSprite: {fileID: 21300000, guid: eeb82c69e8883a04fbc450ecad2628e5, type: 3}
+  cardBackSprite: {fileID: 5000927251509650613, guid: be00b90012b94033a1348c634bed8891, type: 3}
   wallCount: 5
   maxKingWallAdditions: 4
   handCardSize: {x: 58, y: 89}
@@ -11483,7 +11505,7 @@ MonoBehaviour:
   redrawChoicePanel: {fileID: 1666355973}
   handController: {fileID: 1560023923}
   openingHandScale: 1.4
-  openingHandYOffset: 260
+  openingHandYOffset: 295
   handLimitDisplayPosition: {x: 0, y: 850}
   handLimitCardSize: {x: 105, y: 155}
   handLimitCardOverlap: 60
@@ -11527,6 +11549,9 @@ MonoBehaviour:
   enemyResourcePosition: {fileID: 694404508}
   enemyHandCards: []
   enemyHandCardSize: {x: 55, y: 82}
+  enemyStandbyMaxWidth: 300
+  enemyStandbyPitchRatio: 0.65
+  enemyStandbyClearance: 12
   endTurnButton: {fileID: 0}
   playerWallArea: {fileID: 0}
 --- !u!1 &1540508880
@@ -11730,6 +11755,10 @@ MonoBehaviour:
   idleMaxWidth: 200
   idleMaxSpacing: 20
   idleMinSpacing: 50
+  idleUIClearance: 18
+  idleVisibleIndexFraction: 0.24
+  idleCompactStartCount: 7
+  idleCompactIndexFraction: 0.18
   expandMaxWidth: 760
   expandMaxSpacing: 70
   expandArcHeight: 5
@@ -13381,9 +13410,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: 21300000, guid: 8ac1425abf274db797e31dc149d5a4d1, type: 3}
   m_Type: 0
-  m_PreserveAspect: 0
+  m_PreserveAspect: 1
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1
@@ -14133,8 +14162,8 @@ MonoBehaviour:
   normalLoadingImage: {fileID: 21300000, guid: f8154d41b8a15454a825d037ec5dea1f, type: 3}
   hardLoadingImage: {fileID: 21300000, guid: cd1ebb4f604ce674db31fb2e297a1a50, type: 3}
   difficultyBackgroundImage: {fileID: 1790827050}
-  normalDifficultyImage: {fileID: 157362924421039241, guid: 3d850a36acfc9a94fad507474becf669, type: 3}
-  secretUnlockedDifficultyImage: {fileID: 8434508821395303071, guid: ba6167f1a59530d4d8f9382bd8db3696, type: 3}
+  normalDifficultyImage: {fileID: 21300000, guid: 8ac1425abf274db797e31dc149d5a4d1, type: 3}
+  secretUnlockedDifficultyImage: {fileID: 21300000, guid: 8ac1425abf274db797e31dc149d5a4d1, type: 3}
   startSE: {fileID: 1004047684}
   bgmSource: {fileID: 404817850}
   difficultyBGM: {fileID: 404817852}
@@ -16557,3 +16586,5 @@ SceneRoots:
   - {fileID: 1814554351}
   - {fileID: 622932823}
   - {fileID: 404817851}
+
+

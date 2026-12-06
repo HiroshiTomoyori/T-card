@@ -54,7 +54,7 @@ MonoBehaviour:
   hitDuration: 0.49
   hitScale: 1
   slashAngle: -35
-  lowlightColor: {r: 0.031, g: 0.047, b: 0.078, a: 0.42}
+  lowlightColor: {r: 0, g: 0, b: 0, a: 0.42}
   fadeIn: 0.13
   fadeOut: 0.25
   cardLowlightFeather: 6.4

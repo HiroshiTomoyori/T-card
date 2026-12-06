@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.UI;
 using System.Collections.Generic;
 // Non-interactive Canvas graphics keep target selection available beneath the spell.
@@ -28,6 +28,7 @@ public class AceSelectionEffect : MonoBehaviour
         waiting = idle;
         volume = level;
         sound = gameObject.AddComponent<AudioSource>();
+        GameAudioSettings.AssignEffect(sound);
         sound.playOnAwake = false;
         sound.spatialBlend = 0f;
         if(cast != null) sound.PlayOneShot(cast, volume);

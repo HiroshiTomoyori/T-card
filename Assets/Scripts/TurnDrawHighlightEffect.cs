@@ -6,6 +6,7 @@ public sealed class TurnDrawHighlightEffect : MonoBehaviour
     HandDealer dealer;
     EnemyPresentationSettings enemy;
     RectTransform artwork;
+    Image artworkImage;
     float shadowVisibility;
     public TurnDrawFieldShadowGraphic FieldShadow {get;private set;}
     public TurnDrawHighlightGraphic Halo {get;private set;}
@@ -17,14 +18,18 @@ public sealed class TurnDrawHighlightEffect : MonoBehaviour
         dealer=owner;enemy=enemySettings;var controller=GetComponent<CardController>();
         var art=controller!=null?controller.artworkImage:null;
         var anchor=art!=null?art.rectTransform:GetComponent<RectTransform>();
-        artwork=anchor;
+        artwork=anchor;artworkImage=art;
         Halo=Create(anchor,"Draw outer highlight",false);Surface=Create(anchor,"Draw surface highlight",true);CreateFieldShadow();SetTime(0);
     }
     TurnDrawHighlightGraphic Create(RectTransform anchor,string label,bool surface)
     {
         var go=new GameObject(label,typeof(RectTransform),typeof(CanvasRenderer),typeof(TurnDrawHighlightGraphic));go.layer=gameObject.layer;
         go.transform.SetParent(anchor,false);var rt=(RectTransform)go.transform;rt.anchorMin=Vector2.zero;rt.anchorMax=Vector2.one;rt.offsetMin=rt.offsetMax=Vector2.zero;
-        var graphic=go.GetComponent<TurnDrawHighlightGraphic>();graphic.surface=surface;graphic.raycastTarget=false;graphic.maskable=false;return graphic;
+        var graphic=go.GetComponent<TurnDrawHighlightGraphic>();graphic.surface=surface;
+        // The enemy draw uses a brighter fine edge and a much more concentrated halo.
+        // Player draws retain their existing profile.
+        graphic.outerFalloff=enemy!=null?1.75f:1f;graphic.edgeBrightness=enemy!=null?1.2f:1f;
+        graphic.raycastTarget=false;graphic.maskable=false;return graphic;
     }
     public void SetTime(float time)
     {
@@ -65,6 +70,7 @@ public sealed class TurnDrawHighlightEffect : MonoBehaviour
         rt.anchorMin=rt.anchorMax=new Vector2(.5f,.5f);rt.pivot=new Vector2(.5f,.5f);rt.localScale=Vector3.one;rt.localRotation=Quaternion.identity;
         rt.localPosition=parent.InverseTransformPoint(artwork.TransformPoint(artwork.rect.center))+(Vector3)(enemy!=null?enemy.shadowOffset:dealer.turnDrawFieldShadowOffset);
         float blur=Mathf.Max(1,(enemy!=null?enemy.shadowBlur:dealer.turnDrawFieldShadowBlur));rt.sizeDelta=footprint+Vector2.one*blur*5;
+        FieldShadow.SetArtworkCutout(artworkImage);
         FieldShadow.Configure(footprint,blur,Mathf.Clamp01((enemy!=null?enemy.shadowStrength:dealer.turnDrawFieldShadowStrength))*shadowVisibility,(enemy!=null?enemy.shadowColor:dealer.turnDrawFieldShadowColor));
     }
     void LateUpdate(){UpdateFieldShadow();}

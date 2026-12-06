@@ -6,6 +6,7 @@ public sealed class OpeningShuffleView : MonoBehaviour
     readonly List<Image> cards=new List<Image>();
     RectTransform root,source;
     public RectTransform Source=>source;
+    public RectTransform TopCardRect=>cards.Count>0&&cards[cards.Count-1]!=null&&cards[cards.Count-1].gameObject.activeInHierarchy?cards[cards.Count-1].rectTransform:source;
     public RectTransform AspectReference;
     public Vector2 RenderedCardSize {get;private set;}
     public Vector3 TopPosition=>cards.Count>0 && cards[cards.Count-1]!=null?cards[cards.Count-1].rectTransform.TransformPoint(cards[cards.Count-1].rectTransform.rect.center):source.TransformPoint(source.rect.center);
@@ -53,6 +54,9 @@ public sealed class OpeningShuffleView : MonoBehaviour
         {
             var card=new GameObject("Falling card "+i,typeof(RectTransform),typeof(CanvasRenderer),typeof(Image),typeof(Shadow));card.layer=anchor.gameObject.layer;card.transform.SetParent(root,false);
             var image=card.GetComponent<Image>();image.sprite=back;image.raycastTarget=false;image.preserveAspect=false;
+            // This persistent stack covers the original deck Image after the deal.
+            // Outline the rendered cards, not only that hidden anchor.
+            card.AddComponent<CardBoundaryShadow>().edgeOnly=true;
             var shadow=card.GetComponent<Shadow>();shadow.effectColor=new Color(.1f,.065f,.04f,.19f);shadow.effectDistance=new Vector2(1.2f,-2);cards.Add(image);card.SetActive(false);
         }
         Sample(settings,0);

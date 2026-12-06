@@ -23,7 +23,7 @@ MonoBehaviour:
   initialSizeRatio: 0.58
   zoomOvershoot: 0.035
   initialTilt: -18
-  backdropColor: {r: 0.078, g: 0.059, b: 0.047, a: 1}
+  backdropColor: {r: 0, g: 0, b: 0, a: 1}
   backdropOpacity: 0.43
   highlightColor: {r: 1, g: 0.97, b: 0.84, a: 1}
   highlightStrength: 0.85
@@ -45,6 +45,6 @@ MonoBehaviour:
   enemyHighlightColor: {r: 1, g: 0.97, b: 0.84, a: 1}
   enemyAuraColor: {r: 1, g: 0.87, b: 0.59, a: 1}
   enemyRippleColor: {r: 1, g: 0.96, b: 0.8, a: 1}
-  enemyBackdropColor: {r: 0.078, g: 0.059, b: 0.047, a: 1}
+  enemyBackdropColor: {r: 0, g: 0, b: 0, a: 1}
   enemyShadowColor: {r: 0.176, g: 0.114, b: 0.067, a: 1}
   sortingOffset: 20

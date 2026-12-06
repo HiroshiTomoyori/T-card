@@ -96,7 +96,9 @@ Shader "T-card/UI/Attack Selection"
      if (_Flags[n].z > .5)
      {
       float feather = max(1,_WallTune.y);
-      inside = 1-smoothstep(-min(feather*.17,6*_ViewSize.z),feather*1.03,d);
+      // A broad inward gradient keeps the zone close to the dimmed board.
+      float inward=max(feather*1.8,min(_Entries[n].z,_Entries[n].w)*.65);
+      inside = .66*(1-smoothstep(-inward,feather*1.2,d));
      }
      bool defenseGuard = _Flags[n].w > 1.5;
      float guardAlpha = 0;
@@ -136,9 +138,9 @@ Shader "T-card/UI/Attack Selection"
      if (_Flags[n].z > .5)
      {
       // Keep the luminous boundary outside the cards; let the outer tail dissolve gradually.
-      float falloff = max(0,d);
-      halo = .72*softLight(falloff,blur*.92) + .26*softLight(falloff,blur*1.82);
-      outside = smoothstep(-min(blur*.20,7*_ViewSize.z),blur*.20,d);
+      float falloff = abs(d);
+      halo = .40*softLight(falloff,blur*.90) + .18*softLight(falloff,blur*1.55);
+      outside = 1;
      }
      float a=saturate(halo*_Colors[n].a*_Opacity*_Tune.z)*outside;
      light=_Colors[n].rgb*a+light*(1-a);
@@ -148,7 +150,7 @@ Shader "T-card/UI/Attack Selection"
     // Put the card light over the dimmed board, so the shade never mixes into its color.
     float baseAlpha=high+dim*(1-high);
     float alpha=glowAlpha+baseAlpha*(1-glowAlpha);
-    float3 premul=light+(_HighlightColor.rgb*high+_DimColor.rgb*dim*(1-high))*(1-glowAlpha);
+    float3 premul=light+(_HighlightColor.rgb*high)*(1-glowAlpha);
     if (_IncomingRipple.y > 0)
     {
      float4 incoming = incomingLight(p);

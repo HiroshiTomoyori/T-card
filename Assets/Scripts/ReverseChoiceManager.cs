@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -14,7 +14,7 @@ public class ReverseChoiceManager : MonoBehaviour
     [SerializeField] GameObject choicePanel;
     [SerializeField] GameObject orderPanel;
     [Header("Card Check")]
-    [SerializeField] Vector2 windowSize = new Vector2(575, 456);
+    [SerializeField] Vector2 windowSize = new Vector2(620, 520);
     [SerializeField] Vector2 windowOffset;
     [SerializeField, Min(0)] float windowFade = 0f;
     [SerializeField, Min(0)] float reverseCueDuration = .815f;
@@ -22,6 +22,15 @@ public class ReverseChoiceManager : MonoBehaviour
     [SerializeField] Color glowTint = Color.white;
     [SerializeField] Color cueTint = new Color(1f, .86f, .55f);
 
+    [Header("Reverse window icon / approved v12")]
+    [SerializeField] Vector2 reverseIconSize = new Vector2(240, 240);
+    [SerializeField, Min(0)] float reverseIconGap = 6f;
+    [SerializeField, Min(.1f)] float reverseIconDisplayScale = 1.638f;
+    const int ReverseIconFrames = 360, ReverseIconCells = 36, ReverseIconGrid = 6;
+    const int ReverseIconTile = 256, ReverseIconPitch = 260, ReverseIconSheet = 1560;
+    readonly Texture2D[] reverseIconPages = new Texture2D[10];
+    RawImage reverseWindowIcon;
+    Material reverseIconMaterial;
     readonly List<int> selected = new List<int>(2);
     readonly Texture2D[] glowPages = new Texture2D[2];
     readonly Texture2D[] orderArt = new Texture2D[2];
@@ -66,6 +75,7 @@ public class ReverseChoiceManager : MonoBehaviour
     void OnDestroy()
     {
         if (I == this) I = null;
+        if (reverseIconMaterial != null) Destroy(reverseIconMaterial);
         if (root != null) Destroy(root.gameObject);
     }
 
@@ -112,6 +122,10 @@ public class ReverseChoiceManager : MonoBehaviour
             slots[lastReverse].Button.interactable = false;
         }
         play.gameObject.SetActive(reverseCount > 0);
+        bool showIcon = reverseCount > 0 && LoadReverseIcon();
+        reverseWindowIcon.gameObject.SetActive(showIcon);
+        fit = Fit(showIcon);
+        if (showIcon) SampleReverseIcon(0f);
         Layout(fit, count, reverseCount > 0);
         RefreshSelection();
 
@@ -123,6 +137,7 @@ public class ReverseChoiceManager : MonoBehaviour
             while (!committed && isActiveAndEnabled)
             {
                 float age = Time.unscaledTime - started;
+                if (reverseWindowIcon.gameObject.activeSelf) SampleReverseIcon(age);
                 panelGroup.alpha = windowFade <= 0f ? 1f : Ease(age / windowFade);
                 for (int i = 0; i < count; i++)
                 {
@@ -268,7 +283,7 @@ public class ReverseChoiceManager : MonoBehaviour
         root.gameObject.AddComponent<GraphicRaycaster>();
         var backdrop = Graphic<Image>(root, "Card Check Lowlight");
         backdrop.raycastTarget = true;
-        backdrop.color = new Color(.025f, .04f, .065f, .62f);
+        backdrop.color = new Color(0f, 0f, 0f, .62f);
         Stretch(backdrop.rectTransform);
 
         panel = NewRect(root, "Card Check");
@@ -302,11 +317,47 @@ public class ReverseChoiceManager : MonoBehaviour
             orderArt[i] = Resources.Load<Texture2D>(ResourcesPath + "Order" + (i + 1));
         }
         ringArt = Resources.Load<Texture2D>(ResourcesPath + "Ring");
+        reverseWindowIcon = Graphic<RawImage>(panel, "Reverse v12 Window Icon");
+        reverseWindowIcon.maskable = false;
+        var iconShader = Resources.Load<Shader>("TCardReverseIcon/WindowGlow");
+        if (iconShader != null) {
+            reverseIconMaterial = new Material(iconShader);
+            reverseWindowIcon.material = reverseIconMaterial;
+        }
+        reverseWindowIcon.gameObject.SetActive(false);
         root.gameObject.SetActive(false);
         return true;
     }
 
-    float Fit()
+    bool LoadReverseIcon()
+    {
+        
+        for (int i = 0; i < reverseIconPages.Length; i++)
+        {
+            if (reverseIconPages[i] == null) reverseIconPages[i] = Resources.Load<Texture2D>("TCardReverseIcon/Loop" + i);
+            if (reverseIconPages[i] == null) return false;
+        }
+        return true;
+    }
+
+    void SampleReverseIcon(float age)
+    {
+        int frame = Mathf.Min(ReverseIconFrames - 1, Mathf.FloorToInt(Mathf.Repeat(age, 12f) * 30f));
+        int cell = frame % ReverseIconCells;
+        reverseWindowIcon.texture = reverseIconPages[frame / ReverseIconCells];
+        reverseWindowIcon.uvRect = new Rect(
+            ((cell % ReverseIconGrid) * ReverseIconPitch + 2f) / ReverseIconSheet,
+            ((ReverseIconGrid - 1 - cell / ReverseIconGrid) * ReverseIconPitch + 2f) / ReverseIconSheet,
+            ReverseIconTile / (float)ReverseIconSheet, ReverseIconTile / (float)ReverseIconSheet);
+        reverseWindowIcon.color = Color.white;
+        if (reverseIconMaterial != null) {
+            float breath = .5f - .5f * Mathf.Cos(age * Mathf.PI * 2f / 2.4f);
+            reverseIconMaterial.SetFloat("_Emission", Mathf.Lerp(1.18f, 1.85f, breath));
+            reverseIconMaterial.SetFloat("_Aura", Mathf.Lerp(1.45f, 2.2f, breath));
+        }
+    }
+
+    float Fit(bool withIcon = false)
     {
         var bounds = ((RectTransform)root.parent).rect;
         return Mathf.Max(.01f, Mathf.Min(bounds.width / 720f, bounds.height / 540f,
@@ -315,22 +366,40 @@ public class ReverseChoiceManager : MonoBehaviour
 
     void Layout(float fit, int count, bool canPlay)
     {
+        bool withIcon = reverseWindowIcon != null && reverseWindowIcon.gameObject.activeSelf;
         ConfirmationWindow.SetRect(panel, windowOffset * fit, windowSize * fit);
-        float layout = Mathf.Min(windowSize.x / 575f, windowSize.y / 456f) * fit;
-        PlaceLabel(title, 181, 480, 44, 36, layout);
+        if (withIcon) {
+            // Fit only the icon into the space above the unchanged window.
+            float available = ((RectTransform)root.parent).rect.height * .5f - windowOffset.y * fit
+                - windowSize.y * .5f * fit - reverseIconGap * fit - 12f;
+            float size = Mathf.Max(1f, Mathf.Min(reverseIconSize.y * fit, available));
+            ConfirmationWindow.SetRect(reverseWindowIcon.rectTransform,
+                Vector2.up * (windowSize.y * .5f * fit + reverseIconGap * fit + size * reverseIconDisplayScale * .5f),
+                new Vector2(size * reverseIconSize.x / reverseIconSize.y, size) * reverseIconDisplayScale);
+        }
+        float layout = fit;
+        PlaceLabel(title, windowSize.y * .5f - 50f, windowSize.x - 64f, 44, 36, layout);
         for (int i = 0; i < count; i++)
         {
             var slot = slots[i];
-            var cardSize = new Vector2(134, 201) * layout;
+            var cardSize = new Vector2(150, 225) * layout;
             ConfirmationWindow.SetRect((RectTransform)slot.Button.transform,
-                new Vector2(count == 1 ? 0 : (i == 0 ? -91 : 91), 17) * layout, cardSize);
+                new Vector2(count == 1 ? 0 : (i == 0 ? -102 : 102), 30) * layout, cardSize);
             slot.Face.sizeDelta = cardSize;
             slot.Glow.rectTransform.sizeDelta = Vector2.Scale(cardSize, new Vector2(512f / 300f, 640f / 450f));
-            PlaceLabel(slot.Tag, -119, 134, 26, 17, layout);
+            PlaceLabel(slot.Tag, -139, 156, 26, 17, layout);
         }
-        ConfirmationWindow.SetRect((RectTransform)take.transform, new Vector2(canPlay ? -86 : 0, -178) * layout,
-            new Vector2(158, 42) * layout);
-        ConfirmationWindow.SetRect((RectTransform)play.transform, new Vector2(86, -178) * layout, new Vector2(158, 42) * layout);
+        var theme = ConfirmationTheme.Load();
+        // Match the actual dimensions of the common confirmation window's choices.
+        float choiceUnits = Mathf.Max(.01f, Mathf.Min(theme.windowSize.x / 366f, theme.windowSize.y / 208f));
+        Vector2 choiceSize = theme.buttonSize * choiceUnits;
+        choiceSize.x = Mathf.Clamp(choiceSize.x, theme.windowSize.x * .15f, theme.windowSize.x * .44f);
+        choiceSize.y = Mathf.Clamp(choiceSize.y, theme.windowSize.y * .13f, theme.windowSize.y * .30f);
+        choiceSize *= fit;
+        float choiceX = (choiceSize.x + 18f * fit) * .5f;
+        float choiceY = -windowSize.y * .5f * fit + 22f * fit + choiceSize.y * .5f;
+        ConfirmationWindow.SetRect((RectTransform)take.transform, new Vector2(canPlay ? -choiceX : 0, choiceY), choiceSize);
+        ConfirmationWindow.SetRect((RectTransform)play.transform, new Vector2(choiceX, choiceY), choiceSize);
     }
 
     static RectTransform NewRect(Transform parent, string name)
@@ -375,3 +444,9 @@ public class ReverseChoiceManager : MonoBehaviour
         label.resizeTextMinSize = Mathf.Max(1, Mathf.RoundToInt(fontSize * fit * .62f));
     }
 }
+
+
+
+
+
+

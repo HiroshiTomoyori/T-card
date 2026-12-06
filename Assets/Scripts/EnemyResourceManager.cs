@@ -1,8 +1,12 @@
 ﻿using TMPro;
 using UnityEngine;
+using System.Collections.Generic;
 
 public class EnemyResourceManager : MonoBehaviour
 {
+    [SerializeField, HideInInspector] List<CardData> chargedCards = new List<CardData>();
+    public IReadOnlyList<CardData> ChargedCards => chargedCards;
+    public void ClearChargedCards() => chargedCards.Clear();
     public TextMeshProUGUI enemyResourceText;
 
     public LiquidResourceSettings liquidSettings;
@@ -33,9 +37,12 @@ public class EnemyResourceManager : MonoBehaviour
     }
 
     public void AddResource() => AddResource(true);
+    public void AddResource(CardData source) => AddResource(true,source);
 
-    public void AddResource(bool refill)
+    public void AddResource(bool refill) => AddResource(refill,null);
+    public void AddResource(bool refill,CardData source)
     {
+        if(source != null) chargedCards.Add(source);
         maxResource++;
 
         // 現在値も最大値まで回復

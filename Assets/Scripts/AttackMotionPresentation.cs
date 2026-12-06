@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -166,6 +166,7 @@ public sealed class AttackMotionPresentation : MonoBehaviour
         var copy = actor.visual.gameObject.AddComponent<Image>();
         copy.sprite = art.overrideSprite;
         copy.material = art.material;
+        CardFaceFit.Ensure(copy);
         copy.color = art.color;
         copy.raycastTarget = false;
         card.GetComponent<CardGuardBadge>()?.CopyToAttackVisual(copy);

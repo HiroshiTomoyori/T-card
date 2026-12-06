@@ -1,6 +1,7 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using System.Collections.Generic;
 
 [ExecuteAlways]
 public class ResourceManager : MonoBehaviour
@@ -9,6 +10,9 @@ public class ResourceManager : MonoBehaviour
     public LiquidResourceSettings liquidSettings;
     LiquidResourceView liquidView;
     public int MaxResource => maxResource;
+    [SerializeField, HideInInspector] List<CardData> chargedCards = new List<CardData>();
+    public IReadOnlyList<CardData> ChargedCards => chargedCards;
+    public void ClearChargedCards() => chargedCards.Clear();
 
     public LiquidResourceView EnsureLiquidView()
     {
@@ -73,8 +77,10 @@ public class ResourceManager : MonoBehaviour
         UpdateHeartIcon();
     }
 
-    public void AddResource()
+    public void AddResource() => AddResource(null);
+    public void AddResource(CardData source)
     {
+        if(source != null) chargedCards.Add(source);
         Debug.Log("ResourceManager AddResource 呼ばれた");
 
         maxResource += 1;

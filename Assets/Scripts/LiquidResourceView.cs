@@ -15,6 +15,8 @@ public sealed class LiquidResourceView : MonoBehaviour
     public bool TargetActive=>targetActive;
     public Canvas ForegroundCanvas=>foregroundCanvas;
     TextMeshProUGUI digits,oldDigits,maxDigits,oldMaxDigits;
+    struct DigitMeshState { public Material material; public float outline,glow; public bool refracting; }
+    readonly System.Collections.Generic.Dictionary<TextMeshProUGUI,DigitMeshState> digitMeshes=new System.Collections.Generic.Dictionary<TextMeshProUGUI,DigitMeshState>(4);
     LiquidResourceSeparator separator;
     TMP_FontAsset runtimeFont;
     Font activeSource;
@@ -127,12 +129,17 @@ public sealed class LiquidResourceView : MonoBehaviour
     }
     void UpdateDigits(TextMeshProUGUI text,float alpha,float impulse,float y)
     {
-        text.rectTransform.sizeDelta=Settings.panelSize;
         bool right=text==maxDigits||text==oldMaxDigits;
-        text.rectTransform.anchoredPosition=new Vector2((right?1:-1)*Settings.numberOffset.x,(right?-1:1)*Settings.numberOffset.y+y);
-        text.enableAutoSizing=true;text.fontSizeMin=Settings.fontSize*.42f;text.fontSizeMax=Settings.fontSize;
-        text.rectTransform.sizeDelta=new Vector2(Settings.panelSize.x*.47f,Settings.panelSize.y);
-        text.fontSize=Settings.fontSize;text.color=new Color(Settings.numberColor.r,Settings.numberColor.g,Settings.numberColor.b,alpha*Settings.numberColor.a);
+        var position=new Vector2((right?1:-1)*Settings.numberOffset.x,(right?-1:1)*Settings.numberOffset.y+y);
+        if(text.rectTransform.anchoredPosition!=position)text.rectTransform.anchoredPosition=position;
+        if(!text.enableAutoSizing||text.fontSizeMax!=Settings.fontSize)
+        {
+            text.enableAutoSizing=true;text.fontSizeMin=Settings.fontSize*.42f;text.fontSizeMax=Settings.fontSize;
+            text.fontSize=Settings.fontSize;
+        }
+        var size=new Vector2(Settings.panelSize.x*.47f,Settings.panelSize.y);
+        if(text.rectTransform.sizeDelta!=size)text.rectTransform.sizeDelta=size;
+        text.color=new Color(Settings.numberColor.r,Settings.numberColor.g,Settings.numberColor.b,alpha*Settings.numberColor.a);
         if(text.fontSharedMaterial!=null && text.fontSharedMaterial.HasProperty("_OutlineColor"))
         {
             var shadow=Settings.numberShadowColor;shadow.a*=Settings.numberShadowStrength;
@@ -142,9 +149,15 @@ public sealed class LiquidResourceView : MonoBehaviour
         var mat=text.fontSharedMaterial;
         if(mat!=null && mat.HasProperty("_UnderlayColor")){mat.SetColor("_UnderlayColor",Settings.glowColor*new Color(1,1,1,Settings.numberGlow));mat.SetFloat("_UnderlayDilate",.04f);mat.SetFloat("_UnderlaySoftness",.45f);}
         if(mat!=null && mat.HasProperty("_GlowColor")){mat.EnableKeyword("GLOW_ON");mat.SetColor("_GlowColor",Settings.glowColor);mat.SetFloat("_GlowPower",Settings.numberGlow*.25f);mat.SetFloat("_GlowOuter",.1f);}
-        text.UpdateMeshPadding();
-        text.ForceMeshUpdate();
-        if(impulse<.002f || alpha<.001f)return;
+        digitMeshes.TryGetValue(text,out var meshState);
+        bool paddingChanged=meshState.material!=mat||meshState.outline!=Settings.numberShadowWidth||meshState.glow!=Settings.numberGlow;
+        bool refracting=impulse>=.002f&&alpha>=.001f;
+        if(paddingChanged)text.UpdateMeshPadding();
+        // Regenerate the undeformed mesh during refraction, and once when it ends.
+        // Stable digits otherwise use TMP's normal dirty-state updates.
+        if(refracting||meshState.refracting||paddingChanged||text.havePropertiesChanged)text.ForceMeshUpdate();
+        digitMeshes[text]=new DigitMeshState{material=mat,outline=Settings.numberShadowWidth,glow=Settings.numberGlow,refracting=refracting};
+        if(!refracting)return;
         var info=text.textInfo;
         for(int c=0;c<info.characterCount;c++)
         {
@@ -288,8 +301,9 @@ public sealed class LiquidResourceView : MonoBehaviour
         bool visible=beamAge<Settings.beamDuration+Settings.rootGlowTail || fallingCard!=null;
         foreground.gameObject.SetActive(visible && isActiveAndEnabled);
         var r=chargeFx.rectTransform;r.pivot=new Vector2(.5f,0);
-        r.anchoredPosition=new Vector2(0,Settings.panelSize.y*(.06f+.85f*level-.5f)-Settings.rootGlowHeight);
-        r.sizeDelta=new Vector2(Mathf.Max(Settings.beamWidth*1.4f,Settings.rootGlowWidth*1.4f)+16,Settings.beamHeight+Settings.rootGlowHeight+16);
+        float lowerPadding=ResourceEffectGraphic.LowerPadding(Settings);
+        r.anchoredPosition=new Vector2(0,Settings.panelSize.y*(.06f+.85f*level-.5f)-lowerPadding);
+        r.sizeDelta=new Vector2(Mathf.Max(Settings.beamWidth*1.4f,Settings.rootGlowWidth*1.4f)+16,Settings.beamHeight+lowerPadding+32);
         chargeFx.gameObject.SetActive(beamAge<Settings.beamDuration+Settings.rootGlowTail);
         if(chargeFx.gameObject.activeSelf)chargeFx.Draw(Settings,clock,beamAge,hoverAge,0);
     }
@@ -300,19 +314,20 @@ public sealed class LiquidResourceView : MonoBehaviour
         {
             activeSource=Settings.sourceFont;
             if(runtimeFont!=null)ReleaseOwned(runtimeFont);
-            runtimeFont=TMP_FontAsset.CreateFontAsset(activeSource,90,12,UnityEngine.TextCore.LowLevel.GlyphRenderMode.SDFAA,1024,1024);
+            runtimeFont=TMP_FontAsset.CreateFontAsset(activeSource,180,24,UnityEngine.TextCore.LowLevel.GlyphRenderMode.SDFAA,2048,2048);
             runtimeFont.hideFlags=HideFlags.HideAndDontSave;
         }
         var font=Settings.numberFont!=null?Settings.numberFont:runtimeFont;
         if(font==null)return;
-        foreach(var text in new[]{digits,oldDigits,maxDigits,oldMaxDigits})
-        {
-            if(text.font==font)continue;
-            var previous=text.fontSharedMaterial;
-            text.font=font;text.fontSharedMaterial=new Material(font.material){hideFlags=HideFlags.HideAndDontSave};
-            if(previous!=digitMaterial && previous!=oldMaterial && previous!=null && previous.hideFlags==HideFlags.HideAndDontSave)ReleaseOwned(previous);
-            var m=text.fontSharedMaterial;m.EnableKeyword("UNDERLAY_ON");m.SetFloat("_OutlineWidth",.025f);
-        }
+        EnsureDigitFont(digits,font);EnsureDigitFont(oldDigits,font);EnsureDigitFont(maxDigits,font);EnsureDigitFont(oldMaxDigits,font);
+    }
+    void EnsureDigitFont(TextMeshProUGUI text,TMP_FontAsset font)
+    {
+        if(text.font==font)return;
+        var previous=text.fontSharedMaterial;
+        text.font=font;text.fontSharedMaterial=new Material(font.material){hideFlags=HideFlags.HideAndDontSave};
+        if(previous!=digitMaterial && previous!=oldMaterial && previous!=null && previous.hideFlags==HideFlags.HideAndDontSave)ReleaseOwned(previous);
+        var m=text.fontSharedMaterial;m.EnableKeyword("UNDERLAY_ON");m.SetFloat("_OutlineWidth",.025f);
     }
     void OnDisable(){SetTargetActive(false);if(fallingCard!=null)ReleaseOwned(fallingCard.gameObject);fallingCard=null;if(foreground!=null)foreground.gameObject.SetActive(false);}
     void OnDestroy()

@@ -1,4 +1,4 @@
-﻿using TMPro;
+using TMPro;
 using UnityEngine;
 
 [CreateAssetMenu(menuName="T-card/Liquid Resource UI", fileName="LiquidResourceSettings")]
@@ -7,7 +7,7 @@ public sealed class LiquidResourceSettings : ScriptableObject
     [Header("Layout / 大きさ・位置")]
     public Vector2 panelSize = new Vector2(240,154);
     public Vector2 offset = Vector2.zero;
-    [Min(0)] public float auraPadding = 65;
+    [Min(0)] public float auraPadding = 10;
     [Min(0)] public float cornerRadius = 22;
     public TMP_FontAsset numberFont;
     public Font sourceFont;
@@ -27,12 +27,12 @@ public sealed class LiquidResourceSettings : ScriptableObject
     public Color liquidColor = new Color(1f,.945f,.416f,1);
     public Color depthColor = new Color(.80f,.71f,.96f,1);
     public Color wave2Color = Color.white;
-    public Color glowColor = new Color(.769f,.608f,1,1);
+    public Color glowColor = new Color(.56f,.34f,.88f,1);
     [Min(0)] public float liquidGlow = 1;
     [Min(0)] public float lightFlicker = 1;
     [Min(0)] public float lightFlickerSpeed = 1;
     public Color waveColor = new Color(.65f,.37f,1f,1);
-    [Range(0,1)] public float auraStrength = 1;
+    [Range(0,1)] public float auraStrength = .14f;
     [Min(0)] public float waveAmplitude = 3;
     [Min(0)] public float waveSpeed = 1.2f;
     [Min(.05f)] public float levelResponse = .2f;

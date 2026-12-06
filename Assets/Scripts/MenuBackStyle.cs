@@ -1,0 +1,8 @@
+using UnityEngine;
+using UnityEngine.UI;
+public static class MenuBackStyle
+{
+ public static void Apply(Button button,Font font){var image=button.GetComponent<Image>();if(image!=null){image.color=Color.clear;image.raycastTarget=false;}var face=button.GetComponent<DrawerSurface>();if(face==null){var surface=new GameObject("Back surface",typeof(RectTransform),typeof(CanvasRenderer),typeof(DrawerSurface));surface.layer=button.gameObject.layer;surface.transform.SetParent(button.transform,false);surface.transform.SetAsFirstSibling();var r=(RectTransform)surface.transform;r.anchorMin=Vector2.zero;r.anchorMax=Vector2.one;r.offsetMin=r.offsetMax=Vector2.zero;face=surface.GetComponent<DrawerSurface>();}face.radius=12;face.color=new Color(.18f,.16f,.13f,.97f);face.raycastTarget=true;button.targetGraphic=face;
+  var text=button.GetComponentInChildren<Text>();text.font=font;text.text="Back";text.color=new Color(.96f,.91f,.81f);text.fontSize=29;text.resizeTextForBestFit=true;text.resizeTextMinSize=14;text.resizeTextMaxSize=29;text.alignment=TextAnchor.MiddleCenter;var tr=text.rectTransform;tr.anchorMin=Vector2.zero;tr.anchorMax=Vector2.one;tr.offsetMin=new Vector2(36,4);tr.offsetMax=new Vector2(-8,-4);
+  var go=new GameObject("Return arrow",typeof(RectTransform),typeof(CanvasRenderer),typeof(CustomizeGlyph));go.layer=button.gameObject.layer;go.transform.SetParent(button.transform,false);var rt=(RectTransform)go.transform;rt.anchorMin=new Vector2(.08f,.2f);rt.anchorMax=new Vector2(.28f,.8f);rt.offsetMin=rt.offsetMax=Vector2.zero;var glyph=go.GetComponent<CustomizeGlyph>();glyph.Kind=4;glyph.color=new Color(.82f,.69f,.45f);glyph.raycastTarget=false;if(button.GetComponent<PolishedButtonMotion>()==null)button.gameObject.AddComponent<PolishedButtonMotion>();}
+}

@@ -3,9 +3,9 @@ Shader "T-card/UI/Confirmation Glass"
     Properties
     {
         [PerRendererData] _MainTex ("Sprite Texture", 2D) = "white" {}
-        _Fill ("Glass", Color) = (0.067, 0.114, 0.196, 0.67)
-        _Lower ("Lower light", Color) = (0.345, 0.475, 0.624, 1)
-        _Frame ("Frame", Color) = (0.678, 0.757, 0.855, 0.41)
+        _Fill ("Glass", Color) = (0.114, 0.114, 0.114, 0.67)
+        _Lower ("Lower light", Color) = (0.475, 0.475, 0.475, 1)
+        _Frame ("Frame", Color) = (0.757, 0.757, 0.757, 0.41)
     }
     SubShader
     {
@@ -23,7 +23,7 @@ Shader "T-card/UI/Confirmation Glass"
             #pragma fragment frag
             #include "UnityCG.cginc"
 
-            sampler2D _TCardConfirmationBackdrop;
+            sampler2D _TCardConfirmationBackdrop, _TCardMatchWindowAccent;
             float4 _Fill, _Lower, _Frame, _Shape, _Look;
             struct Input { float4 position : POSITION; float4 color : COLOR; float2 uv : TEXCOORD0; };
             struct Output { float4 position : SV_POSITION; float4 color : COLOR; float2 uv : TEXCOORD0; float4 grab : TEXCOORD1; };
@@ -77,6 +77,19 @@ Shader "T-card/UI/Confirmation Glass"
                 #endif
                 return result;
             }
+            float3 matchColor(float3 neutral, float3 accent, float strength)
+            {
+                #ifndef UNITY_COLORSPACE_GAMMA
+                neutral=LinearToGammaSpace(neutral);accent=LinearToGammaSpace(accent);
+                #endif
+                float level=dot(neutral,float3(.2126,.7152,.0722));
+                accent/=max(.001,max(accent.r,max(accent.g,accent.b)));
+                float3 result=level*lerp(float3(1,1,1),accent,strength);
+                #ifndef UNITY_COLORSPACE_GAMMA
+                result=GammaToLinearSpace(result);
+                #endif
+                return result;
+            }
             float4 frag(Output input) : SV_Target
             {
                 float2 size = max(_Shape.xy, 1);
@@ -90,11 +103,15 @@ Shader "T-card/UI/Confirmation Glass"
                 float shadow = (1-edge) * (1-smoothstep(0, _Shape.w, shadowDistance)) * lerp(.31, .26, _Look.x);
                 float y = 1 - uv.y;
                 float rise = lerp(.18 * saturate((y - .27) / .25), .18 + .56 * saturate((y - .52) / .48), step(.52, y));
-                float3 fill = _Fill.rgb * lerp(.90, 1.08, uv.y);
+                float3 accent=tex2D(_TCardMatchWindowAccent,float2(.5,.5)).rgb;
+                float3 baseFill=matchColor(_Fill.rgb,accent,.78);
+                float3 lower=matchColor(_Lower.rgb,accent,.78);
+                float3 edgeColor=matchColor(_Frame.rgb,accent,.48);
+                float3 fill = baseFill * lerp(.90, 1.08, uv.y);
                 float alpha = _Fill.a;
                 if (_Look.x < .5 && edge > 0)
                 {
-                    fill = tintBackdrop(blurBackdrop(input.grab.xy / input.grab.w), _Fill.rgb, _Lower.rgb, rise, alpha);
+                    fill = tintBackdrop(blurBackdrop(input.grab.xy / input.grab.w), baseFill, lower, rise, alpha);
                     alpha = 1;
                 }
                 float rimWidth = max(.75, _Look.w);
@@ -103,10 +120,10 @@ Shader "T-card/UI/Confirmation Glass"
                 float2 bottom = float2((uv.x - .88) / .094, uv.y / .046);
                 float reflection = (exp(-dot(top, top)) + .86 * exp(-dot(bottom, bottom))) * _Look.z;
                 float frameAlpha = saturate((_Frame.a + reflection * (1 - _Frame.a)) * rim);
-                float3 frame = lerp(_Frame.rgb, float3(.89, .94, 1), saturate(reflection));
+                float3 frame = lerp(edgeColor, float3(.96, .96, .96), saturate(reflection));
                 float3 panel = lerp(fill * alpha, frame, frameAlpha);
                 float panelAlpha = lerp(alpha, 1, frameAlpha);
-                return float4(panel * edge * input.color.rgb + float3(.015, .025, .045) * shadow,
+                return float4(panel * edge * input.color.rgb + float3(.015, .015, .015) * shadow,
                     panelAlpha * edge + shadow) * input.color.a;
             }
             ENDCG

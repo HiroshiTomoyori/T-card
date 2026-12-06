@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -134,6 +134,9 @@ public class TitleManager : MonoBehaviour
     void Start()
     {
         Time.timeScale = 1f;
+        CoinTossManager.PreloadMatchAssets(gameScreen);
+        MatchCosmetics.Apply(gameScreen);
+        LoopingGameBackground.Prewarm(gameScreen);
         HandDealer.IsRedrawSelecting = false;
         CreateConfirmationOption();
         if(titleScreen != null)
@@ -212,7 +215,7 @@ public class TitleManager : MonoBehaviour
         if (titleScreen != null) titleScreen.SetActive(false);
         if (difficultyScreen != null) difficultyScreen.SetActive(false);
         if (loadingScreen != null) loadingScreen.SetActive(false);
-        if (gameScreen != null) gameScreen.SetActive(true);
+        if (gameScreen != null) { MatchCosmetics.Apply(gameScreen); gameScreen.SetActive(true); }
         if (playerResourceUI != null) playerResourceUI.SetActive(true);
         if (isAdvancedRule) ChangeToSecretBgm();
         isTransitioning = false;
@@ -289,6 +292,7 @@ public class TitleManager : MonoBehaviour
 
     IEnumerator SelectDifficultyRoutine()
     {
+        MatchCosmetics.Apply(gameScreen);
         if(difficultyBGM != null)
             difficultyBGM.Stop();
 
@@ -304,7 +308,10 @@ public class TitleManager : MonoBehaviour
             difficultyScreen.SetActive(false);
 
         if(gameScreen != null)
+        {
+            MatchCosmetics.Apply(gameScreen);
             gameScreen.SetActive(true);
+        }
 
         Debug.Log("GameScreen ON");
 
@@ -427,7 +434,10 @@ public class TitleManager : MonoBehaviour
             loadingScreen.SetActive(false);
 
         if(gameScreen != null)
+        {
+            MatchCosmetics.Apply(gameScreen);
             gameScreen.SetActive(true);
+        }
 
         if(isAdvancedRule)
         {

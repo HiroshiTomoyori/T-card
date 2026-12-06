@@ -16,7 +16,7 @@ Shader "T-card/UI/Wall Destruction Soft Shadow"
    struct v2f{float4 vertex:SV_POSITION;float4 color:COLOR;float2 uv:TEXCOORD0;};
    sampler2D _MainTex;float2 _BlurUV;
    v2f vert(appdata v){v2f o;o.vertex=UnityObjectToClipPos(v.vertex);o.uv=v.uv;o.color=v.color;return o;}
-   float mask(float2 uv){return tex2D(_MainTex,uv).r*step(0,uv.x)*step(uv.x,1)*step(0,uv.y)*step(uv.y,1);}
+   float mask(float2 uv){float a=max(0,tex2D(_MainTex,saturate(uv)).r-1.0/255.0);return a*smoothstep(0,.02,a)*smoothstep(0,.22,min(min(uv.x,1-uv.x),min(uv.y,1-uv.y)))*step(0,uv.x)*step(uv.x,1)*step(0,uv.y)*step(uv.y,1);}
    fixed4 frag(v2f i):SV_Target
    {
     float a=0;

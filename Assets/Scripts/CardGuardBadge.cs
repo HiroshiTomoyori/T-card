@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.UI;
 
 [DisallowMultipleComponent, DefaultExecutionOrder(520)]
@@ -82,6 +82,12 @@ public sealed class CardGuardBadge : MonoBehaviour
         if (turn == null) return false;
         var parent = transform.parent;
         if (parent == null) return false;
+        var hand = turn.handDealer != null ? turn.handDealer.handArea : null;
+        bool fromHand = parent == hand || (drag != null && drag.IsDragging && displayZone == hand);
+        if (fromHand && !GameUISettings.ShowHandCardIcons) {
+            if (parent == hand) displayZone = hand;
+            return false;
+        }
         if (HandDealer.IsRedrawSelecting && parent == turn.handDealer?.handArea) return false;
         if (parent == turn.playerBattleArea || parent == turn.enemyBattleArea || parent == turn.handDealer?.handArea)
         {

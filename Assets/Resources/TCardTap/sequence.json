@@ -1,0 +1,12 @@
+{
+  "complete": true,
+  "source": "After Effects - UNITY - pale white tap ripple 384",
+  "frameRate": 30,
+  "frameCount": 35,
+  "width": 384,
+  "height": 384,
+  "duration": 1.1666666666666667,
+  "bakedOpacity": 0.78,
+  "alpha": "AE premultiplied RGBA; custom UI shader corrects working-gamma premultiplication",
+  "transparentCornersVerified": true
+}

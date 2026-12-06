@@ -57,6 +57,6 @@ public sealed class WallDestructionGraphic : MaskableGraphic
         vh.AddVert(new Vector3(x+w,y+h),color,uvMax);vh.AddVert(new Vector3(x+w,y),color,new Vector2(uvMax.x,uvMin.y));
         vh.AddTriangle(0,1,2);vh.AddTriangle(2,3,0);
     }
-    protected override void OnDestroy(){if(owned!=null)Destroy(owned);base.OnDestroy();}
+    protected override void OnDestroy(){if(owned!=null){if(Application.isPlaying)Destroy(owned);else DestroyImmediate(owned);}base.OnDestroy();}
 }
 

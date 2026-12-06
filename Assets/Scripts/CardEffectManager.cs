@@ -52,9 +52,9 @@ public partial class CardEffectManager :
                 effect.transform.SetParent(field, false);
                 effect.AddComponent<NineMeteorEffect>().Initialize(Mathf.Max(0.5f, nineEffectDuration), enemy, nineMeteorSE, nineSEVolume);
             }
-            yield return new WaitForSecondsRealtime(Mathf.Max(0.5f, nineEffectDuration) * 0.7f);
+            yield return new WaitForSecondsRealtime(Mathf.Max(0.5f, nineEffectDuration));
             if(card != null) ResolveOnSummon(card, shield, enemy);
-            yield return new WaitForSecondsRealtime(Mathf.Max(0.5f, nineEffectDuration) * 0.3f);
+
             if(card != null && manager != null && !enemy) manager.SendCardToOwnGraveyard(card);
         }
         finally

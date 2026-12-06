@@ -5,6 +5,8 @@ public sealed class TurnDrawHighlightGraphic : MaskableGraphic
 {
     public bool surface;
     public float rimWidth = 2.1f;
+    public float outerFalloff = 1f;
+    public float edgeBrightness = 1f;
     float amount,spread,sweep;Color tint;
     public void Configure(float strength,float width,float progress,Color value){amount=Mathf.Max(0,strength);spread=Mathf.Max(0,width);sweep=progress;tint=value;SetVerticesDirty();}
     Vector2 Corner(int index,Vector2 half,float radius)
@@ -22,19 +24,27 @@ public sealed class TurnDrawHighlightGraphic : MaskableGraphic
     }
     protected override void OnPopulateMesh(VertexHelper vh)
     {
-        vh.Clear();if(amount<=.0001f)return;Rect r=rectTransform.rect;Vector2 half=r.size*.5f,center=r.center;float radius=Mathf.Min(4,Mathf.Min(half.x,half.y)*.15f);
+        vh.Clear();if(amount<=.0001f)return;Rect r=rectTransform.rect;Vector2 half=r.size*.5f,center=r.center;
+        // Match the rounded artwork (about 8% of its width). A 4-unit radius
+        // enclosed transparent corners in a square light frame at reveal size.
+        float radius=Mathf.Min(r.width,r.height)*.085f;
         if(!surface)
         {
             if(spread<=0)return;
-            const int bands=20;
+            const int bands=32;
             for(int i=0;i<bands;i++)
             {
+                // Layered Gaussian light: bright at the card, a steep continuous
+                // gradient outside, and a negligible tail at the mesh boundary.
                 float p=i/(float)bands,q=(i+1)/(float)bands;
-                Ring(vh,center,half,radius,p*spread,q*spread,amount*.75f*Mathf.Pow(1-p,2.5f),amount*.75f*Mathf.Pow(1-q,2.5f));
+                float pg=p*Mathf.Max(.1f,outerFalloff),qg=q*Mathf.Max(.1f,outerFalloff);
+                float a=amount*.9f*(.72f*Mathf.Exp(-pg*pg/.018f)+.28f*Mathf.Exp(-pg*pg/.075f));
+                float b=amount*.9f*(.72f*Mathf.Exp(-qg*qg/.018f)+.28f*Mathf.Exp(-qg*qg/.075f));
+                Ring(vh,center,half,radius,p*spread,q*spread,a,b);
             }
-            Ring(vh,center,half,radius,.2f,Mathf.Max(.21f,rimWidth),amount*.9f,0);return;
+            Ring(vh,center,half,radius,.2f,Mathf.Max(.21f,rimWidth),amount*.9f*edgeBrightness,0);return;
         }
-        Ring(vh,center,half-Vector2.one*1.1f,radius,0,1,amount*.65f,0);
+        Ring(vh,center,half-Vector2.one*1.1f,radius,0,1,amount*.65f*edgeBrightness,0);
         // A clipped diagonal light sweep leaves the card artwork readable.
         const int cells=16;
         for(int y=0;y<cells;y++)for(int x=0;x<cells;x++)

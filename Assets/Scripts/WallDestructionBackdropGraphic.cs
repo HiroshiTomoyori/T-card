@@ -14,7 +14,7 @@ public sealed class WallDestructionBackdropGraphic : MaskableGraphic
             if(shader==null)return;
             owned=new Material(shader){hideFlags=HideFlags.HideAndDontSave};material=owned;
         }
-        var tint=settings.backdropColor;tint.a*=settings.backdropOpacity;color=tint;
+        var tint=new Color(0,0,0,settings.backdropColor.a);tint.a*=settings.backdropOpacity;color=tint;
         owned.SetFloat("_Falloff",Mathf.Max(.5f,settings.backdropFalloff));
         maskable=false;raycastTarget=false;SetVerticesDirty();
     }

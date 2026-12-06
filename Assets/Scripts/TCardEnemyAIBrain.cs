@@ -108,7 +108,7 @@ public class TCardEnemyAIBrain : MonoBehaviour
         }
         if(HasEffect(card, EffectType.TapAllEnemyBattle))
         {
-            var tapped = state.Copy(); foreach(var unit in tapped.foe) unit.tapped = true;
+            var tapped = state.Copy(); foreach(var unit in tapped.foe) if(!unit.data.IgnoresNine) unit.tapped = true;
             float gain = Pressure(tapped.own, tapped.foe, tapped.foeWalls, search) - offense;
             if(gain <= 0f) return score - 2500f;
             return score + (affordable ? gain * 1.2f : 350f);
@@ -360,6 +360,7 @@ public class TCardEnemyAIBrain : MonoBehaviour
     }
 
     // Search visible board only. Each blocker can block once before it untaps.
+    static int NineSurvivors(AttackPlan plan){int mask=0;for(int i=0;i<plan.blockers.Count;i++)if(plan.blockers[i].data.IgnoresNine)mask|=1<<i;return mask;}
     sealed class AttackPlan
     {
         public readonly List<CardController> attackers = new List<CardController>();
@@ -870,7 +871,7 @@ bool CanSpecialBreak(
         {
             int all = (1 << plan.blockers.Count) - 1;
             int mask = (1 << ready) - 1;
-            score += SearchAttacks(plan, mask, 0, playerWalls) -
+            score += SearchAttacks(plan, mask, NineSurvivors(plan), playerWalls) -
                 SearchAttacks(plan, mask, all, playerWalls);
         }
         if(CanAttack(card) && !IsSpell(card))
@@ -978,7 +979,7 @@ bool CanSpecialBreak(
             int attackers = (1 << plan.attackers.Count) - 1;
             int blockers = (1 << plan.blockers.Count) - 1;
             int walls = Mathf.Max(0, playerWalls);
-            return SearchAttacks(plan, attackers, 0, walls) >
+            return SearchAttacks(plan, attackers, NineSurvivors(plan), walls) >
                 SearchAttacks(plan, attackers, blockers, walls);
         }
         return true;
@@ -1013,7 +1014,7 @@ bool CanSpecialBreak(
 
         if(HasEffect(card, EffectType.TapAllEnemyBattle))
         {
-            int activeTargets = CountUntapped(playerField);
+            int activeTargets = 0;if(playerField!=null)foreach(var target in playerField)if(target!=null&&target.data!=null&&!target.data.IgnoresNine&&!target.isTapped)activeTargets++;
 
             if(activeTargets == 0)
                 return -999999f;
@@ -1430,7 +1431,7 @@ bool CanSpecialBreak(
         {
             if(card.cost > state.mana) yield break;
             var next = StartSummon(state, index, card.cost, card);
-            foreach(var unit in next.foe) unit.tapped = true;
+            foreach(var unit in next.foe) if(!unit.data.IgnoresNine) unit.tapped = true;
             // Preserve the no-empty-cast rule, including inside combo searches.
             if(Pressure(next.own, next.foe, next.foeWalls, context) >
                Pressure(state.own, state.foe, state.foeWalls, context)) yield return next;

@@ -43,7 +43,7 @@ Shader "T-card/UI/Attack Motion Focus"
      dim=1-pow(saturate(1-dim),2.2);
     #endif
     float alpha=glowAlpha+dim*(1-glowAlpha);
-    return float4((light+_DimColor.rgb*dim*(1-glowAlpha))/max(.0001,alpha),alpha);
+    return float4(light/max(.0001,alpha),alpha);
    }
    ENDCG
   }

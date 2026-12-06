@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e2301f7b8dd44035b5a43582e80861c8, type: 3}
+  m_Name: MenuParchmentSettings
+  m_EditorClassIdentifier:
+  adaptToBackground: 0
+  adaptationInterval: 0.3
+  adaptationResponse: 2
+  backgroundColorInfluence: 0.5
+  backgroundColorSaturation: 0.4
+  paletteMinimumBrightness: 0.28
+  paletteMinimumSaturation: 0.22
+  surfaceBrightness: 1.12
+  backdropBlur: 20
+  paperOpacity: 0.74
+  centerOpacity: 0.35
+  itemCenters:
+  - {x: 120.5, y: 307.5}
+  - {x: 139.5, y: 407.5}
+  - {x: 114.5, y: 499.5}
+  - {x: 139, y: 590.5}
+  itemSizes:
+  - {x: 173, y: 73}
+  - {x: 177, y: 59}
+  - {x: 153, y: 57}
+  - {x: 156, y: 59}
+  headingCenter: {x: 208, y: 80}
+  headingSize: {x: 312, y: 50}
+  headingColor: {r: 0.98, g: 0.965, b: 0.93, a: 1}
+  lift: 10.4
+  hoverScale: 1.02
+  response: 10
+  suitHoverScale: 1.28
+  playSuitScale: 1.3
+  suitHoverSaturation: 2.2
+  suitHoverAlpha: 2.7
+  extraSuitOpacity: 0.65
+  shadowOpacity: 0.13
+  hoverShadowOpacity: 0.2
+
+
+
