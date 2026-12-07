@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.UI;
 
 [DisallowMultipleComponent, DefaultExecutionOrder(520)]
@@ -33,12 +33,13 @@ public sealed class CardMonarchBadge : MonoBehaviour
     {
         if (dealer == null) dealer = FindFirstObjectByType<HandDealer>();
         bool inHand = dealer != null && transform.parent == dealer.handArea;
+        bool inField = transform.parent != null && transform.parent.GetComponent<BattleAreaLayout>() != null;
         bool draggingFromHand = wasInHand && drag != null && drag.IsDragging;
         if (inHand) wasInHand = true;
         else if (!draggingFromHand) wasInHand = false;
         var source = card != null ? card.artworkImage : null;
-        if (!GameUISettings.ShowHandCardIcons || !IsMonarch(card != null ? card.data : null) ||
-            (!inHand && !draggingFromHand) || HandDealer.IsRedrawSelecting || source == null ||
+        if ((!inField && !GameUISettings.ShowHandCardIcons) || !IsMonarch(card != null ? card.data : null) ||
+            (!inField && !inHand && !draggingFromHand) || HandDealer.IsRedrawSelecting || source == null ||
             !source.isActiveAndEnabled || source.overrideSprite == null || source.overrideSprite != card.data.artwork)
         { Hide(); return; }
         // Rebuild the owned visual if a live script reload added the halo layer.
@@ -83,7 +84,7 @@ public sealed class CardMonarchBadge : MonoBehaviour
         if (glowTexture == null) glowTexture = Resources.Load<Texture2D>("TCardMonarch/GlowMask");
         var shader = Resources.Load<Shader>("TCardAct/ActBadgeGlow");
         if (glowTexture == null || shader == null) return false;
-        var go = new GameObject("Monarch badge - hand only", typeof(RectTransform), typeof(CanvasGroup));
+        var go = new GameObject("Monarch badge - hand and field", typeof(RectTransform), typeof(CanvasGroup));
         go.layer = source.gameObject.layer;root = (RectTransform)go.transform;root.SetParent(source.transform, false);
         group = go.GetComponent<CanvasGroup>();group.interactable = group.blocksRaycasts = false;
         go = new GameObject("Additional purple gradient glow", typeof(RectTransform), typeof(CanvasRenderer), typeof(RawImage));

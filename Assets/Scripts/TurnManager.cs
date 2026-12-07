@@ -1,4 +1,4 @@
-using DG.Tweening;
+﻿using DG.Tweening;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
@@ -618,7 +618,7 @@ int GetAliveEnemyWallCount()
         yield return new WaitForSeconds(0.25f);
 
         //Destroy(targetCard.gameObject);
-        SendToGraveyard(targetCard.gameObject, enemyGraveyard);
+        SendToGraveyard(targetCard.gameObject, enemyGraveyard, destroyed: true);
 
         attackerCard.Tap();
         attackerCard.SetAttackable(false);
@@ -2779,11 +2779,12 @@ void ShowBlockableCards()
         HideNoBlockButton();
     }
 
-    void SendToGraveyard(GameObject cardObj, Transform graveyard)
+    void SendToGraveyard(GameObject cardObj, Transform graveyard, bool destroyed = false)
     {
         if(cardObj == null)
             return;
 
+        if (destroyed) PetalDestructionPresentation.Play(cardObj.GetComponent<CardController>());
         Debug.Log("SendToGraveyard 実行：" + cardObj.name);
 
         if(graveyard == null)
@@ -3130,10 +3131,7 @@ void ResolveCardBattle(CardController attacker, CardController defender)
     {
         Debug.Log("攻撃側 特殊勝利");
 
-        SendToGraveyard(
-            defender.gameObject,
-            defenderGrave
-        );
+        SendToGraveyard(defender.gameObject, defenderGrave, destroyed: true);
 
         return;
     }
@@ -3142,10 +3140,7 @@ void ResolveCardBattle(CardController attacker, CardController defender)
     {
         Debug.Log("防御側 特殊勝利");
 
-        SendToGraveyard(
-            attacker.gameObject,
-            attackerGrave
-        );
+        SendToGraveyard(attacker.gameObject, attackerGrave, destroyed: true);
 
         return;
     }
@@ -3160,29 +3155,17 @@ void ResolveCardBattle(CardController attacker, CardController defender)
 
     if(attackerPower > defenderPower)
     {
-        SendToGraveyard(
-            defender.gameObject,
-            defenderGrave
-        );
+        SendToGraveyard(defender.gameObject, defenderGrave, destroyed: true);
     }
     else if(attackerPower < defenderPower)
     {
-        SendToGraveyard(
-            attacker.gameObject,
-            attackerGrave
-        );
+        SendToGraveyard(attacker.gameObject, attackerGrave, destroyed: true);
     }
     else
     {
-        SendToGraveyard(
-            attacker.gameObject,
-            attackerGrave
-        );
+        SendToGraveyard(attacker.gameObject, attackerGrave, destroyed: true);
 
-        SendToGraveyard(
-            defender.gameObject,
-            defenderGrave
-        );
+        SendToGraveyard(defender.gameObject, defenderGrave, destroyed: true);
     }
 }
 
@@ -3424,7 +3407,8 @@ public bool TrySelectDestroyTarget(
 
     if (sourceIsPlayer && RequestPlayerDecision("destroy-target:" + target.GetInstanceID(),
         $"Destroy {GetCardName(target.data).Replace('_', ' ')}?", () => TrySelectDestroyTarget(target),
-        focusCard: target)) return true;
+        cancel: () => aceSelectionEffect?.ClearPreview(),
+        opened: () => aceSelectionEffect?.Preview(target), focusCard: target)) return true;
 
     Debug.Log(
         "選択破壊：" +
@@ -3440,32 +3424,35 @@ public bool TrySelectDestroyTarget(
         )
     );
 
-    // 再入や二重タップを防ぐため、破壊処理より先に選択状態を閉じる。
+    // Close selection immediately, but let the approved AE focus land before moving cards.
     isSelectingDestroyTarget = false;
-
-    SendCardToOwnGraveyard(target);
-
-    if(pendingDestroySelfCard != null)
-    {
-        if(pendingDestroySelfCard.transform.IsChildOf(enemyBattleArea))
-        {
-            SendToGraveyard(
-                pendingDestroySelfCard.gameObject,
-                enemyGraveyard
-            );
-        }
-        else
-        {
-            SendToGraveyard(
-                pendingDestroySelfCard.gameObject,
-                playerGraveyard
-            );
-        }
-    }
-
+    CardController source = pendingDestroySelfCard;
     pendingDestroySelfCard = null;
-
+    AceSelectionEffect focus = aceSelectionEffect;
+    if (focus != null) focus.Confirm(target);
+    if (focus != null && focus.IsConfirming)
+        StartCoroutine(ResolveAceAfterFocus(target, source, sourceIsEnemy, focus));
+    else
+        FinishAceDestruction(target, source, sourceIsEnemy);
     return true;
+}
+
+IEnumerator ResolveAceAfterFocus(CardController target, CardController source, bool sourceIsEnemy, AceSelectionEffect focus)
+{
+    yield return new WaitForSecondsRealtime(focus.ResolveDelay);
+    if (focus != null) focus.ReleaseCardVisual();
+    if (!IsBattleEnded) FinishAceDestruction(target, source, sourceIsEnemy);
+}
+
+void FinishAceDestruction(CardController target, CardController source, bool sourceIsEnemy)
+{
+    // A scene change or another effect must not send a stale card to the wrong graveyard.
+    Transform ownArea = sourceIsEnemy ? enemyBattleArea : playerBattleArea;
+    Transform targetArea = sourceIsEnemy ? playerBattleArea : enemyBattleArea;
+    if (target != null && targetArea != null && target.transform.IsChildOf(targetArea))
+        SendCardToOwnGraveyard(target, destroyed: true);
+    if (source != null && ownArea != null && source.transform.IsChildOf(ownArea))
+        SendToGraveyard(source.gameObject, sourceIsEnemy ? enemyGraveyard : playerGraveyard);
 }
 
 public bool IsSelectingDestroyTarget()
@@ -3485,9 +3472,11 @@ public bool IsSelectingDestroyTarget()
         foreach (var target in targets)
         {
             if (target == null || target == summonedJoker) continue;
-            SendCardToOwnGraveyard(target);
+            SendCardToOwnGraveyard(target, destroyed: true);
             cleared++;
         }
+        if (cleared > 0 && PetalDestructionPresentation.ActiveCount > 0)
+            JokerArrivalPresentation.Begin(summonedJoker);
         Debug.Log("JOKER: both fields cleared except source (" + cleared + ")");
     }
     bool HasSpecialWin(
@@ -3549,7 +3538,7 @@ public bool IsSelectingDestroyTarget()
             SendToGraveyard(card.gameObject, playerGraveyard);
     }
 
-    public void SendCardToOwnGraveyard(CardController card)
+    public void SendCardToOwnGraveyard(CardController card, bool destroyed = false)
     {
         if(card == null)
             return;
@@ -3558,14 +3547,14 @@ public bool IsSelectingDestroyTarget()
         {
             SendToGraveyard(
                 card.gameObject,
-                playerGraveyard
+                playerGraveyard, destroyed
             );
         }
         else if(card.transform.IsChildOf(enemyBattleArea))
         {
             SendToGraveyard(
                 card.gameObject,
-                enemyGraveyard
+                enemyGraveyard, destroyed
             );
         }
     }
@@ -3624,7 +3613,7 @@ public bool IsSelectingDestroyTarget()
                 )
             ];
 
-        SendCardToOwnGraveyard(selected);
+        SendCardToOwnGraveyard(selected, destroyed: true);
     }
 
     void ClearPlayerSummonSickness()
@@ -4873,8 +4862,11 @@ public partial class TurnManager
         Vector2 size = Vector2.Min(theme.WindowSize * unit, Screen.safeArea.size);
         RectTransform board = playerDecisionBoard != null ? playerDecisionBoard : playerDecisionOverlay;
         playerDecisionBody.sizeDelta = size / canvas.scaleFactor;
-        ConfirmationWindow.PositionOnScreen(playerDecisionBody, playerDecisionOverlay, board.TransformPoint(board.rect.center),
-            theme.ActionOffset(pendingPlayerDecisionKey));
+        bool aceChoice = pendingPlayerDecisionKey != null && pendingPlayerDecisionKey.StartsWith("destroy-target:", System.StringComparison.Ordinal);
+        var canvasRect = (RectTransform)canvas.transform;
+        Vector3 anchor = aceChoice ? canvasRect.TransformPoint(canvasRect.rect.center) : board.TransformPoint(board.rect.center);
+        Vector2 offset = aceChoice ? AttackSelectionSettings.Load().confirmationOffset + theme.AttackOffset(AttackConfirmationKind.Field) : theme.ActionOffset(pendingPlayerDecisionKey);
+        ConfirmationWindow.PositionOnScreen(playerDecisionBody, playerDecisionOverlay, anchor, offset);
         playerDecisionWindow.Layout();
         playerDecisionOverlay.SetAsLastSibling();
     }
@@ -4899,7 +4891,7 @@ public partial class TurnManager
         void AddFocus(CardController card, float strength)
         {
             if (card == null || !card.gameObject.activeInHierarchy || card.artworkImage == null) return;
-            card.artworkImage.rectTransform.GetWorldCorners(playerDecisionCorners);
+            (aceSelectionEffect != null ? aceSelectionEffect.FocusArtwork(card) : card.artworkImage.rectTransform).GetWorldCorners(playerDecisionCorners);
             Vector2 min = Vector2.positiveInfinity, max = Vector2.negativeInfinity;
             foreach (Vector3 corner in playerDecisionCorners)
             {

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 using DG.Tweening;
@@ -145,8 +145,53 @@ public class BattleAreaLayout : MonoBehaviour, UnityEngine.EventSystems.IDropHan
         dirty = true;
     }
 
+    struct HeldCardPose
+    {
+        public Transform card;
+        public Vector3 position, scale;
+        public Quaternion rotation;
+    }
+    readonly List<HeldCardPose> destructionPoses = new List<HeldCardPose>();
+    public bool IsDestructionLayoutHeld => destructionPoses.Count > 0;
+
+    // Capture once before any victim leaves the field. Simultaneous destructions
+    // share this snapshot until the final effect reaches its last 0.8 seconds.
+    public void FreezeForDestruction()
+    {
+        if (destructionPoses.Count > 0) return;
+        foreach (Transform child in transform)
+        {
+            if (!child.gameObject.activeInHierarchy || child.GetComponent<CardController>() == null) continue;
+            destructionPoses.Add(new HeldCardPose { card=child, position=child.localPosition,
+                rotation=child.localRotation, scale=child.localScale });
+            child.DOKill();
+        }
+        dirty = true;
+    }
+    bool HoldDestructionLayout()
+    {
+        if (PetalDestructionPresentation.LayoutHoldCount <= 0)
+        {
+            if (destructionPoses.Count > 0) { destructionPoses.Clear(); dirty = true; }
+            return false;
+        }
+        if (destructionPoses.Count == 0) FreezeForDestruction();
+        foreach (var pose in destructionPoses)
+        {
+            if (pose.card == null || pose.card.parent != transform) continue;
+            pose.card.DOKill();
+            pose.card.localPosition = pose.position;
+            pose.card.localRotation = pose.rotation;
+            pose.card.localScale = pose.scale;
+            var pro = pose.card.GetComponent<CCP.Card>();
+            if (pro != null) { pro.destinationPosition=pose.card.position; pro.destinationRotation=pose.card.rotation; }
+        }
+        dirty = true;
+        return true;
+    }
     private void LateUpdate()
     {
+        if (HoldDestructionLayout()) return;
         var readiness=CardReadinessSettings.Load();if(lastRearOffset!=readiness.rearOffset||lastPreparingScale!=readiness.preparingScale){lastRearOffset=readiness.rearOffset;lastPreparingScale=readiness.preparingScale;dirty=true;}
         bool baseline=FieldHighlightSettings.Load().useFourCardSizeFromStart;
         if(baseline!=lastFourCardBaseline){lastFourCardBaseline=baseline;dirty=true;}
@@ -251,6 +296,7 @@ public class BattleAreaLayout : MonoBehaviour, UnityEngine.EventSystems.IDropHan
 
     public void Refresh()
     {
+        if (HoldDestructionLayout()) return;
         PrepareGroup();
         CollectCards();
 
@@ -446,6 +492,7 @@ public class BattleAreaLayout : MonoBehaviour, UnityEngine.EventSystems.IDropHan
     }
     public void PlaceImmediately(CardController controller)
     {
+        if (HoldDestructionLayout()) return;
         CollectCards();int index=fieldCards.IndexOf(controller);if(index<0)return;
         Slot(fieldCards.Count,index,out Vector3 position,out float width);
         var rt=controller.GetComponent<RectTransform>();if(rt==null)return;

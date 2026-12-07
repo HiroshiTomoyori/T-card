@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.UI;
 using System.Collections.Generic;
 [DefaultExecutionOrder(500)]
@@ -8,6 +8,9 @@ public sealed class AttackSelectionPresentation : MonoBehaviour
     readonly List<Button> wallButtons=new List<Button>();
     readonly List<RawImage> wallOrnaments=new List<RawImage>(2);
     RectTransform ornamentLayer;
+    RectTransform wallZoneLayer;
+    AttackSelectionGraphic wallZoneGraphic;
+    readonly Vector4[] zoneBoxes = new Vector4[32], zoneColors = new Vector4[32], zoneFlags = new Vector4[32];
     Texture2D wallOrnamentArt;
     Material wallOrnamentMaterial;
     readonly Vector4[] boxes=new Vector4[32],colors=new Vector4[32],flags=new Vector4[32];int count,retiringCount;float opacity;
@@ -139,6 +142,7 @@ public sealed class AttackSelectionPresentation : MonoBehaviour
         float confirmation = active&&confirming ? (s.fadeDuration<=0 ? 1 : Mathf.Clamp01((owner.AttackConfirmationElapsed+frameTime)/s.fadeDuration)) : 0;
         float SelectionWeight(GameObject target) => !confirming||owner.IsAttackConfirmationTarget(target) ? 1 : 1-confirmation;
         swordOverlay.Opacity = opacity*confirmation;
+        if (wallZoneLayer != null) wallZoneLayer.gameObject.SetActive(false);
         count=retiringCount=0;IndividualWallGlowCount=0;WallZoneGlowVisible=false;int wallIndex=0;graphic.passThrough.Clear();bool wallsMode=owner.ChoosingMonarchWalls;
         int ornamentCount = 0;
         float breath = .5f - .5f * Mathf.Cos(Time.unscaledTime / Mathf.Max(.2f, s.pulsePeriod) * Mathf.PI * 2f);
@@ -182,7 +186,9 @@ public sealed class AttackSelectionPresentation : MonoBehaviour
                 Place(zone.rectTransform, wallBounds);
                 Rect haloBounds = Expand(wallBounds, s.wallZoneHighlightPadding * unit);
                 float strength = Mathf.Lerp(1f - s.wallZoneBreathDepth, 1f, breath);
-                Add(haloBounds, targetColor, strength, true, wallZone: true, weight: 1f - confirmation);
+                // Clear the shared lowlight over the entire selectable zone.
+                Add(haloBounds, Color.clear, 0f, true, weight: 1f-confirmation);
+                ShowWallZoneBehind(walls[0].transform.parent, haloBounds, targetColor, strength * (1f-confirmation), s);
                 WallZoneGlowVisible = !confirming;
             }
             zone.gameObject.SetActive(zoneAvailable&&!confirming);
@@ -201,16 +207,39 @@ public sealed class AttackSelectionPresentation : MonoBehaviour
             if (wallOrnaments[i].gameObject.activeSelf) wallOrnaments[i].gameObject.SetActive(false);
         graphic.Configure(owner,s,boxes,colors,flags,count,opacity,confirmation:confirmation);graphic.gameObject.SetActive(opacity>.0001f);
     }
+    void ShowWallZoneBehind(Transform area, Rect bounds, Color tint, float strength, AttackSelectionSettings settings)
+    {
+        if (wallZoneLayer == null)
+        {
+            wallZoneLayer = Rect(area, "Monarch zone light behind cards");
+            wallZoneGraphic = wallZoneLayer.gameObject.AddComponent<AttackSelectionGraphic>();
+        }
+        wallZoneLayer.SetParent(area, false); wallZoneLayer.SetAsFirstSibling();
+        var source = canvas.rootCanvas.transform as RectTransform;
+        wallZoneLayer.position = source.position; wallZoneLayer.rotation = source.rotation;
+        var scale = area.lossyScale; var desired = source.lossyScale;
+        wallZoneLayer.localScale = new Vector3(desired.x/scale.x, desired.y/scale.y, desired.z/scale.z);
+        wallZoneLayer.sizeDelta = source.rect.size;
+        zoneBoxes[0] = new Vector4(bounds.center.x,bounds.center.y,bounds.width,bounds.height);
+        // Keep the zone violet even when its diffusion blends with a bright red board.
+        Color.RGBToHSV(tint, out float hue, out float saturation, out float value);
+        Color violet = Color.HSVToRGB(hue, Mathf.Max(.96f,saturation), value);
+        zoneColors[0] = new Vector4(violet.r,violet.g,violet.b,tint.a*strength);
+        zoneFlags[0] = new Vector4(0,0,2,0);
+        wallZoneGraphic.Configure(owner,settings,zoneBoxes,zoneColors,zoneFlags,1,opacity,false,lowlight:Color.clear,applyLowlightBoost:false);
+        wallZoneLayer.gameObject.SetActive(strength > .001f);
+    }
     static Rect Expand(Rect bounds, float padding)
     {
         var margin = Vector2.one * padding;
         return new Rect(bounds.position - margin, bounds.size + margin * 2f);
     }
     void LateUpdate(){Refresh();}
-    void OnDisable(){opacity=0;if(root!=null)root.gameObject.SetActive(false);}
+    void OnDisable(){if(wallZoneLayer!=null)wallZoneLayer.gameObject.SetActive(false);opacity=0;if(root!=null)root.gameObject.SetActive(false);}
     void OnEnable(){if(root!=null)root.gameObject.SetActive(true);}
     void OnDestroy()
     {
+        if (wallZoneLayer != null) Destroy(wallZoneLayer.gameObject);
         swordOverlay?.Dispose();
         if (wallOrnamentMaterial != null) Destroy(wallOrnamentMaterial);
         if (root != null) Destroy(root.gameObject);

@@ -1,0 +1,31 @@
+{
+  "source": "Ivory_Petal_Full_4x5_60fps.mp4",
+  "authoring": "Adobe After Effects 26.5.3 / Shift Channels alpha from Red / Remove Color Matting black",
+  "native": [
+    1920,
+    2400
+  ],
+  "fps": 60,
+  "frames": 120,
+  "seconds": 2,
+  "runtimeTile": [
+    576,
+    720
+  ],
+  "pitch": [
+    580,
+    724
+  ],
+  "columns": 2,
+  "rows": 2,
+  "pages": 30,
+  "referenceCard": [
+    472,
+    744
+  ],
+  "quadOffset": [
+    -346,
+    504
+  ],
+  "alpha": "straight RGBA converted from native AE PNG premultiplied black"
+}

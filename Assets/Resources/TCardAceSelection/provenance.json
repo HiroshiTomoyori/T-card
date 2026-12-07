@@ -1,0 +1,24 @@
+{
+  "source": "ACE-Crimson-Focus-v2-Unity.aep",
+  "authoring": "Adobe After Effects 26.5.3 / 16 bpc",
+  "nativeDimensions": [
+    1000,
+    1400
+  ],
+  "crop": [
+    100,
+    155,
+    800,
+    1160
+  ],
+  "referenceCard": [
+    600,
+    922
+  ],
+  "contour": [
+    626,
+    948
+  ],
+  "alpha": "AE premultiplied black converted to straight RGBA",
+  "animation": "AE easing, 2s breath, .45s convergence; unscaled real time in Unity; no composited preview cards"
+}

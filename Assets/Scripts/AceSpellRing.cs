@@ -1,30 +1,37 @@
 using UnityEngine;
 using UnityEngine.UI;
+
+// A transparent, native AE contour. Only its reveal mesh changes; no per-frame texture uploads.
 [RequireComponent(typeof(CanvasRenderer))]
-public class AceSpellRing : MaskableGraphic
+public sealed class AceSpellRing : MaskableGraphic
 {
-    public float phase;
+    Texture contour;
+    float reveal = 1f;
+    public override Texture mainTexture => contour != null ? contour : Texture2D.whiteTexture;
+    public void Configure(Texture texture) { contour = texture; raycastTarget = false; SetMaterialDirty(); }
+    public void SetReveal(float value)
+    {
+        value = Mathf.Clamp01(value);
+        if (Mathf.Approximately(value, reveal)) return;
+        reveal = value; SetVerticesDirty();
+    }
     protected override void OnPopulateMesh(VertexHelper mesh)
     {
         mesh.Clear();
-        Vector2 radius = rectTransform.rect.size * 0.5f;
-        for(int band = 0; band < 2; band++)
+        if (contour == null || reveal <= 0f) return;
+        Rect r = rectTransform.rect;
+        mesh.AddVert(r.center, color, new Vector2(.5f, .5f));
+        const int segments = 128;
+        int count = Mathf.Max(1, Mathf.CeilToInt(segments * reveal));
+        // Clockwise from the top, matching the approved AE trim-path introduction.
+        for (int i = 0; i <= count; i++)
         {
-            float factor = band == 0 ? 1f : 0.87f;
-            for(int i = 0; i < 64; i++)
-            {
-                if(band == 1 && i % 8 >= 5) continue;
-                float a = i * Mathf.PI * 2f / 64f + phase * (band == 0 ? 0.3f : -0.55f);
-                float b = (i + 1) * Mathf.PI * 2f / 64f + phase * (band == 0 ? 0.3f : -0.55f);
-                Vector2 r = radius * factor;
-                Vector2 inner = r - Vector2.one * 6f;
-                int index = mesh.currentVertCount;
-                mesh.AddVert(new Vector3(Mathf.Cos(a)*r.x, Mathf.Sin(a)*r.y), color, Vector2.zero);
-                mesh.AddVert(new Vector3(Mathf.Cos(b)*r.x, Mathf.Sin(b)*r.y), color, Vector2.zero);
-                mesh.AddVert(new Vector3(Mathf.Cos(b)*inner.x, Mathf.Sin(b)*inner.y), color, Vector2.zero);
-                mesh.AddVert(new Vector3(Mathf.Cos(a)*inner.x, Mathf.Sin(a)*inner.y), color, Vector2.zero);
-                mesh.AddTriangle(index,index+1,index+2); mesh.AddTriangle(index,index+2,index+3);
-            }
+            float angle = Mathf.Min((float)i / segments, reveal) * Mathf.PI * 2f;
+            Vector2 d = new Vector2(Mathf.Sin(angle), Mathf.Cos(angle));
+            d *= .5f / Mathf.Max(Mathf.Abs(d.x), Mathf.Abs(d.y));
+            Vector2 uv = Vector2.one * .5f + d;
+            mesh.AddVert(r.min + Vector2.Scale(uv, r.size), color, uv);
+            if (i > 0) mesh.AddTriangle(0, i, i + 1);
         }
     }
 }

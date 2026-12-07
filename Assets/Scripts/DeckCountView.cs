@@ -27,6 +27,7 @@ public sealed class DeckCountView : MonoBehaviour
         if (canvas == null && dealer.handArea != null) canvas = dealer.handArea.GetComponentInParent<Canvas>()?.rootCanvas;
         if (canvas == null) return;
         if (root == null) Build();
+        PlaceBehindHands();
         if (fadeStarted < 0f) fadeStarted = Time.unscaledTime;
         visibility.alpha = Mathf.SmoothStep(0f, 1f, (Time.unscaledTime - fadeStarted) / fadeInSeconds);
         root.gameObject.SetActive(true);
@@ -59,8 +60,10 @@ public sealed class DeckCountView : MonoBehaviour
         root.anchorMin = Vector2.zero; root.anchorMax = Vector2.one; root.offsetMin = root.offsetMax = Vector2.zero;
         visibility = go.GetComponent<CanvasGroup>(); visibility.alpha = 0f;
         visibility.interactable = visibility.blocksRaycasts = false;
-        var overlay = go.GetComponent<Canvas>(); overlay.overrideSorting = true;
-        overlay.sortingLayerID = canvas.sortingLayerID; overlay.sortingOrder = canvas.sortingOrder + 3;
+        // Inherit the match canvas order; sibling placement keeps numbers above
+        // the deck artwork but below the hand, including cards lifted for dragging.
+        var overlay = go.GetComponent<Canvas>(); overlay.overrideSorting = false;
+        overlay.sortingLayerID = canvas.sortingLayerID; overlay.sortingOrder = canvas.sortingOrder;
         var font = Resources.Load<Font>("TCardResource/Lora-Regular") ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         for (int i = 0; i < 2; i++) {
             var item = new GameObject(i == 0 ? "Player deck count" : "Enemy deck count", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
@@ -71,6 +74,29 @@ public sealed class DeckCountView : MonoBehaviour
             label.horizontalOverflow = HorizontalWrapMode.Overflow; label.verticalOverflow = VerticalWrapMode.Overflow;
             item.AddComponent<MenuLetterGlow>(); labels[i] = label;
         }
+    }
+    void PlaceBehindHands()
+    {
+        Transform common = dealer.handArea != null ? dealer.handArea.parent : canvas.transform;
+        foreach (var zone in new[] { dealer.enemyHandArea, dealer.deckPosition, dealer.enemyDeckPosition }) {
+            if (zone == null) continue;
+            while (common != null && zone != common && !zone.IsChildOf(common)) common = common.parent;
+        }
+        if (common == null) common = canvas.transform;
+        if (root.parent != common) {
+            root.SetParent(common, false); root.anchorMin = Vector2.zero; root.anchorMax = Vector2.one;
+            root.offsetMin = root.offsetMax = Vector2.zero;
+        }
+        int before = common.childCount;
+        foreach (var hand in new[] { dealer.handArea, dealer.enemyHandArea }) {
+            if (hand == null || hand == common) continue;
+            Transform branch = hand;
+            while (branch.parent != common && branch.parent != null) branch = branch.parent;
+            if (branch.parent == common) before = Mathf.Min(before, branch.GetSiblingIndex());
+        }
+        int current = root.GetSiblingIndex();
+        if (current < before) before--;
+        if (current != before) root.SetSiblingIndex(before);
     }
     void Hide() { fadeStarted = -1f; if (visibility != null) visibility.alpha = 0f; if (root != null) root.gameObject.SetActive(false); }
     void OnDisable() => Hide();

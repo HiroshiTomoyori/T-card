@@ -1,4 +1,4 @@
-Shader "T-card/UI/Attack Selection"
+﻿Shader "T-card/UI/Attack Selection"
 {
  Properties { [PerRendererData] _MainTex ("Texture",2D)="white" {} }
  SubShader
@@ -91,7 +91,7 @@ Shader "T-card/UI/Attack Selection"
     for(int n=0;n<32;n++)
     {
      if(n>=_Count)break;
-     float d=distanceToBox(p,_Entries[n],lerp(8*_ViewSize.z,_WallTune.x,_Flags[n].z));
+     float d=distanceToBox(p,_Entries[n],lerp(8*_ViewSize.z,_WallTune.x,saturate(_Flags[n].z)));
      float inside = 1-smoothstep(-1,1,d);
      if (_Flags[n].z > .5)
      {
@@ -132,7 +132,7 @@ Shader "T-card/UI/Attack Selection"
       glowAlpha=guardAlpha+glowAlpha*(1-guardAlpha);
       continue;
      }
-     float blur=max(1,lerp(_Tune.x,_WallTune.y,_Flags[n].z)),strokeWidth=max(.3,_Tune.y);
+     float blur=max(1,lerp(_Tune.x,_WallTune.y,saturate(_Flags[n].z))),strokeWidth=max(.3,_Tune.y);
      float halo=exp(-d*d/(blur*blur))* .55+exp(-d*d/(blur*blur*.25))*.35+exp(-d*d/(strokeWidth*strokeWidth))*.65;
      float outside = smoothstep(-2*_ViewSize.z,0,d);
      if (_Flags[n].z > .5)
@@ -140,6 +140,8 @@ Shader "T-card/UI/Attack Selection"
       // Keep the luminous boundary outside the cards; let the outer tail dissolve gradually.
       float falloff = abs(d);
       halo = .40*softLight(falloff,blur*.90) + .18*softLight(falloff,blur*1.55);
+      if (_Flags[n].z > 1.5)
+       halo = 1.7*softLight(falloff,max(1,strokeWidth*1.1)) + .30*softLight(falloff,blur*.32) + .16*inside;
       outside = 1;
      }
      float a=saturate(halo*_Colors[n].a*_Opacity*_Tune.z)*outside;

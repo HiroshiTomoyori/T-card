@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
 using System.Collections.Generic;
@@ -7,13 +7,13 @@ public sealed class AttackSelectionGraphic : MaskableGraphic,IPointerClickHandle
 {
     Material owned;TurnManager owner;System.Action cancelAction;
     public readonly List<Rect> passThrough=new List<Rect>();
-    public void Configure(TurnManager turn,AttackSelectionSettings s,Vector4[] boxes,Vector4[] colors,Vector4[] flags,int count,float opacity,bool? captureInput=null,System.Action cancel=null,float confirmation=0f,Color? lowlight=null)
+    public void Configure(TurnManager turn,AttackSelectionSettings s,Vector4[] boxes,Vector4[] colors,Vector4[] flags,int count,float opacity,bool? captureInput=null,System.Action cancel=null,float confirmation=0f,Color? lowlight=null,bool applyLowlightBoost=true)
     {
         owner=turn;cancelAction=cancel;if(owned==null){var shader=Resources.Load<Shader>("TCardField/AttackSelection");if(shader==null)return;owned=new Material(shader){hideFlags=HideFlags.HideAndDontSave};material=owned;}
         float scale=Screen.width/720f;owned.SetVectorArray("_Entries",boxes);owned.SetVectorArray("_Colors",colors);owned.SetVectorArray("_Flags",flags);owned.SetInt("_Count",count);
         owned.SetVector("_ViewSize",new Vector4(Screen.width,Screen.height,scale,0));owned.SetVector("_Tune",new Vector4(s.blur*scale,s.lineWidth*scale,s.glowStrength,0));
         owned.SetVector("_WallTune",new Vector4(s.wallZoneCornerRadius*scale,s.wallZoneGlowBlur*scale,0,0));
-        owned.SetColor("_DimColor",ConfirmationTheme.Load().StrengthenLowlight(lowlight??s.lowlightColor,confirmation));owned.SetColor("_HighlightColor",s.attackerHighlightColor);owned.SetFloat("_Opacity",opacity);maskable=false;raycastTarget=captureInput??turn.AttackSelectionActive;
+        owned.SetColor("_DimColor",applyLowlightBoost ? ConfirmationTheme.Load().StrengthenLowlight(lowlight??s.lowlightColor,confirmation) : (lowlight??s.lowlightColor));owned.SetColor("_HighlightColor",s.attackerHighlightColor);owned.SetFloat("_Opacity",opacity);maskable=false;raycastTarget=captureInput??turn.AttackSelectionActive;
     }
     internal void ConfigureIncomingRipple(Rect bounds, Color tint, float phase, float strength, float spread)
     {
