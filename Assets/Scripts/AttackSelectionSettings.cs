@@ -39,9 +39,11 @@ public sealed class AttackSelectionSettings : ScriptableObject
     [Header("モナークの選択マーク")]
     public Color monarchWallOrnamentTint = new Color(.86f, .68f, 1f);
     [Range(0f, 2f)] public float monarchWallOrnamentStrength = 1f;
-    [Min(.5f)] public float monarchWallOrnamentScale = 1.29f;
+    [Min(.5f)] public float monarchWallOrnamentScale = 1.42f;
     [Min(0f), Tooltip("Extra spacing from the card, in units at 720px screen width.")]
     public float monarchWallOrnamentGap = 4f;
+    [Min(0)] public float monarchWallOrnamentDrift = 2.2f;
+    [Min(.2f)] public float monarchWallOrnamentDriftPeriod = 3.6f;
     static AttackSelectionSettings cached;
     public static AttackSelectionSettings Load(){if(cached!=null)return cached;cached=Resources.Load<AttackSelectionSettings>("TCardField/AttackSelectionSettings");if(cached==null){cached=CreateInstance<AttackSelectionSettings>();cached.hideFlags=HideFlags.HideAndDontSave;}return cached;}
 }

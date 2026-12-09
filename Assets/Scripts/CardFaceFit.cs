@@ -12,6 +12,16 @@ public sealed class CardFaceFit : BaseMeshEffect
     Rect lastRect;
     float lastRadius=-1;
     CardShadowSettings config;
+    // Draw previews are solid card stock, including backs with partially transparent pixels.
+    public bool opaqueSurface;
+    public static void SetDrawSprite(Image artwork, Sprite sprite)
+    {
+        if (artwork == null) return;
+        artwork.sprite = sprite; artwork.overrideSprite = null; artwork.color = Color.white;
+        Ensure(artwork);
+        var fit = artwork.GetComponent<CardFaceFit>();
+        if (fit != null) { fit.opaqueSurface = true; fit.Refresh(); }
+    }
     public static Vector4 ArtworkUV(Sprite sprite)
     {
         if(sprite.texture.name=="EmeraldGem")return new Vector4(24f/1004f,23f/1567f,980f/1004f,1540f/1567f);
@@ -32,6 +42,7 @@ public sealed class CardFaceFit : BaseMeshEffect
             previous=image.material;owned=new Material(shader){hideFlags=HideFlags.HideAndDontSave};
         }
         image.material=owned;image.preserveAspect=false;image.type=Image.Type.Simple;image.useSpriteMesh=false;
+        owned.SetFloat("_OpaqueFace", opaqueSurface ? 1 : 0);
         if(image.canvas!=null){image.canvas.additionalShaderChannels|=AdditionalCanvasShaderChannels.TexCoord1|AdditionalCanvasShaderChannels.TexCoord2;image.canvas.rootCanvas.additionalShaderChannels|=AdditionalCanvasShaderChannels.TexCoord1|AdditionalCanvasShaderChannels.TexCoord2;}
         var rect=image.rectTransform.rect;if(config==null)config=Resources.Load<CardShadowSettings>("TCardCards/CardShadowSettings");
         float radius=config!=null?config.cornerRadiusRatio:.08f;

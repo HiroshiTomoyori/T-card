@@ -86,14 +86,6 @@ Shader "T-card/Liquid Resource"
     liquid*=1-(.07+.27*(1-noise(flickerTime*.60,32)))*depth*saturate(_Light.y);
     float3 dry=_DryColor.rgb*(.8+.2*uv.y);
     float3 col=lerp(dry,liquid,fill);
-    [unroll]for(int n=0;n<3;n++)
-    {
-        float2 center=float2(noise(flickerTime*.40,n+11),noise(flickerTime*.34,n+21));
-        float radius=.22+.3*noise(flickerTime*.28,n+51);
-        float well=exp(-dot(uv-center,uv-center)/(radius*radius)*2);
-        float power=(.35+1.55*noise(flickerTime*.95,n+1))*_Light.x;
-        col+=lerp(_LiquidColor.rgb,float3(1,1,1),n==1?.35:.75)*well*power*.14*fill*(.4+energy);
-    }
     float stripe=exp(-abs(uv.y-wave)*size.y/1.3);
     float wave2=wave-.026+.022*sin(uv.x*7.2-phase*.6);
     float stripe2=exp(-abs(uv.y-wave2)*size.y/1.0);
@@ -102,9 +94,6 @@ Shader "T-card/Liquid Resource"
     col+=(_WaveColor.rgb*soft1+_Wave2Color.rgb*soft2)*.22*_Light.x;
     col=lerp(col,_WaveColor.rgb+stripe*.4,saturate(stripe*.9));
     col=lerp(col,_Wave2Color.rgb+stripe2*.3,saturate(stripe2*.85));
-    float caustic=pow(saturate(.5+.5*sin(uv.x*10+sin(uv.y*7+phase)+phase*.9)),10);
-    caustic*=pow(saturate(.5+.5*sin(uv.y*17+phase*.8)),5)*fill;
-    col+=float3(1,1,.96)*caustic*(.2+.55*noise(flickerTime*.72,13))*_Light.x;
     [unroll]for(int n=0;n<8;n++)
     {
         if(n>=_Suits.x)continue;

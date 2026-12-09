@@ -23,8 +23,12 @@ public sealed class MenuScreenNavigation : MonoBehaviour
     Button temporaryPlay;
     RectTransform transitionRoot;
     Image transitionShade;
+    RectTransform transitionMatte;
+    readonly Dictionary<RectTransform,Vector2> transitionOrigins=new Dictionary<RectTransform,Vector2>();
     Coroutine transition;
     bool transitioning;
+    public bool IsTransitioning=>transitioning;
+    public float TransitionDarkness=>transitionShade!=null&&transitionRoot.gameObject.activeSelf?transitionShade.color.a:0;
     Font font;
     bool built,startingMatch;
     Vector2 lastScreen;
@@ -55,6 +59,14 @@ public sealed class MenuScreenNavigation : MonoBehaviour
     {
         title=GetComponent<TitleManager>();if(title==null||title.difficultyScreen==null)return;
         canvas=title.difficultyScreen.GetComponentInParent<Canvas>()?.rootCanvas;if(canvas==null)return;
+        // The legacy menu panel used a translucent white sprite behind the background.
+        // Sliding its smaller background image exposed that white stock at the edges.
+        var backing=title.difficultyScreen.GetComponent<Image>();
+        if(backing!=null&&backing!=title.difficultyBackgroundImage)
+        {
+            backing.sprite=null;backing.overrideSprite=null;backing.material=null;
+            backing.type=Image.Type.Simple;backing.color=Color.black;
+        }
         if(settings==null)settings=Resources.Load<MenuNavigationSettings>("TCardMenu/Navigation/MenuNavigationSettings");
         if(settings==null)settings=ScriptableObject.CreateInstance<MenuNavigationSettings>();
         font=Resources.Load<Font>("TCardResource/Lora-Regular")??Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
@@ -140,6 +152,10 @@ public sealed class MenuScreenNavigation : MonoBehaviour
     }
     void CreateTransition()
     {
+        var matte=new GameObject("Menu transition black margins",typeof(RectTransform),typeof(Canvas),typeof(CanvasRenderer),typeof(Image));
+        matte.layer=canvas.gameObject.layer;matte.transform.SetParent(canvas.transform,false);
+        transitionMatte=matte.GetComponent<RectTransform>();transitionMatte.anchorMin=Vector2.zero;transitionMatte.anchorMax=Vector2.one;transitionMatte.offsetMin=transitionMatte.offsetMax=Vector2.zero;
+        matte.GetComponent<Image>().color=Color.black;matte.GetComponent<Image>().raycastTarget=false;matte.SetActive(false);
         var go=new GameObject("Menu transition",typeof(RectTransform),typeof(Canvas),typeof(GraphicRaycaster),typeof(CanvasRenderer),typeof(Image));
         go.layer=canvas.gameObject.layer;go.transform.SetParent(canvas.transform,false);
         transitionRoot=go.GetComponent<RectTransform>();transitionRoot.anchorMin=Vector2.zero;transitionRoot.anchorMax=Vector2.one;transitionRoot.offsetMin=transitionRoot.offsetMax=Vector2.zero;
@@ -148,16 +164,70 @@ public sealed class MenuScreenNavigation : MonoBehaviour
     }
     IEnumerator ChangePage(Page destination)
     {
-        transitioning=true;transitionRoot.gameObject.SetActive(true);
+        transitioning=true;
+        var outgoing=PageRect(CurrentPage);var incoming=PageRect(destination);
+        Vector2 outgoingHome=outgoing.anchoredPosition,incomingHome=incoming.anchoredPosition;
+        transitionOrigins.Clear();transitionOrigins[outgoing]=outgoingHome;transitionOrigins[incoming]=incomingHome;
+        Vector2 direction=TransitionDirection(CurrentPage,destination);
+        Vector2 shift=Vector2.Scale(direction,((RectTransform)canvas.transform).rect.size)*settings.transitionSlideFraction;
+        var foreground=transitionRoot.GetComponent<Canvas>();int highest=canvas.sortingOrder+40;
+        foreach(var layer in canvas.GetComponentsInChildren<Canvas>())if(layer!=foreground&&layer.transform!=transitionMatte)highest=Mathf.Max(highest,layer.sortingOrder);
+        foreground.sortingOrder=Mathf.Min(32767,highest+1);
+        transitionShade.color=Color.clear;transitionRoot.gameObject.SetActive(true);PlaceTransitionMatte(outgoing);
         float duration=Mathf.Max(.01f,settings.transitionDuration)*.5f;
-        for(float t=0;t<duration;t+=Time.unscaledDeltaTime)
-        {transitionShade.color=new Color(0,0,0,Mathf.SmoothStep(0,1,t/duration));yield return null;}
-        transitionShade.color=Color.black;ApplyPage(destination);
-        // Render the replacement background before revealing it.
-        yield return null;
-        for(float t=0;t<duration;t+=Time.unscaledDeltaTime)
-        {transitionShade.color=new Color(0,0,0,1-Mathf.SmoothStep(0,1,t/duration));yield return null;}
-        transitionRoot.gameObject.SetActive(false);transitioning=false;transition=null;
+        try
+        {
+            for(float t=0;t<duration;t+=Time.unscaledDeltaTime)
+            {
+                float p=Mathf.Clamp01(t/duration);
+                outgoing.anchoredPosition=outgoingHome+shift*(p*p);
+                transitionShade.color=new Color(0,0,0,Mathf.SmoothStep(0,1,p));yield return null;
+            }
+            // Swap only while fully black, and show black for a real rendered frame even at zero hold.
+            transitionShade.color=Color.black;outgoing.anchoredPosition=outgoingHome;
+            ApplyPage(destination);PlaceTransitionMatte(incoming);incoming.anchoredPosition=incomingHome-shift;
+            yield return null;
+            if(settings.transitionBlackHold>0)yield return new WaitForSecondsRealtime(settings.transitionBlackHold);
+            for(float t=0;t<duration;t+=Time.unscaledDeltaTime)
+            {
+                float p=Mathf.Clamp01(t/duration),ease=1-Mathf.Pow(1-p,3);
+                incoming.anchoredPosition=incomingHome-shift*(1-ease);
+                transitionShade.color=new Color(0,0,0,1-Mathf.SmoothStep(0,1,p));yield return null;
+            }
+        }
+        finally { ResetTransition(); }
+    }
+    RectTransform PageRect(Page page)=>page==Page.Main?(RectTransform)title.difficultyScreen.transform:pages[page];
+    internal Vector2 MainTransitionScreenOffset(Transform element)
+    {
+        if(!transitioning||title==null||title.difficultyScreen==null)return Vector2.zero;
+        var main=(RectTransform)title.difficultyScreen.transform;
+        if(!element.IsChildOf(main)||!transitionOrigins.TryGetValue(main,out var home))return Vector2.zero;
+        Vector3 displacement=main.parent.TransformVector(main.anchoredPosition-home);
+        var camera=canvas.renderMode==RenderMode.ScreenSpaceOverlay?null:canvas.worldCamera;
+        return RectTransformUtility.WorldToScreenPoint(camera,main.position)-
+            RectTransformUtility.WorldToScreenPoint(camera,main.position-displacement);
+    }
+    static Vector2 PagePosition(Page page)
+    {
+        switch(page){case Page.ModeSelect:return Vector2.right;case Page.Customize:return Vector2.left;case Page.Options:return Vector2.up;case Page.Shop:return Vector2.down;default:return Vector2.zero;}
+    }
+    public static Vector2 TransitionDirection(Page from,Page to)=>(PagePosition(from)-PagePosition(to)).normalized;
+    void PlaceTransitionMatte(RectTransform page)
+    {
+        var source=page.GetComponentInParent<Canvas>();var layer=transitionMatte.GetComponent<Canvas>();
+        layer.overrideSorting=true;layer.sortingLayerID=source.sortingLayerID;layer.sortingOrder=source.sortingOrder;
+        Transform branch=page;while(branch.parent!=canvas.transform&&branch.parent!=null)branch=branch.parent;
+        int index=branch.GetSiblingIndex();if(transitionMatte.GetSiblingIndex()<index)index--;
+        transitionMatte.SetSiblingIndex(index);transitionMatte.gameObject.SetActive(true);
+    }
+    void ResetTransition()
+    {
+        foreach(var origin in transitionOrigins)if(origin.Key!=null)origin.Key.anchoredPosition=origin.Value;
+        transitionOrigins.Clear();
+        if(transitionRoot!=null)transitionRoot.gameObject.SetActive(false);
+        if(transitionMatte!=null)transitionMatte.gameObject.SetActive(false);
+        transitioning=false;transition=null;lastScreen=Vector2.zero;if(built&&isActiveAndEnabled&&title!=null&&canvas!=null)Layout();
     }
     public void Back(){GoTo(Page.Main);}
     public Rect SwipeArea
@@ -233,12 +303,12 @@ public sealed class MenuScreenNavigation : MonoBehaviour
         for(int i=0;i<originalButtons.Count;i++)if(originalButtons[i]!=null)originalButtons[i].onClick=originalEvents[i];
         foreach(var page in pages.Values)if(page!=null)Destroy(page.gameObject);
         if(transitionRoot!=null)Destroy(transitionRoot.gameObject);
+        if(transitionMatte!=null)Destroy(transitionMatte.gameObject);
     }
     void OnDisable()
     {
         if(transition!=null)StopCoroutine(transition);
-        transition=null;transitioning=false;
-        if(transitionRoot!=null)transitionRoot.gameObject.SetActive(false);
+        ResetTransition();
     }
 }
 

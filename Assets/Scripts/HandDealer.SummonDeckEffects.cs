@@ -36,10 +36,10 @@ public partial class HandDealer
                 }
             }
             Vector3 local=parent.InverseTransformPoint(end);local.x=Mathf.Clamp(local.x,parent.rect.xMin+size.x*.55f,parent.rect.xMax-size.x*.55f);local.y=Mathf.Clamp(local.y,parent.rect.yMin+size.y*.6f,parent.rect.yMax-size.y*.6f);end=parent.TransformPoint(local);
-            if(art!=null)art.sprite=cardBackSprite;
+            CardFaceFit.SetDrawSprite(art,cardBackSprite);
             yield return TravelSummonCard(rt,start,end,s.drawTravel,s.speed);
             bool publicFace=charge||!enemy;
-            if(publicFace){float age=0;while(age<s.drawFlip){float p=age/Mathf.Max(.01f,s.drawFlip);rt.localScale=new Vector3(Mathf.Max(.018f,Mathf.Abs(Mathf.Cos(p*Mathf.PI))),1,1);if(art!=null&&p>=.5f)art.sprite=data.artwork;yield return null;age+=Time.unscaledDeltaTime*Mathf.Max(.05f,s.speed);}rt.localScale=Vector3.one;if(art!=null)art.sprite=data.artwork;}
+            if(publicFace){float age=0;while(age<s.drawFlip){float p=age/Mathf.Max(.01f,s.drawFlip);rt.localScale=new Vector3(Mathf.Max(.018f,Mathf.Abs(Mathf.Cos(p*Mathf.PI))),1,1);if(art!=null&&p>=.5f)CardFaceFit.SetDrawSprite(art,data.artwork);yield return null;age+=Time.unscaledDeltaTime*Mathf.Max(.05f,s.speed);}rt.localScale=Vector3.one;CardFaceFit.SetDrawSprite(art,data.artwork);}
             yield return new WaitForSecondsRealtime(s.drawHold/Mathf.Max(.05f,s.speed));
             if(charge)
             {

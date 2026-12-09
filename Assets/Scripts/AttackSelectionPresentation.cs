@@ -106,20 +106,22 @@ public sealed class AttackSelectionPresentation : MonoBehaviour
     void ShowWallOrnament(int index, Rect bounds, AttackSelectionSettings settings, float breath)
     {
         if (wallOrnamentArt == null) return;
-        while (wallOrnaments.Count <= index)
+        while (wallOrnaments.Count < (index + 1) * 2)
         {
-            var image = Rect(ornamentLayer, "Selected wall filigree").gameObject.AddComponent<RawImage>();
+            bool upper = wallOrnaments.Count % 2 == 0;
+            var image = Rect(ornamentLayer, upper ? "Selected wall upper filigree" : "Selected wall lower filigree").gameObject.AddComponent<RawImage>();
             image.texture = wallOrnamentArt;
+            image.uvRect = new Rect(0, upper ? .5f : 0, 1, .5f);
             image.raycastTarget = false;
             image.material = wallOrnamentMaterial;
             wallOrnaments.Add(image);
         }
-        var mark = wallOrnaments[index];
         Vector2 center = bounds.center;
         bounds.size *= settings.monarchWallOrnamentScale;
         bounds.center = center;
         bounds = Expand(bounds, settings.monarchWallOrnamentGap * Screen.width / 720f);
-        Place(mark.rectTransform, bounds);
+        float phase = Time.unscaledTime * Mathf.PI * 2f / Mathf.Max(.2f, settings.monarchWallOrnamentDriftPeriod) + index * .7f;
+        float distance = Mathf.Sin(phase) * settings.monarchWallOrnamentDrift * Screen.width / 720f;
         Color tint = Color.white;
         tint.a = Mathf.Clamp01(settings.monarchWallOrnamentTint.a * opacity * settings.monarchWallOrnamentStrength);
         if (wallOrnamentMaterial != null)
@@ -129,8 +131,16 @@ public sealed class AttackSelectionPresentation : MonoBehaviour
             wallOrnamentMaterial.SetColor("_InkTint", new Color(settings.monarchWallOrnamentTint.r / .86f,
                 settings.monarchWallOrnamentTint.g / .68f, settings.monarchWallOrnamentTint.b));
         }
-        mark.color = tint;
-        if (!mark.gameObject.activeSelf) mark.gameObject.SetActive(true);
+        for (int half = 0; half < 2; half++)
+        {
+            var mark = wallOrnaments[index * 2 + half];
+            float direction = half == 0 ? 1 : -1;
+            var part = new Rect(Vector2.zero, new Vector2(bounds.width, bounds.height * .5f));
+            part.center = bounds.center + Vector2.up * direction * (bounds.height * .25f + distance);
+            Place(mark.rectTransform, part);
+            mark.color = tint;
+            if (!mark.gameObject.activeSelf) mark.gameObject.SetActive(true);
+        }
     }
     public void Refresh()
     {
@@ -203,7 +213,7 @@ public sealed class AttackSelectionPresentation : MonoBehaviour
         }
         // Keep live targets enabled across pointer-down/up frames; retire only unused buttons.
         for(int i=wallIndex;i<wallButtons.Count;i++)if(wallButtons[i].gameObject.activeSelf)wallButtons[i].gameObject.SetActive(false);
-        for (int i = ornamentCount; i < wallOrnaments.Count; i++)
+        for (int i = ornamentCount * 2; i < wallOrnaments.Count; i++)
             if (wallOrnaments[i].gameObject.activeSelf) wallOrnaments[i].gameObject.SetActive(false);
         graphic.Configure(owner,s,boxes,colors,flags,count,opacity,confirmation:confirmation);graphic.gameObject.SetActive(opacity>.0001f);
     }

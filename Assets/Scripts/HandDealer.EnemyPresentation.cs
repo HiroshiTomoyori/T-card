@@ -19,7 +19,7 @@ public partial class HandDealer
     GameObject preview=null;CanvasGroup destinationVisibility=null;OpeningDealLayer layer=null;bool committed=false;
     try{
      preview=Instantiate(cardPrefab,enemyHandArea.parent);preview.name="Enemy turn draw (back only)";DisableWallInput(preview);
-     var controller=preview.GetComponent<CardController>();if(controller!=null){controller.enabled=false;if(controller.artworkImage!=null)controller.artworkImage.sprite=cardBackSprite;}
+     var controller=preview.GetComponent<CardController>();if(controller!=null){controller.enabled=false;if(controller.artworkImage!=null)CardFaceFit.SetDrawSprite(controller.artworkImage,cardBackSprite);}
      SetupCardSize(preview,s.drawSize);var rt=(RectTransform)preview.transform;rt.localScale=Vector3.one;rt.localRotation=Quaternion.identity;
      layer=OpeningDealLayer.Begin(preview,enemyDeckPosition,openingShuffleSettings);
      var fx=preview.AddComponent<TurnDrawHighlightEffect>();fx.Initialize(this,s);

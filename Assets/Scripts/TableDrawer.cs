@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
@@ -16,7 +16,8 @@ public class TableDrawer : MonoBehaviour,IBeginDragHandler,IDragHandler,IEndDrag
  public Toggle DeckCountToggle {get;private set;}
  readonly System.Collections.Generic.List<System.Action> refreshChecks=new System.Collections.Generic.List<System.Action>();
  RectTransform parent;GameObject scrim,audioPage,home;Font font;
- DrawerPullGraphic pull;RectTransform playerField,enemyField;
+ Texture2D scrimTexture;Sprite scrimSprite;CanvasGroup scrimFade;float scrimFadeVelocity;
+ DrawerPullGraphic pull;CanvasGroup pullOpacity;bool pullPressed;RectTransform playerField,enemyField;
  static readonly Color TableColor=new Color(.085f,.095f,.10f,.985f);
  bool dragging,dragged,built;float startX,releaseSpeed,lastX,lastTime,settleVelocity,unit,centerY;Vector2 pointerStart,lastSize;
  readonly Color ivory=new Color(.89f,.87f,.82f),muted=new Color(.56f,.57f,.56f),accent=new Color(.70f,.64f,.49f);
@@ -30,7 +31,7 @@ public class TableDrawer : MonoBehaviour,IBeginDragHandler,IDragHandler,IEndDrag
   var old=tablePanel.GetComponent<Image>();if(old!=null){old.sprite=null;old.color=Color.clear;old.raycastTarget=false;}
   var handleImage=GetComponent<Image>();if(handleImage!=null){handleImage.sprite=null;handleImage.color=Color.clear;handleImage.raycastTarget=true;}
   var root=tablePanel.GetComponentInParent<Canvas>().rootCanvas;Layer(tablePanel.gameObject,root.sortingOrder+70);
-  scrim=new GameObject("Table outside dismiss",typeof(RectTransform),typeof(CanvasRenderer),typeof(Image),typeof(Button));scrim.layer=tablePanel.gameObject.layer;scrim.transform.SetParent(parent,false);var sr=(RectTransform)scrim.transform;sr.anchorMin=Vector2.zero;sr.anchorMax=Vector2.one;sr.offsetMin=sr.offsetMax=Vector2.zero;scrim.GetComponent<Image>().color=new Color(0,0,0,.28f);scrim.GetComponent<Button>().onClick.AddListener(Close);Layer(scrim,root.sortingOrder+69);scrim.SetActive(false);
+  scrim=new GameObject("Table outside dismiss",typeof(RectTransform),typeof(CanvasRenderer),typeof(Image),typeof(Button));scrim.layer=tablePanel.gameObject.layer;scrim.transform.SetParent(parent,false);var sr=(RectTransform)scrim.transform;sr.anchorMin=Vector2.zero;sr.anchorMax=Vector2.one;sr.offsetMin=sr.offsetMax=Vector2.zero;BuildScrimGradient(scrim.GetComponent<Image>());scrim.GetComponent<Button>().onClick.AddListener(Close);Layer(scrim,root.sortingOrder+69);scrimFade=scrim.AddComponent<CanvasGroup>();scrimFade.alpha=0;scrim.SetActive(false);
   Surface("Charcoal table",tablePanel,0,0,300,470,TableColor,14).raycastTarget=true;
   home=Rect("Table home",tablePanel,0,0,300,470).gameObject;
   Label(home.transform,"TABLE",27,26,220,24,12,muted);Label(home.transform,"Match menu",27,55,245,36,25,ivory);Rule(home.transform,27,111,246);
@@ -45,8 +46,17 @@ public class TableDrawer : MonoBehaviour,IBeginDragHandler,IDragHandler,IEndDrag
   DeckCountToggle=Setting(UIPage.transform,"Deck count",199,GameUISettings.ShowDeckCount,GameUISettings.SetShowDeckCount);
   SurrenderConfirmation=Page("Surrender confirmation","Surrender this match?");Label(SurrenderConfirmation.transform,"End this match and return\nto Mode Select.",27,130,246,65,16,muted);Choice(SurrenderConfirmation.transform,"Confirm surrender",27,260,246,53,ConfirmSurrender).GetComponentInChildren<Text>().color=new Color(.80f,.58f,.53f);
   var hit=(RectTransform)transform;hit.SetParent(tablePanel,false);hit.anchorMin=hit.anchorMax=new Vector2(0,.5f);hit.pivot=Vector2.one*.5f;hit.sizeDelta=new Vector2(44,56);hit.anchoredPosition=new Vector2(-16,0);
-  pull=Rect("Ornamented half-circle pull",hit,16,10,18,36).gameObject.AddComponent<DrawerPullGraphic>();pull.color=TableColor;pull.raycastTarget=false;
+  pull=Rect("Ornamented half-circle pull",hit,16,10,18,36).gameObject.AddComponent<DrawerPullGraphic>();pull.color=TableColor;pull.raycastTarget=false;pullOpacity=pull.gameObject.AddComponent<CanvasGroup>();UpdatePullOpacity();
   Layout();tablePanel.anchoredPosition=new Vector2(closedX,centerY);
+ }
+ void BuildScrimGradient(Image target)
+ {
+  // Keep the field readable; deepen the shade smoothly toward the right drawer.
+  const int width=128;scrimTexture=new Texture2D(width,1,TextureFormat.RGBA32,false);
+  scrimTexture.name="Table lowlight gradient";scrimTexture.wrapMode=TextureWrapMode.Clamp;scrimTexture.filterMode=FilterMode.Bilinear;
+  var pixels=new Color[width];for(int i=0;i<width;i++){float t=i/(float)(width-1);pixels[i]=new Color(0,0,0,Mathf.Lerp(.04f,.34f,Mathf.SmoothStep(0,1,t)));}
+  scrimTexture.SetPixels(pixels);scrimTexture.Apply(false,true);
+  scrimSprite=Sprite.Create(scrimTexture,new UnityEngine.Rect(0,0,width,1),Vector2.one*.5f,100);target.sprite=scrimSprite;target.color=Color.white;
  }
  void Layer(GameObject go,int order){var c=go.GetComponent<Canvas>();if(c==null)c=go.AddComponent<Canvas>();c.overrideSorting=true;c.sortingOrder=order;if(go.GetComponent<GraphicRaycaster>()==null)go.AddComponent<GraphicRaycaster>();}
  RectTransform Rect(string name,Transform p,float x,float y,float w,float h){var go=new GameObject(name,typeof(RectTransform));go.layer=tablePanel.gameObject.layer;go.transform.SetParent(p,false);var rt=(RectTransform)go.transform;rt.anchorMin=rt.anchorMax=rt.pivot=new Vector2(0,1);rt.anchoredPosition=new Vector2(x,-y);rt.sizeDelta=new Vector2(w,h);return rt;}
@@ -83,21 +93,31 @@ public class TableDrawer : MonoBehaviour,IBeginDragHandler,IDragHandler,IEndDrag
   slider.fillRect=fill.rectTransform;slider.handleRect=handle.rectTransform;slider.targetGraphic=handle;slider.minValue=0;slider.maxValue=1;slider.SetValueWithoutNotify(value);number.text=Mathf.RoundToInt(value*100)+"%";slider.onValueChanged.AddListener(v=>{change(v);number.text=Mathf.RoundToInt(v*100)+"%";});var touch=rt.gameObject.AddComponent<Image>();touch.color=Color.clear;touch.raycastTarget=true;return slider;
  }
  void Show(GameObject page){foreach(var p in new[]{home,CardListPage,audioPage,UIPage,SurrenderConfirmation})if(p!=null)p.SetActive(p==page);}
- public void Open(){if(!built)Build();IsOpen=true;Show(home);if(HandCardIconsToggle!=null)HandCardIconsToggle.SetIsOnWithoutNotify(GameUISettings.ShowHandCardIcons);if(DeckCountToggle!=null)DeckCountToggle.SetIsOnWithoutNotify(GameUISettings.ShowDeckCount);foreach(var refresh in refreshChecks)refresh();if(BgmSlider!=null)BgmSlider.SetValueWithoutNotify(GameAudioSettings.BGM);if(SeSlider!=null)SeSlider.SetValueWithoutNotify(GameAudioSettings.SE);scrim.SetActive(true);}
- public void Close(){IsOpen=false;GameAudioSettings.Save();}
+ void UpdatePullOpacity(){if(pullOpacity!=null)pullOpacity.alpha=IsOpen||dragging||pullPressed?1f:.75f;}
+ public void Open(){if(!built)Build();IsOpen=true;UpdatePullOpacity();Show(home);if(HandCardIconsToggle!=null)HandCardIconsToggle.SetIsOnWithoutNotify(GameUISettings.ShowHandCardIcons);if(DeckCountToggle!=null)DeckCountToggle.SetIsOnWithoutNotify(GameUISettings.ShowDeckCount);foreach(var refresh in refreshChecks)refresh();if(BgmSlider!=null)BgmSlider.SetValueWithoutNotify(GameAudioSettings.BGM);if(SeSlider!=null)SeSlider.SetValueWithoutNotify(GameAudioSettings.SE);scrim.SetActive(true);}
+ public void Close(){IsOpen=false;UpdatePullOpacity();GameAudioSettings.Save();}
  public void RequestSurrender(){Show(SurrenderConfirmation);}
  public void CancelSurrender(){Show(home);}
  public void ConfirmSurrender(){if(!IsOpen||SurrenderConfirmation==null||!SurrenderConfirmation.activeSelf)return;GameAudioSettings.Save();MenuScreenNavigation.ReturnToModeSelect();}
  void Layout(){var canvas=parent.GetComponentInParent<Canvas>().rootCanvas;var camera=canvas.renderMode==RenderMode.ScreenSpaceOverlay?null:canvas.worldCamera;RectTransformUtility.ScreenPointToLocalPointInRectangle(parent,Vector2.zero,camera,out var low);RectTransformUtility.ScreenPointToLocalPointInRectangle(parent,new Vector2(Screen.width,Screen.height),camera,out var high);var size=high-low;if(lastSize==size)return;lastSize=size;unit=Mathf.Max(.1f,1.12f*Mathf.Min(size.x/400f,size.y/760f));float right=high.x-parent.rect.xMax;centerY=(low.y+high.y)*.5f-parent.rect.center.y;if(playerField!=null&&enemyField!=null){var playerEdge=playerField.TransformPoint(new Vector3(playerField.rect.center.x,playerField.rect.yMax,0));var enemyEdge=enemyField.TransformPoint(new Vector3(enemyField.rect.center.x,enemyField.rect.yMin,0));centerY=parent.InverseTransformPoint((playerEdge+enemyEdge)*.5f).y-parent.rect.center.y;}tablePanel.anchorMin=tablePanel.anchorMax=new Vector2(1,.5f);tablePanel.pivot=new Vector2(1,.5f);tablePanel.sizeDelta=new Vector2(300,470);tablePanel.localScale=Vector3.one*unit;closedX=right+300*unit;openedX=right-18*unit;tablePanel.anchoredPosition=new Vector2(IsOpen?openedX:closedX,centerY);}
- void Update(){if(!built)return;Layout();if(dragging)return;float target=IsOpen?openedX:closedX;var pos=tablePanel.anchoredPosition;pos.x=Mathf.SmoothDamp(pos.x,target,ref settleVelocity,.19f,Mathf.Infinity,Time.unscaledDeltaTime);if(Mathf.Abs(pos.x-target)<.1f){pos.x=target;if(!IsOpen)scrim.SetActive(false);}tablePanel.anchoredPosition=pos;}
+ void UpdateScrimFade()
+ {
+  if(scrimFade==null)return;
+  float target=dragging?Mathf.InverseLerp(closedX,openedX,tablePanel.anchoredPosition.x):(IsOpen?1f:0f);
+  if(target>0&&!scrim.activeSelf)scrim.SetActive(true);
+  scrimFade.alpha=Mathf.SmoothDamp(scrimFade.alpha,target,ref scrimFadeVelocity,.1f,Mathf.Infinity,Time.unscaledDeltaTime);
+  scrimFade.blocksRaycasts=IsOpen||dragging;
+  if(Mathf.Abs(scrimFade.alpha-target)<.001f){scrimFade.alpha=target;if(target==0)scrim.SetActive(false);}
+ }
+ void Update(){if(!built)return;Layout();UpdateScrimFade();if(dragging)return;float target=IsOpen?openedX:closedX;var pos=tablePanel.anchoredPosition;pos.x=Mathf.SmoothDamp(pos.x,target,ref settleVelocity,.19f,Mathf.Infinity,Time.unscaledDeltaTime);if(Mathf.Abs(pos.x-target)<.1f){pos.x=target;}tablePanel.anchoredPosition=pos;}
  public static bool ResolveOpen(float position,float speed,float open,float closed)=>Mathf.Abs(speed)>220?speed<0:position<(open+closed)*.5f;
- public void OnBeginDrag(PointerEventData e){if(!built)return;dragging=true;dragged=true;RectTransformUtility.ScreenPointToLocalPointInRectangle(parent,e.position,e.pressEventCamera,out pointerStart);startX=lastX=tablePanel.anchoredPosition.x;lastTime=Time.unscaledTime;releaseSpeed=settleVelocity=0;scrim.SetActive(true);}
+ public void OnBeginDrag(PointerEventData e){if(!built)return;dragging=true;dragged=true;UpdatePullOpacity();RectTransformUtility.ScreenPointToLocalPointInRectangle(parent,e.position,e.pressEventCamera,out pointerStart);startX=lastX=tablePanel.anchoredPosition.x;lastTime=Time.unscaledTime;releaseSpeed=settleVelocity=0;scrim.SetActive(true);}
  public void OnDrag(PointerEventData e){if(!dragging)return;RectTransformUtility.ScreenPointToLocalPointInRectangle(parent,e.position,e.pressEventCamera,out var p);float x=Mathf.Clamp(startX+p.x-pointerStart.x,openedX,closedX);float dt=Time.unscaledTime-lastTime;if(dt>.001f)releaseSpeed=Mathf.Lerp(releaseSpeed,(x-lastX)/dt,.6f);lastX=x;lastTime=Time.unscaledTime;tablePanel.anchoredPosition=new Vector2(x,centerY);}
- public void OnEndDrag(PointerEventData e){if(!dragging)return;dragging=false;if(Time.unscaledTime-lastTime>.1f)releaseSpeed=0;IsOpen=ResolveOpen(tablePanel.anchoredPosition.x,releaseSpeed/unit,openedX,closedX);GameAudioSettings.Save();}
+ public void OnEndDrag(PointerEventData e){if(!dragging)return;dragging=false;if(Time.unscaledTime-lastTime>.1f)releaseSpeed=0;IsOpen=ResolveOpen(tablePanel.anchoredPosition.x,releaseSpeed/unit,openedX,closedX);UpdatePullOpacity();GameAudioSettings.Save();}
  public void OnPointerClick(PointerEventData e){if(dragged){dragged=false;return;}if(IsOpen)Close();else Open();}
- public void OnPointerDown(PointerEventData e){dragged=false;if(pull!=null)pull.color=TableColor*1.12f;}
- public void OnPointerUp(PointerEventData e){if(pull!=null)pull.color=TableColor;}
- void OnDisable(){dragging=false;IsOpen=false;settleVelocity=0;if(scrim!=null)scrim.SetActive(false);if(built)tablePanel.anchoredPosition=new Vector2(closedX,centerY);GameAudioSettings.Save();}
- void OnDestroy(){if(scrim!=null)Destroy(scrim);}
+ public void OnPointerDown(PointerEventData e){dragged=false;pullPressed=true;UpdatePullOpacity();if(pull!=null)pull.color=TableColor*1.12f;}
+ public void OnPointerUp(PointerEventData e){pullPressed=false;UpdatePullOpacity();if(pull!=null)pull.color=TableColor;}
+ void OnDisable(){dragging=false;pullPressed=false;IsOpen=false;UpdatePullOpacity();settleVelocity=0;scrimFadeVelocity=0;if(scrimFade!=null){scrimFade.alpha=0;scrimFade.blocksRaycasts=false;}if(scrim!=null)scrim.SetActive(false);if(built)tablePanel.anchoredPosition=new Vector2(closedX,centerY);GameAudioSettings.Save();}
+ void OnDestroy(){if(scrim!=null)Destroy(scrim);if(scrimSprite!=null)Destroy(scrimSprite);if(scrimTexture!=null)Destroy(scrimTexture);}
 }
 

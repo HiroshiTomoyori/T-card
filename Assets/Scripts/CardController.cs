@@ -206,6 +206,7 @@ public class CardController : MonoBehaviour
             isAttackable &&
             !isTapped &&
             !hasSummonSickness &&
+            !SwiftPlayPresentation.IsPending(this) &&
             !CardActionIcon.IsGuard(data);
 
 

@@ -477,12 +477,12 @@ public Transform playerWallArea;
             while(elapsed<delay+duration && card!=null && art!=null)
             {
                 float p=Mathf.Clamp01((elapsed-delay)/duration),flip=Mathf.Cos(Mathf.PI*Mathf.SmoothStep(0,1,p));
-                art.sprite=flip>=0?cardBackSprite:front;
+                CardFaceFit.SetDrawSprite(art,flip>=0?cardBackSprite:front);
                 art.rectTransform.localScale=new Vector3(original.x*Mathf.Max(.028f,Mathf.Abs(flip)),original.y,original.z);
                 yield return null;elapsed+=settings.useUnscaledTime?Time.unscaledDeltaTime:Time.deltaTime;
             }
         }
-        finally{if(art!=null){art.sprite=front;art.rectTransform.localScale=original;}completed?.Invoke();}
+        finally{if(art!=null){art.sprite=front;art.rectTransform.localScale=original;var fit=art.GetComponent<CardFaceFit>();if(fit!=null){fit.opaqueSurface=false;fit.Refresh();}}completed?.Invoke();}
     }
     static IEnumerator OpeningWait(OpeningShuffleSettings settings,float seconds)
     {
@@ -1327,7 +1327,7 @@ if (redrawButton != null)
         RectTransform rect = preview.GetComponent<RectTransform>();
         if (rect == null) yield break;
         Image artwork = controller != null ? controller.artworkImage : null;
-        if (artwork != null) artwork.sprite = cardBackSprite;
+        CardFaceFit.SetDrawSprite(artwork, cardBackSprite);
         rect.localScale = Vector3.one;
         rect.localRotation = Quaternion.identity;
         preview.transform.SetAsLastSibling();
@@ -1357,14 +1357,14 @@ if (redrawButton != null)
             float t = Mathf.Clamp01(elapsed / duration);
             if (!revealed && t >= 0.5f)
             {
-                if (artwork != null) artwork.sprite = data.artwork;
+                CardFaceFit.SetDrawSprite(artwork, data.artwork);
                 revealed = true;
             }
             rect.localScale = new Vector3(Mathf.Max(.018f,Mathf.Abs(Mathf.Cos(t * Mathf.PI))), 1f, 1f);
             if(highlight!=null)highlight.SetTime(turnDrawTravelTime+elapsed);
             yield return null;
         }
-        if (artwork != null) artwork.sprite = data.artwork;
+        CardFaceFit.SetDrawSprite(artwork, data.artwork);
         rect.localScale = Vector3.one;
         float holdTime = Mathf.Max(0f, turnDrawRevealHoldTime);
         elapsed=0;

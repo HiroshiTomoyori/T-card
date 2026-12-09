@@ -1,4 +1,4 @@
-Shader "T-card/UI/Attack Motion Focus"
+﻿Shader "T-card/UI/Attack Motion Focus"
 {
  Properties { [PerRendererData] _MainTex ("Texture",2D)="white" {} }
  SubShader
@@ -13,16 +13,16 @@ Shader "T-card/UI/Attack Motion Focus"
    #pragma fragment frag
    #pragma target 3.0
    #include "UnityCG.cginc"
-   struct appdata{float4 vertex:POSITION;float2 uv:TEXCOORD0;};
-   struct v2f{float4 vertex:SV_POSITION;float2 uv:TEXCOORD0;};
+   struct appdata{float4 vertex:POSITION;float2 uv:TEXCOORD0;float4 screen:TEXCOORD1;};
+   struct v2f{float4 vertex:SV_POSITION;float2 uv:TEXCOORD0;float4 screen:TEXCOORD1;};
    float4 _Entries[32],_Colors[32],_Flags[32];
    float4 _WallTune;
    float4 _ViewSize,_DimColor,_Tune;int _Count;float _Opacity;
-   v2f vert(appdata v){v2f o;o.vertex=UnityObjectToClipPos(v.vertex);o.uv=v.uv;return o;}
+   v2f vert(appdata v){v2f o;o.vertex=UnityObjectToClipPos(v.vertex);o.uv=v.uv;o.screen=ComputeScreenPos(o.vertex);return o;}
    float distanceToBox(float2 p,float4 box,float radius){float2 halfSize=box.zw*.5;radius=min(radius,min(halfSize.x,halfSize.y));float2 q=abs(p-box.xy)-halfSize+radius;return length(max(q,0))+min(max(q.x,q.y),0)-radius;}
    float4 frag(v2f i):SV_Target
    {
-    float2 p=i.uv*_ViewSize.xy;float hole=0;float3 light=0;float glowAlpha=0;
+    float2 p=i.screen.xy/i.screen.w*_ScreenParams.xy;float hole=0;float3 light=0;float glowAlpha=0;
     for(int n=0;n<32;n++)
     {
      if(n>=_Count)break;

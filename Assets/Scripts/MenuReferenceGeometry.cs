@@ -9,6 +9,7 @@ internal static class MenuReferenceGeometry
     static Texture backdropTexture;
     static Vector4 backdropScreen,backdropUV;
     static Color backdropTint;
+    static MenuScreenNavigation navigation;
 
     internal static Camera CameraFor(RectTransform rect)
     {
@@ -19,6 +20,11 @@ internal static class MenuReferenceGeometry
     {
         Vector2 pixels=new Vector2(Screen.width/400f,Screen.height/887f);
         center=Vector2.Scale(new Vector2(center.x,887-center.y),pixels);
+        // Reference coordinates stay responsive, but must travel with the menu page.
+        // Otherwise converting fixed screen coordinates back into the moving parent
+        // cancels the transition for the items and heading.
+        if(navigation==null)navigation=Object.FindFirstObjectByType<MenuScreenNavigation>();
+        if(navigation!=null)center+=navigation.MainTransitionScreenOffset(parent);
         size=Vector2.Scale(size,pixels);
         var camera=CameraFor(parent);
         RectTransformUtility.ScreenPointToLocalPointInRectangle(parent,center-size*.5f,camera,out var low);

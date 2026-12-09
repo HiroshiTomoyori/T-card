@@ -11,6 +11,7 @@ public sealed class AttackMotionPresentation : MonoBehaviour
     RectTransform retainedWallRoot;
     int wallFocusHolds;
     public AttackMotionFocusGraphic WallFocusGraphic {get;private set;}
+    public int WallFocusSortingOrder=>retainedWallRoot!=null?retainedWallRoot.GetComponent<Canvas>().sortingOrder:FocusGraphic!=null?FocusGraphic.GetComponentInParent<Canvas>().sortingOrder:0;
     public bool HasWallDestructionFocus=>retainedWallRoot!=null&&retainedWallRoot.gameObject.activeSelf;
     sealed class WallFocusHold : IDisposable
     {
@@ -180,7 +181,7 @@ public sealed class AttackMotionPresentation : MonoBehaviour
         actor.shade.localPosition=actor.center+(Vector3)s.shadowOffset*unit;actor.shade.localScale=Vector3.one*(1+.02f*pose.z);
         actor.shadow.Configure(actor.size*.94f,s.shadowBlur*unit,s.fieldShadow*pose.z,new Color(.12f,.08f,.04f,1));
     }
-    public IEnumerator Play(TurnManager owner,CardController attacker,IList<CardController> related,IList<CardController> victims,Transform wallZone,bool enemy,bool monarch,Action impact,bool preserveWallFocus=false)
+    public IEnumerator Play(TurnManager owner,CardController attacker,IList<CardController> related,IList<CardController> victims,Transform wallZone,bool enemy,bool monarch,Action impact,bool preserveWallFocus=false,bool focusAlreadyVisible=false)
     {
         while(IsPlaying)yield return null;
         if(attacker==null||attacker.artworkImage==null)yield break;
@@ -243,7 +244,7 @@ public sealed class AttackMotionPresentation : MonoBehaviour
                 // Move before computing screen-space glow/lowlight bounds, so they stay aligned.
                 screenShake.Apply(wallZone == null || s.screenShakeOnWalls
                     ? AttackScreenShake.Sample(s, age, direction) : Vector3.zero);
-                float opacity=Smooth(0,s.fadeIn,Elapsed)*(preserveWallFocus&&wallZone!=null?1:1-Smooth(duration-s.fadeOut,duration,Elapsed));
+                float opacity=(focusAlreadyVisible?1:Smooth(0,s.fadeIn,Elapsed))*(preserveWallFocus&&wallZone!=null?1:1-Smooth(duration-s.fadeOut,duration,Elapsed));
                 foreach(var actor in actors)
                 {
                     if(actor.card==null)continue;
@@ -275,7 +276,7 @@ public sealed class AttackMotionPresentation : MonoBehaviour
                         Rect b=ScreenBox(c.artworkImage!=null?c.artworkImage.rectTransform:(RectTransform)child,camera);
                         zone=first?b:Rect.MinMaxRect(Mathf.Min(zone.xMin,b.xMin),Mathf.Min(zone.yMin,b.yMin),Mathf.Max(zone.xMax,b.xMax),Mathf.Max(zone.yMax,b.yMax));first=false;
                     }
-                    if(!first){float pad=s.wallPadding*Screen.width/720f;zone.xMin-=pad;zone.yMin-=pad;zone.xMax+=pad;zone.yMax+=pad;Vector2 center=zone.center;zone.size*=Mathf.Max(.01f,s.wallZoneHighlightScale);zone.center=center;Put(zone,targetTint,s.wallGlow,s.wallLowlightFeather,boxes,colors,flags,ref count,true);}
+                    if(!first){float pad=s.wallPadding*Screen.width/720f;zone.xMin-=pad;zone.yMin-=pad;zone.xMax+=pad;zone.yMax+=pad;Vector2 center=zone.center;zone.size*=Mathf.Max(.01f,s.wallZoneHighlightScale);zone.center=center;Put(zone,monarch?new Color(.40f,.015f,.95f,targetTint.a):targetTint,s.wallGlow,s.wallLowlightFeather,boxes,colors,flags,ref count,true);}
                     // Zone focus keeps the full wall row lit; only the chosen cards receive red outlines.
                     highlighted.Clear();
                     foreach(var card in related)

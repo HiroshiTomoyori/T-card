@@ -490,9 +490,10 @@ public class BattleAreaLayout : MonoBehaviour, UnityEngine.EventSystems.IDropHan
         float fit=Mathf.Min(1,fieldWidth/Mathf.Max(1,width*count+gap*(count-1)));width*=fit;gap*=fit;
         position=new Vector3(layoutCenter.x+(index-(count-1)*.5f)*(width+gap),layoutCenter.y,0);
     }
-    public void PlaceImmediately(CardController controller)
+    public void PlaceImmediately(CardController controller,bool allowDuringDestruction=false)
     {
-        if (HoldDestructionLayout()) return;
+        if(!allowDuringDestruction&&HoldDestructionLayout())return;
+        if(allowDuringDestruction&&controller!=null)destructionPoses.RemoveAll(p=>p.card==controller.transform);
         CollectCards();int index=fieldCards.IndexOf(controller);if(index<0)return;
         Slot(fieldCards.Count,index,out Vector3 position,out float width);
         var rt=controller.GetComponent<RectTransform>();if(rt==null)return;

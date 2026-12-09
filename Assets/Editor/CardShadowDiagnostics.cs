@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using UnityEngine;
 using UnityEngine.UI;
@@ -62,7 +62,7 @@ public static class CardShadowDiagnostics
             settings.strength=0;settings.contactStrength=0;foreach(var s in shadows)s.RefreshShadow();Capture(camera,target,capture);var off=capture.GetPixels32();int changed=0;
             for(int i=0;i<on.Length;i++)if(Math.Abs(on[i].r-off[i].r)>2)changed++;
             if(changed<100)throw new Exception("Shadow opacity does not change rendering: "+changed);
-            settings.shadowsEnabled=false;foreach(var s in shadows){s.RefreshShadow();if(s.GetComponentInChildren<CardShadowGraphic>()!=null)throw new Exception("Shadow toggle failed");}
+            settings.shadowsEnabled=false;settings.edgeLightEnabled=false;foreach(var s in shadows){s.RefreshShadow();if(s.GetComponentInChildren<CardShadowGraphic>()!=null)throw new Exception("Shadow toggle failed");}
             File.WriteAllText(Path.Combine(folder,"result.txt"),"PASS: C#/shader compiled; standard and Pro card artwork supported; overlapping project sprites rendered; shadow settings change "+changed+" pixels; no duplicate shadows; no input blocking; enable toggle works. Scene edits were not saved.");
             Debug.Log("Card shadow validation passed: "+folder);
         }

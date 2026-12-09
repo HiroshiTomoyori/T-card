@@ -22,7 +22,7 @@
    float4 _WallTune;
    float4 _ViewSize,_DimColor,_HighlightColor,_Tune;
    float4 _IncomingCard, _IncomingRipple, _IncomingRippleColor;
-   int _Count;float _Opacity;
+   int _Count;float _Opacity;float _ZoneOnly;
    v2f vert(appdata v){v2f o;o.vertex=UnityObjectToClipPos(v.vertex);o.uv=v.uv;return o;}
    float distanceToBox(float2 p,float4 box,float radius){float2 halfSize=box.zw*.5;radius=min(radius,min(halfSize.x,halfSize.y));float2 q=abs(p-box.xy)-halfSize+radius;return length(max(q,0))+min(max(q.x,q.y),0)-radius;}
    float softLight(float d, float width)
@@ -148,6 +148,7 @@
      light=_Colors[n].rgb*a+light*(1-a);
      glowAlpha=a+glowAlpha*(1-a);
     }
+    if(_ZoneOnly>.5)return float4(.40,.015,.95,glowAlpha);
     float dim=_DimColor.a*_Opacity*(1-hole);float high=highlight*_Opacity;
     // Put the card light over the dimmed board, so the shade never mixes into its color.
     float baseAlpha=high+dim*(1-high);

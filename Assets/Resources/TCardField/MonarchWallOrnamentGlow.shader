@@ -1,4 +1,4 @@
-Shader "T-card/UI/Monarch Wall Ornament Glow"
+﻿Shader "T-card/UI/Monarch Wall Ornament Glow"
 {
     Properties
     {
@@ -69,7 +69,7 @@ Shader "T-card/UI/Monarch Wall Ornament Glow"
                 half ink = saturate(art.a * 1.18 + ringAlpha(i.uv, unit * 1.4) * .48);
                 half white = saturate(closeLight * 1.6 + wideLight * .92 + art.a * .22)
                     * lerp(.76, .97, _Breath) * (1 - ink);
-                return half4(saturate(art.rgb * _InkTint.rgb) * ink + white, ink + white) * i.color.a;
+                return half4(float3(.40,.025,.95) * saturate(_InkTint.rgb) * ink + float3(.47,.045,1) * white, ink + white) * i.color.a;
             }
             ENDCG
         }

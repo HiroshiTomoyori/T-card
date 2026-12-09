@@ -10,8 +10,12 @@ public sealed class AceSelectionEffect : MonoBehaviour
         public CardController card;
         public RectTransform root;
         public AceSpellRing rim, convergence, shadow;
+        public CardCueGlowGraphic aura;
         public Vector2 cardSize;
     }
+    AttackSelectionGraphic lowlight;
+    readonly Vector4[] dimBoxes=new Vector4[32],dimColors=new Vector4[32],dimFlags=new Vector4[32];
+    readonly Vector3[] dimCorners=new Vector3[4];
     TurnManager owner;
     AudioSource sound;
     AudioClip waiting;
@@ -44,6 +48,7 @@ public sealed class AceSelectionEffect : MonoBehaviour
         canvas.sortingOrder = (parent != null ? parent.sortingOrder : 0) + settings.sortingOffset;
         transform.SetAsLastSibling();
         owner = manager; waiting = idle; volume = level;
+        var dimRect=NewRect("ACE | Surrounding lowlight",transform);dimRect.anchorMin=Vector2.zero;dimRect.anchorMax=Vector2.one;dimRect.offsetMin=dimRect.offsetMax=Vector2.zero;dimRect.SetAsFirstSibling();lowlight=dimRect.gameObject.AddComponent<AttackSelectionGraphic>();lowlight.raycastTarget=false;
         sound = gameObject.AddComponent<AudioSource>(); GameAudioSettings.AssignEffect(sound);
         sound.playOnAwake = false; sound.spatialBlend = 0f;
         if (cast != null) sound.PlayOneShot(cast, volume);
@@ -59,6 +64,7 @@ public sealed class AceSelectionEffect : MonoBehaviour
                 shadow = NewLight("ACE | Dark separation", root, Resources.Load<Texture2D>("TCardAceSelection/shadow")),
                 rim = NewLight("AE | Breathing edge", root, rim),
                 convergence = NewLight("AE | Inward confirmation", root, convergence) };
+            item.aura=NewRect("ACE | Breathing crimson glow",root).gameObject.AddComponent<CardCueGlowGraphic>();item.aura.transform.SetAsFirstSibling();
             item.convergence.gameObject.SetActive(false);
             targets.Add(item); Align(item);
         }
@@ -87,7 +93,7 @@ public sealed class AceSelectionEffect : MonoBehaviour
         item.root.localPosition = center + (Vector3)settings.offset;
         item.root.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(right.y, right.x) * Mathf.Rad2Deg);
         item.root.localScale = Vector3.one;
-        item.rim.rectTransform.sizeDelta = Vector2.Scale(item.cardSize, new Vector2(800f/600f,1160f/922f)) * settings.size;
+        item.rim.rectTransform.sizeDelta = Vector2.Scale(item.cardSize+Vector2.one*(item.cardSize.x*.06f), new Vector2(800f/600f,1160f/922f)) * settings.size;
     }
     public void Confirm(CardController target)
     {
@@ -162,6 +168,8 @@ public sealed class AceSelectionEffect : MonoBehaviour
                 item.root.gameObject.SetActive(valid); if (!valid) continue;
                 if (item != chosen) Align(item);
             }
+            item.aura.rectTransform.sizeDelta=item.cardSize+Vector2.one*(item.cardSize.x/118f*80f);item.aura.gameObject.SetActive(!IsConfirming);
+            float redBreath=.5f-.5f*Mathf.Cos(age*2*Mathf.PI/2.2f);item.aura.Configure(item.cardSize+Vector2.one*(item.cardSize.x*.06f),new Color(.95f,.012f,.065f),intro*fade*Mathf.Lerp(.38f,.9f,redBreath),12);
             item.shadow.rectTransform.sizeDelta = item.rim.rectTransform.sizeDelta;
             item.shadow.SetReveal(IsConfirming ? 1f : intro);
             item.rim.SetReveal(IsConfirming ? 1f : intro);
@@ -185,6 +193,13 @@ public sealed class AceSelectionEffect : MonoBehaviour
             tint.a *= Mathf.SmoothStep(0f,1f,Mathf.Clamp01(progress/.23f))*(1f-Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(.55f,1f,progress)));
             chosen.convergence.color = tint;
         }
+        RefreshLowlight(intro * Mathf.Clamp01(fade));
+    }
+    void RefreshLowlight(float opacity)
+    {
+        if(lowlight==null)return;int count=0;var canvas=GetComponentInParent<Canvas>().rootCanvas;var camera=canvas.renderMode==RenderMode.ScreenSpaceOverlay?null:canvas.worldCamera;
+        foreach(var item in targets){if(item.card==null||!item.card.gameObject.activeInHierarchy||count>=32)continue;var art=item==chosen&&proxy!=null?proxy:item.card.artworkImage;if(art==null)continue;art.rectTransform.GetWorldCorners(dimCorners);Vector2 min=Vector2.positiveInfinity,max=Vector2.negativeInfinity;foreach(var c in dimCorners){var p=RectTransformUtility.WorldToScreenPoint(camera,c);min=Vector2.Min(min,p);max=Vector2.Max(max,p);}dimBoxes[count]=new Vector4((min.x+max.x)/2,(min.y+max.y)/2,max.x-min.x,max.y-min.y);dimFlags[count]=new Vector4(1,0,0,0);count++;}
+        lowlight.Configure(owner,AttackSelectionSettings.Load(),dimBoxes,dimColors,dimFlags,count,opacity,false,confirmation:IsConfirming?1:0);
     }
     float lastLift;
     void OnDisable() { ReleaseCardVisual(); confirmationLock?.Dispose(); confirmationLock = null; }

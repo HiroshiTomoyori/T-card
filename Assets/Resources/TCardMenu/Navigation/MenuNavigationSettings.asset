@@ -17,4 +17,6 @@ MonoBehaviour:
   minimumSwipeSpeed: 1.2
   maximumSwipeDuration: 0.55
   axisDominance: 1.2
-  transitionDuration: 0.28
+  transitionDuration: 0.44
+  transitionSlideFraction: 0.055
+  transitionBlackHold: 0.08

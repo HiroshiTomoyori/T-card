@@ -9,12 +9,15 @@ public sealed class PetalDestructionPresentation : MonoBehaviour
     internal static readonly Texture2D[] Pages=new Texture2D[30];
     public static int ActiveCount{get;private set;}
     public static int LayoutHoldCount{get;private set;}
+    static readonly System.Collections.Generic.HashSet<PetalDestructionPresentation> playing=new System.Collections.Generic.HashSet<PetalDestructionPresentation>();
+    public const float CutStart=.30f;
+    public static float RemainingTime{get{float t=0;foreach(var fx in playing)if(fx!=null)t=Mathf.Max(t,Mathf.Max(0,2f-fx.age)/Mathf.Max(.1f,fx.settings.speed));return t;}}
     bool holdingLayout;
     RawImage image;PetalDestructionSettings settings;float age,lastSampleAt;
     PresentationSequenceLock.Lease lease;
     static string Path(int page)=>"TCardPetalDestruction/Page"+page.ToString("00");
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void Reset(){System.Array.Clear(Pages,0,Pages.Length);ActiveCount=0;LayoutHoldCount=0;}
+    static void Reset(){System.Array.Clear(Pages,0,Pages.Length);ActiveCount=0;LayoutHoldCount=0;playing.Clear();}
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Preload(){var go=new GameObject("Petal destruction async preload");DontDestroyOnLoad(go);go.AddComponent<PetalDestructionPreloader>();}
     internal static IEnumerator LoadPages(){for(int i=0;i<Pages.Length;i++){if(Pages[i]!=null)continue;var request=Resources.LoadAsync<Texture2D>(Path(i));yield return request;Pages[i]=request.asset as Texture2D;}}
@@ -37,7 +40,7 @@ public sealed class PetalDestructionPresentation : MonoBehaviour
         rect.localPosition=root.InverseTransformPoint(art.transform.TransformPoint(face.center))+rect.localRotation*(Vector3)Vector2.Scale(s.sourceQuadOffset,scale)+(Vector3)s.offset;
         if (LayoutHoldCount == 0)
             foreach (var field in Object.FindObjectsByType<BattleAreaLayout>(FindObjectsSortMode.None)) field.FreezeForDestruction();
-        fx.lease=PresentationSequenceLock.Acquire(fx);fx.lease.PauseGame();ActiveCount++;fx.holdingLayout=true;LayoutHoldCount++;fx.lastSampleAt=Time.realtimeSinceStartup;fx.Sample(0);return true;
+        fx.lease=PresentationSequenceLock.Acquire(fx);fx.lease.PauseGame();ActiveCount++;playing.Add(fx);fx.age=CutStart;fx.holdingLayout=true;LayoutHoldCount++;fx.lastSampleAt=Time.realtimeSinceStartup;fx.Sample(Mathf.RoundToInt(CutStart*60));return true;
     }
     void Sample(int frame)
     {
@@ -48,7 +51,7 @@ public sealed class PetalDestructionPresentation : MonoBehaviour
     }
     void ReleaseLayout(){if(!holdingLayout)return;holdingLayout=false;LayoutHoldCount=Mathf.Max(0,LayoutHoldCount-1);}
     void Update(){float now=Time.realtimeSinceStartup;age+=Mathf.Max(0,now-lastSampleAt)*Mathf.Max(.1f,settings.speed);lastSampleAt=now;if((2f-age)/Mathf.Max(.1f,settings.speed)<=.8f)ReleaseLayout();if(age>=2f){Destroy(gameObject);return;}Sample(Mathf.Min(119,Mathf.FloorToInt(age*60)));}
-    void OnDisable(){ReleaseLayout();if(lease!=null){lease.Dispose();lease=null;ActiveCount=Mathf.Max(0,ActiveCount-1);}}
+    void OnDisable(){playing.Remove(this);ReleaseLayout();if(lease!=null){lease.Dispose();lease=null;ActiveCount=Mathf.Max(0,ActiveCount-1);}}
 }
 public sealed class PetalDestructionPreloader:MonoBehaviour
 {

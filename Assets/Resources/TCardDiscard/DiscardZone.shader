@@ -39,7 +39,7 @@ Shader "T-card/UI/Withered Flower Discard"
   float2 q=abs((i.uv-.5)*size)-(size*.5-radius);
   float distance=length(max(q,0))+min(max(q.x,q.y),0)-radius;
   float aa=max(fwidth(distance),.001);float mask=1-smoothstep(-aa,aa,distance);
-  float alpha=.48;float3 color=float3(.075,.075,.08)*alpha;
+  float alpha=.72;float3 color=float3(.075,.075,.08)*alpha;
   if(_HasCard>.5)
   {
    // Latest sprite is already uniformly blurred in two cached GPU passes.

@@ -10,7 +10,7 @@ public sealed class AttackSelectionGraphic : MaskableGraphic,IPointerClickHandle
     public void Configure(TurnManager turn,AttackSelectionSettings s,Vector4[] boxes,Vector4[] colors,Vector4[] flags,int count,float opacity,bool? captureInput=null,System.Action cancel=null,float confirmation=0f,Color? lowlight=null,bool applyLowlightBoost=true)
     {
         owner=turn;cancelAction=cancel;if(owned==null){var shader=Resources.Load<Shader>("TCardField/AttackSelection");if(shader==null)return;owned=new Material(shader){hideFlags=HideFlags.HideAndDontSave};material=owned;}
-        float scale=Screen.width/720f;owned.SetVectorArray("_Entries",boxes);owned.SetVectorArray("_Colors",colors);owned.SetVectorArray("_Flags",flags);owned.SetInt("_Count",count);
+        float scale=Screen.width/720f;owned.SetVectorArray("_Entries",boxes);owned.SetVectorArray("_Colors",colors);owned.SetVectorArray("_Flags",flags);owned.SetInt("_Count",count);owned.SetFloat("_ZoneOnly",count==1&&flags[0].z>1.5f?1:0);
         owned.SetVector("_ViewSize",new Vector4(Screen.width,Screen.height,scale,0));owned.SetVector("_Tune",new Vector4(s.blur*scale,s.lineWidth*scale,s.glowStrength,0));
         owned.SetVector("_WallTune",new Vector4(s.wallZoneCornerRadius*scale,s.wallZoneGlowBlur*scale,0,0));
         owned.SetColor("_DimColor",applyLowlightBoost ? ConfirmationTheme.Load().StrengthenLowlight(lowlight??s.lowlightColor,confirmation) : (lowlight??s.lowlightColor));owned.SetColor("_HighlightColor",s.attackerHighlightColor);owned.SetFloat("_Opacity",opacity);maskable=false;raycastTarget=captureInput??turn.AttackSelectionActive;

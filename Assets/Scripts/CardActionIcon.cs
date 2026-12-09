@@ -13,7 +13,7 @@ public class CardActionIcon : MonoBehaviour
 
     public static bool CanAttack(CardController controller)
     {
-        if(controller == null || controller.data == null || controller.isTapped || controller.hasSummonSickness)
+        if(controller == null || controller.data == null || controller.isTapped || controller.hasSummonSickness || SwiftPlayPresentation.IsPending(controller))
             return false;
         return controller.data.effectTypes == null || !Array.Exists(controller.data.effectTypes,
             effect => effect == EffectType.CannotAttack || effect == EffectType.DestroyOneEnemyBattle ||
@@ -22,7 +22,7 @@ public class CardActionIcon : MonoBehaviour
 
     public static bool CanBlock(CardController controller)
     {
-        return controller != null && !controller.isTapped && IsGuard(controller.data);
+        return controller != null && !controller.isTapped && !SwiftPlayPresentation.IsPending(controller) && IsGuard(controller.data);
     }
 
     internal static bool IsGuard(CardData data) => data != null && data.effectTypes != null &&

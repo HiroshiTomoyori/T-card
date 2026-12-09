@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -28,7 +28,7 @@ public static class WallDestructionPresentation
             }
             var go=new GameObject("AE wall destruction foreground",typeof(RectTransform),typeof(Canvas));go.layer=source.gameObject.layer;go.transform.SetParent(source.transform,false);root=(RectTransform)go.transform;
             root.anchorMin=Vector2.zero;root.anchorMax=Vector2.one;root.offsetMin=root.offsetMax=Vector2.zero;
-            var canvas=go.GetComponent<Canvas>();canvas.overrideSorting=true;canvas.sortingLayerID=source.sortingLayerID;canvas.sortingOrder=source.sortingOrder+s.sortingOffset;
+            var canvas=go.GetComponent<Canvas>();canvas.overrideSorting=true;canvas.sortingLayerID=source.sortingLayerID;canvas.sortingOrder=Mathf.Min(32760,Mathf.Max(source.sortingOrder+s.sortingOffset,attack!=null?attack.WallFocusSortingOrder+1:0));
             foreach(var wall in walls)
             {
                 if(wall==null)continue;

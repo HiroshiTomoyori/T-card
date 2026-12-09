@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using System.Collections;
 using System.Linq;
 
@@ -23,6 +23,7 @@ public partial class CardEffectManager :
         bool isEnemy = false
     )
     {
+        if(!SwiftPlayPresentation.IsJoker(card))SwiftPlayPresentation.Begin(card,isEnemy);
         if(QueueDeckSummon(card,isShieldTrigger,isEnemy))return;
         if(card != null && card.data != null && card.data.effectTypes != null &&
            card.data.effectTypes.Contains(EffectType.TapAllEnemyBattle))

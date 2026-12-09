@@ -4,25 +4,27 @@ using UnityEngine;
 public partial class TurnManager
 {
     AttackMotionPresentation attackMotion;
-    public IEnumerator PlayAttackBattleMotion(CardController attacker,CardController defender)
+    public IEnumerator PlayAttackBattleMotion(CardController attacker,CardController defender,bool guardIntercept=false)
     {
         if(attacker==null||defender==null)yield break;
         int outcome=CompareBattleCards(attacker,defender);
         var victims=new List<CardController>();if(outcome<=0)victims.Add(attacker);if(outcome>=0)victims.Add(defender);
-        yield return PlayAttackMotion(attacker,new List<CardController>{defender},victims,null);
+        if(guardIntercept && GuardInterceptPresentation.CanPresent(defender))
+            yield return GuardInterceptPresentation.Play(defender,this,()=>PlayAttackMotion(attacker,new List<CardController>{defender},victims,null,focusAlreadyVisible:true));
+        else yield return PlayAttackMotion(attacker,new List<CardController>{defender},victims,null);
     }
-    public IEnumerator PlayAttackMotion(CardController attacker,IList<CardController> related,IList<CardController> victims,Transform zone,bool preserveWallFocus=false)
+    public IEnumerator PlayAttackMotion(CardController attacker,IList<CardController> related,IList<CardController> victims,Transform zone,bool preserveWallFocus=false,bool focusAlreadyVisible=false)
     {
         if(attacker==null||IsBattleEnded)yield break;
         if(attackMotion==null)attackMotion=gameObject.AddComponent<AttackMotionPresentation>();
         bool enemy=enemyBattleArea!=null&&attacker.transform.IsChildOf(enemyBattleArea);
-        yield return attackMotion.Play(this,attacker,related,victims,zone,enemy,IsMonarchCard(attacker.data),()=>{if(seSource!=null&&slashSE!=null)seSource.PlayOneShot(slashSE);},preserveWallFocus);
+        yield return attackMotion.Play(this,attacker,related,victims,zone,enemy,IsMonarchCard(attacker.data),()=>{if(seSource!=null&&slashSE!=null)seSource.PlayOneShot(slashSE);},preserveWallFocus,focusAlreadyVisible);
     }
     IEnumerator PlayerWallAttackMotion(CardController attacker,List<GameObject> walls,CardController guard)
     {
         resolvingPlayerCardAttack=true;
         try{
-            if(guard!=null){yield return PlayAttackBattleMotion(attacker,guard);if(!IsBattleEnded&&attacker!=null&&guard!=null)ResolveCardBattle(attacker,guard);yield break;}
+            if(guard!=null){yield return PlayAttackBattleMotion(attacker,guard,true);if(!IsBattleEnded&&attacker!=null&&guard!=null)ResolveCardBattle(attacker,guard);yield break;}
             var targets=new List<CardController>();foreach(var wall in walls)if(wall!=null)targets.Add(wall.GetComponent<CardController>());
             yield return PlayAttackMotion(attacker,targets,targets,handDealer.enemyWallArea,true);
             if(IsBattleEnded||attacker==null)yield break;

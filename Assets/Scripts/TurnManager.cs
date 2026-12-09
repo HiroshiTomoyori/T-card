@@ -259,7 +259,8 @@ IEnumerator FirstTurnRoutine()
     {
         gameStartLogoAnimator.Play();
 
-        yield return new WaitForSeconds(2.4f);
+        while(gameStartLogoAnimator!=null&&gameStartLogoAnimator.IsPlaying)yield return null;
+        yield return new WaitForSecondsRealtime(.25f);
     }
 
     // プレイヤー先攻
@@ -648,7 +649,7 @@ int GetAliveEnemyWallCount()
             CardController defender = blocker != null ? blocker : targetCard;
             if (attackArrowManager != null)
                 attackArrowManager.ShowPlayerArrow(attackerCard.GetComponent<RectTransform>(), defender.GetComponent<RectTransform>());
-            yield return PlayAttackBattleMotion(attackerCard,defender);
+            yield return PlayAttackBattleMotion(attackerCard,defender,blocker!=null);
             if (!IsBattleEnded && attackerCard != null && defender != null)
                 ResolveCardBattle(attackerCard, defender);
         }
@@ -2605,7 +2606,7 @@ void ShowEnemyAttackArrow(GameObject attacker, GameObject target)
         if(blocker != null)
         {
             yield return StartCoroutine(
-                PlayAttackBattleMotion(pendingEnemyAttacker,blocker.GetComponent<CardController>())
+                PlayAttackBattleMotion(pendingEnemyAttacker,blocker.GetComponent<CardController>(),true)
             );
 
             CardController blockerCard =
@@ -3477,6 +3478,7 @@ public bool IsSelectingDestroyTarget()
         }
         if (cleared > 0 && PetalDestructionPresentation.ActiveCount > 0)
             JokerArrivalPresentation.Begin(summonedJoker);
+        else SwiftPlayPresentation.Begin(summonedJoker);
         Debug.Log("JOKER: both fields cleared except source (" + cleared + ")");
     }
     bool HasSpecialWin(
@@ -4923,7 +4925,7 @@ public partial class TurnManager
             {
                 if (attackArrowManager != null)
                     attackArrowManager.ShowPlayerArrow(attacker.GetComponent<RectTransform>(), blocker.GetComponent<RectTransform>());
-                yield return PlayAttackBattleMotion(attacker,blocker);
+                yield return PlayAttackBattleMotion(attacker,blocker,true);
                 if (!IsBattleEnded && attacker != null && blocker != null) ResolveCardBattle(attacker, blocker);
             }
             else {yield return PlayAttackMotion(attacker,new List<CardController>(),new List<CardController>(),null);if(!IsBattleEnded)StartBattleEndResult();}

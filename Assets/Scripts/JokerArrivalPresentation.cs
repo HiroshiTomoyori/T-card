@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using UnityEngine;
 
 // The reveal ends in the center. Keep the real Joker hidden until the board clear completes.
@@ -18,12 +18,12 @@ public sealed class JokerArrivalPresentation : MonoBehaviour
     }
     IEnumerator Arrive()
     {
-        while(PetalDestructionPresentation.ActiveCount>0)yield return null;
+        while(PetalDestructionPresentation.RemainingTime>.8f)yield return null;
         WaitingForDestruction=false;
         if(card==null||card.transform.parent!=field) {Destroy(this);yield break;}
-        field.GetComponent<BattleAreaLayout>()?.PlaceImmediately(card);
+        field.GetComponent<BattleAreaLayout>()?.PlaceImmediately(card,true);
         for(float elapsed=0;elapsed<.18f;elapsed+=Time.unscaledDeltaTime){group.alpha=originalAlpha*Mathf.SmoothStep(0,1,elapsed/.18f);yield return null;}
-        group.alpha=originalAlpha;Destroy(this);
+        group.alpha=originalAlpha;SwiftPlayPresentation.Begin(card);Destroy(this);
     }
     void OnDisable(){if(group!=null)group.alpha=originalAlpha;WaitingForDestruction=false;lease?.Dispose();lease=null;}
 }
