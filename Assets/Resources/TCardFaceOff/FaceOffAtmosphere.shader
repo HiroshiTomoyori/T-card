@@ -13,7 +13,7 @@ Shader "T-card/Face Off Atmosphere"
    #include "UnityCG.cginc"
    struct appdata {float4 vertex:POSITION;float2 uv:TEXCOORD0;float4 color:COLOR;};
    struct v2f {float4 vertex:SV_POSITION;float2 uv:TEXCOORD0;float4 color:COLOR;};
-   float _Progress,_Opacity,_Center,_BandHeight;
+   float _Progress,_Opacity,_Center,_BandHeight,_Climax;
    v2f vert(appdata v){v2f o;o.vertex=UnityObjectToClipPos(v.vertex);o.uv=v.uv;o.color=v.color;return o;}
    float4 frag(v2f i):SV_Target
    {
@@ -29,7 +29,9 @@ Shader "T-card/Face Off Atmosphere"
     float sweep=exp(-pow((x-(-1.2+_Progress*4))/.055,2))*.4;
     radiance*=1+sweep;
     float alpha=dim+radiance*(1-dim);
-    float3 rgb=float3(.96,.935,.88)*radiance/max(.001,alpha);
+    float flare=_Climax*exp(-pow(x/1.2,4)-pow(y/.45,2))*exp(-pow((_Progress-.22)/.12,2))*.28;
+    alpha=saturate(alpha+flare);
+    float3 rgb=lerp(float3(.96,.935,.88),float3(1,.78,.35),_Climax)*(radiance+flare)/max(.001,alpha);
     return float4(rgb,alpha)*i.color;
    }
    ENDCG

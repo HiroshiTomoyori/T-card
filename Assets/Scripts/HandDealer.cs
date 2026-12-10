@@ -878,7 +878,7 @@ IEnumerator AnimateCardToHand(RectTransform cardRect,float durationOverride=-1)
             image.raycastTarget = false;
             glow.SetActive(false);
         }
-        if (layout.AddWall(wall, fromKing)) return true;
+        if (layout.AddWall(wall, fromKing,layout.transform==enemyWallArea)) return true;
         wall.SetActive(false);
         Destroy(wall);
         return false;
@@ -1845,9 +1845,10 @@ public void DamageEnemyWall(
 
         if(defeatLogo != null)
         {
-            defeatLogo.SetActive(true);
+            defeatLogo.SetActive(false);
         }
 
+        yield return ResultTitlePresentation.Play(this,false);
         Debug.Log("敗北演出開始");
     }
     IEnumerator VictorySequenceRoutine()
@@ -1876,9 +1877,10 @@ public void DamageEnemyWall(
 
         if(victoryLogo != null)
         {
-            victoryLogo.SetActive(true);
+            victoryLogo.SetActive(false);
         }
 
+        yield return ResultTitlePresentation.Play(this,true);
         Debug.Log("勝利演出開始");
     }
 

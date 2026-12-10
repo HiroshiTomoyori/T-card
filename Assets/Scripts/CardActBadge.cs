@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.UI;
 
 [DisallowMultipleComponent, DefaultExecutionOrder(520)]
@@ -31,7 +31,7 @@ public sealed class CardActBadge : MonoBehaviour
         if (!GameUISettings.ShowHandCardIcons) { Hide(); return; }
         var source = card != null ? card.artworkImage : null;
         if (dealer == null) dealer = FindFirstObjectByType<HandDealer>();
-        if (card == null || !BattleAreaLayout.IsSpell(card.data) || dealer == null ||
+        if (card == null || !(BattleAreaLayout.IsSpell(card.data)||SwiftPlayPresentation.IsJoker(card)) || dealer == null ||
             (transform.parent != dealer.handArea && (drag == null || !drag.IsDragging)) || HandDealer.IsRedrawSelecting ||
             source == null || !source.isActiveAndEnabled || source.overrideSprite == null ||
             source.overrideSprite != card.data.artwork)

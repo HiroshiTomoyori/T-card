@@ -1,4 +1,4 @@
-﻿using DG.Tweening;
+using DG.Tweening;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
@@ -816,7 +816,7 @@ public void HideAttackArrow()
 
         yield return ShowTurnLogo(
             playerTurnLogo,
-            playerTurnSE
+            playerTurnSE, extra:true
     );
 
     StartPlayerTurn();
@@ -833,7 +833,7 @@ if(playerExtraTurnRequested)
 
     yield return ShowTurnLogo(
         playerTurnLogo,
-        playerTurnSE
+        playerTurnSE, extra:true
     );
 
     StartPlayerTurn();
@@ -1107,6 +1107,7 @@ void SetEnemyWallClickable(bool value)
 
         IEnumerator EnemyTurnRoutine()
         {
+            bool extraEnemy=enemyExtraTurnRequested;enemyExtraTurnRequested=false;
             actionGlowTurn = 2;
             SyncPlayerHandTurnPosition();
             ClearPlayerSummonSickness();
@@ -1122,7 +1123,7 @@ void SetEnemyWallClickable(bool value)
             yield return ShowTurnLogo(
                 enemyTurnLogo,
                 enemyTurnSE,
-                true
+                true, extra:extraEnemy
             );
 
             if(handDealer != null)
@@ -1148,7 +1149,6 @@ void SetEnemyWallClickable(bool value)
 
             if(enemyExtraTurnRequested)
             {
-                enemyExtraTurnRequested = false;
 
                 Debug.Log("敵エクストラターン発動");
 
@@ -2456,9 +2456,10 @@ void ShowEnemyAttackArrow(GameObject attacker, GameObject target)
         IEnumerator ShowTurnLogo(
         GameObject logo,
         AudioClip se,
-        bool opponent = false
+        bool opponent = false, bool extra = false
     )
     {
+        if(extra){yield return ExtraTurnPresentation.Play(this,opponent,se);yield break;}
         var signalSettings = TurnSignalSettings.Load();
         if (signalSettings != null && !signalSettings.enabledEffect)
         {
@@ -3498,7 +3499,7 @@ public bool IsSelectingDestroyTarget()
             return false;
 
         target.data.SetPowerFromName();
-        string targetName =
+        attacker.data.SetPowerFromName(); if(attacker.data.suit!=Suit.Joker&&target.data.suit!=Suit.Joker&&attacker.data.power==11&&target.data.power==11)return false; string targetName =
             target.data.name;
 
         foreach(EffectType effect in attacker.data.effectTypes)
@@ -3706,7 +3707,7 @@ public bool IsSelectingDestroyTarget()
     }
 
     public bool IsResolvingActCard => CardPlayPresentation.IsActPlaying ||
-        isSelectingDestroyTarget || pendingDestroySelfCard != null ||
+        isSelectingDestroyTarget || pendingDestroySelfCard != null || pendingJokerEffectCard != null ||
         (CardEffectManager.I != null && CardEffectManager.I.IsResolvingNine) ||
         HasPendingAct(playerBattleArea) || HasPendingAct(enemyBattleArea);
 
@@ -3742,6 +3743,7 @@ IEnumerator BattleEndResultRoutine()
     Debug.Log("BattleEndResultRoutine 開始");
 
     yield return new WaitForSecondsRealtime(Mathf.Max(0f, resultWaitTime));
+    while(PresentationSequenceLock.IsLocked) yield return null;
 
     HideAttackArrow();
     HideNoBlockButton();
@@ -3888,7 +3890,7 @@ public void ShowJokerEffectSelectPanel(CardController jokerCard)
     if(jokerCard == null)
         return;
 
-    pendingJokerEffectCard = jokerCard;
+    pendingJokerEffectCard = jokerCard; ShowModernJokerChoice(jokerCard);
 
     if(jokerEffectPanel != null)
         jokerEffectPanel.SetActive(true);
@@ -3910,6 +3912,7 @@ public void ShowJokerEffectSelectPanel(CardController jokerCard)
 
 void OnSelectJokerClear()
 {
+    if(pendingJokerEffectCard==null)return;
     if (RequestPlayerDecision("joker-clear", "Use Joker to clear all cards from the field?", OnSelectJokerClear)) return;
     if(jokerEffectPanel != null)
         jokerEffectPanel.SetActive(false);
@@ -3917,7 +3920,7 @@ void OnSelectJokerClear()
     if(pendingJokerEffectCard != null)
     {
         Debug.Log("JOKER効果選択：バトルエリア一掃");
-        JokerClearBattleArea(pendingJokerEffectCard);
+        var group=pendingJokerEffectCard.GetComponent<CanvasGroup>();if(group!=null)group.alpha=1; JokerClearBattleArea(pendingJokerEffectCard);
     }
 
     pendingJokerEffectCard = null;
@@ -3925,6 +3928,7 @@ void OnSelectJokerClear()
 
     public void OnSelectJokerExtraTurn()
     {
+        if(pendingJokerEffectCard==null)return;
         if (RequestPlayerDecision("joker-extra", "Use Joker to take an extra turn?", OnSelectJokerExtraTurn)) return;
         if(jokerEffectPanel != null)
             jokerEffectPanel.SetActive(false);

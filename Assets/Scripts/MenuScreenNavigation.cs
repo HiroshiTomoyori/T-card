@@ -20,7 +20,7 @@ public sealed class MenuScreenNavigation : MonoBehaviour
     readonly List<bool> mainActive=new List<bool>();
     readonly List<Button> originalButtons=new List<Button>();
     readonly List<Button.ButtonClickedEvent> originalEvents=new List<Button.ButtonClickedEvent>();
-    Button temporaryPlay;
+    Button temporaryPlay,regularPlay;
     RectTransform transitionRoot;
     Image transitionShade;
     RectTransform transitionMatte;
@@ -113,7 +113,7 @@ public sealed class MenuScreenNavigation : MonoBehaviour
         backButtons.Add(page,CreateButton(rect,"Back",Back));
         if(page==Page.ModeSelect)
         {
-            temporaryPlay=CreateButton(rect,"Play",StartTemporaryMatch);
+            temporaryPlay=CreateButton(rect,"Casual",StartTemporaryMatch); regularPlay=CreateButton(rect,"Regular",()=>StartMatch(true)); regularPlay.GetComponent<Image>().color=new Color(.21f,.13f,.25f,.96f); regularPlay.GetComponentInChildren<Text>().resizeTextMaxSize=60;
             temporaryPlay.GetComponent<Image>().color=new Color(.94f,.90f,.82f,.98f);
             var playText=temporaryPlay.GetComponentInChildren<Text>();
             playText.color=new Color(.12f,.09f,.065f,1);playText.fontStyle=FontStyle.Bold;
@@ -281,6 +281,7 @@ public sealed class MenuScreenNavigation : MonoBehaviour
                 background.uvRect=imageAspect>screenAspect?new Rect((1-screenAspect/imageAspect)*.5f,0,screenAspect/imageAspect,1):new Rect(0,(1-imageAspect/screenAspect)*.5f,1,imageAspect/screenAspect);
             }
         }
+        if(regularPlay!=null)Place((RectTransform)regularPlay.transform,new Vector2(safe.center.x,safe.yMin+safe.height*.60f),new Vector2(200,70)*scale);
         if(temporaryPlay!=null)Place((RectTransform)temporaryPlay.transform,new Vector2(safe.center.x,safe.yMin+safe.height*.73f),new Vector2(200,70)*scale);
     }
     void Place(RectTransform rect,Vector2 center,Vector2 size)
@@ -290,11 +291,11 @@ public sealed class MenuScreenNavigation : MonoBehaviour
         RectTransformUtility.ScreenPointToLocalPointInRectangle(parent,center+size*.5f,camera,out var high);
         rect.anchorMin=rect.anchorMax=rect.pivot=Vector2.one*.5f;rect.anchoredPosition=(low+high)*.5f;rect.sizeDelta=high-low;
     }
-    public void StartTemporaryMatch()
+    public void StartTemporaryMatch(){StartMatch(false);} public void StartMatch(bool advanced)
     {
         if(!MenuAvailable||startingMatch||transitioning||CurrentPage!=Page.ModeSelect)return;
         startingMatch=true;foreach(var page in pages.Values)page.gameObject.SetActive(false);
-        TitleManager.isAdvancedRule=false;GameSettings.IsAdvancedRule=false;
+        TitleManager.isAdvancedRule=advanced;GameSettings.IsAdvancedRule=advanced;
         foreach(var flow in title.gameScreen.GetComponentsInChildren<GameFlowManager>(true))flow.selectedDifficulty=GameFlowManager.Difficulty.Normal;
         title.SelectDifficulty();
     }

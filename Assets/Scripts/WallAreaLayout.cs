@@ -126,12 +126,20 @@ public class WallAreaLayout : MonoBehaviour
             spacing = Mathf.Min(spacing, Mathf.Max(1f, maxWidth - cardSize.x) / (count - 1));
         return new Vector3(layoutCenter.x + (order - (count - 1) * 0.5f) * spacing, layoutCenter.y, 0f);
     }
-    public bool AddWall(GameObject wall, bool fromKing)
+    public bool AddWall(GameObject wall, bool fromKing, bool kingAtLeft=false)
     {
         Prepare();
         ReleaseBrokenWalls();
         int index = FindFreeSlot(false);
         if (wall == null || index < 0) return false;
+        if(fromKing)
+        {
+            var existing=new List<CCP.Card>();foreach(var old in slots)if(old!=null)existing.Add(old);
+            Array.Clear(slots,0,slots.Length);
+            for(int n=0;n<existing.Count;n++)slots[n+(kingAtLeft?1:0)]=existing[n];
+            index=kingAtLeft?0:existing.Count;
+            var queued=pending.ToArray();pending.Clear();foreach(var placement in queued){var p=placement;p.slot=Array.IndexOf(slots,p.card);pending.Enqueue(p);}
+        }
 
 
         wall.transform.SetParent(transform, false);
@@ -167,8 +175,8 @@ public class WallAreaLayout : MonoBehaviour
                 continue;
             }
             Placement item = pending.Dequeue();
-            if (item.card == null || slots[item.slot] != item.card) continue;
-            Vector3 target = transform.TransformPoint(SlotPosition(item.slot));
+            if (item.card == null || Array.IndexOf(slots,item.card)<0) continue;
+            Vector3 target = transform.TransformPoint(SlotPosition(Array.IndexOf(slots,item.card)));
             item.card.destinationPosition = target;
             item.card.destinationRotation = transform.rotation;
             bool finished = false;
@@ -180,11 +188,11 @@ public class WallAreaLayout : MonoBehaviour
                 finished = true;
             }
             else animation.Place(item.card, target, () => finished = true);
-            while (!finished && item.card != null && slots[item.slot] == item.card) yield return null;
-            if(item.card != null && slots[item.slot] == item.card)
+            while (!finished && item.card != null && Array.IndexOf(slots,item.card)>=0) yield return null;
+            if(item.card != null && Array.IndexOf(slots,item.card)>=0)
             {
                 item.card.isBeingMovedManually = false;
-                item.card.transform.localPosition = SlotPosition(item.slot);
+                item.card.transform.localPosition = SlotPosition(Array.IndexOf(slots,item.card));
             }
             LayoutWalls();
             float elapsed = 0f;
@@ -256,8 +264,8 @@ public class WallAreaLayout : MonoBehaviour
         var targets=new Vector3[batch.Count];
         for(int i=0;i<batch.Count;i++)
         {
-            var item=batch[i];targets[i]=SlotPosition(item.slot);
-            if(item.card==null || slots[item.slot]!=item.card)continue;
+            var item=batch[i];targets[i]=SlotPosition(Array.IndexOf(slots,item.card));
+            if(item.card==null || Array.IndexOf(slots,item.card)<0)continue;
             layers.Add(OpeningDealLayer.Begin(item.card.gameObject,openingDeck,openingSettings));
             item.card.destinationPosition=transform.TransformPoint(targets[i]);item.card.destinationRotation=transform.rotation;
             item.card.transform.localPosition=stack;item.card.transform.localScale=Vector3.zero;
@@ -270,7 +278,7 @@ public class WallAreaLayout : MonoBehaviour
         {
             for(int i=0;i<batch.Count;i++)
             {
-                var item=batch[i];if(item.card==null || slots[item.slot]!=item.card)continue;
+                var item=batch[i];if(item.card==null || Array.IndexOf(slots,item.card)<0)continue;
                 float t=Mathf.Clamp01((elapsed-i*interval)/Mathf.Max(.02f,duration)),p=Mathf.SmoothStep(0,1,t);
                 item.card.transform.localPosition=Vector3.Lerp(stack,targets[i],p)+Vector3.up*(Mathf.Sin(t*Mathf.PI)*arc);
                 item.card.transform.localRotation=Quaternion.Euler(0,0,openingStackAngle*(1-p));
@@ -281,8 +289,8 @@ public class WallAreaLayout : MonoBehaviour
         }
         foreach (Placement item in batch)
         {
-            if (item.card == null || slots[item.slot] != item.card) continue;
-            item.card.transform.localPosition = SlotPosition(item.slot);
+            if (item.card == null || Array.IndexOf(slots,item.card)<0) continue;
+            item.card.transform.localPosition = SlotPosition(Array.IndexOf(slots,item.card));
             item.card.transform.localRotation = Quaternion.identity;
             item.card.transform.localScale=Vector3.one;
             item.card.isBeingMovedManually = false;

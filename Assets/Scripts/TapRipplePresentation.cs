@@ -52,6 +52,7 @@ public sealed class TapRipplePresentation : MonoBehaviour
             pool[i] = new Puff { image = image };
         }
     }
+    void OnEnable(){if(canvas==null)Awake();}
     void Update()
     {
         canvas.sortingOrder = Settings.sortingOrder;

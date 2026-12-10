@@ -97,7 +97,7 @@ public class CardController : MonoBehaviour
 
         if (CardActionIcon.IsGuard(data) && GetComponent<CardGuardBadge>() == null)
             gameObject.AddComponent<CardGuardBadge>();
-        if (BattleAreaLayout.IsSpell(data) && GetComponent<CardActBadge>() == null)
+        if ((BattleAreaLayout.IsSpell(data)||SwiftPlayPresentation.IsJoker(this)) && GetComponent<CardActBadge>() == null)
             gameObject.AddComponent<CardActBadge>();
         if (CardSwiftBadge.IsSwift(data) && GetComponent<CardSwiftBadge>() == null)
             gameObject.AddComponent<CardSwiftBadge>();

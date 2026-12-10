@@ -15,6 +15,8 @@ public class GameStartLogoAnimator : MonoBehaviour
     [Range(.5f,1.3f)] public float widthRatio=1f;
     public Vector2 centerOffset=new Vector2(0,60);
     public Color lettering=new Color(1,.985f,.95f,1);
+    [HideInInspector] public bool isExtraTurn;
+    [HideInInspector] public string headline;
     public bool IsPlaying { get; private set; }
     FaceOffPresentation presentation;
     PresentationSequenceLock.Lease inputLock;

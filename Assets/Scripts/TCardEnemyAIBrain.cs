@@ -117,9 +117,9 @@ public class TCardEnemyAIBrain : MonoBehaviour
         {
             if(!affordable) return score;
             var joker = state.Copy();
-            if(ChooseProjectedJokerClear(state))
+            if(ChooseProjectedJokerClear(state,card))
             {
-                joker.foe.Clear();
+                joker.foe.Clear(); joker.own.Clear();
                 joker.own.Add(new StrategicUnit { data = card, sick = false });
             }
             else joker.extraTurn = true;
@@ -796,8 +796,8 @@ bool CanSpecialBreak(
         return false;
     }
 
-    string defenderName =
-        !string.IsNullOrEmpty(
+    attacker.SetPowerFromName();defender.SetPowerFromName(); if(attacker.suit!=Suit.Joker&&defender.suit!=Suit.Joker&&attacker.power==11&&defender.power==11)return false;
+    string defenderName = !string.IsNullOrEmpty(
             defender.cardName
         )
         ? defender.cardName
@@ -842,13 +842,13 @@ bool CanSpecialBreak(
     public bool ChooseJokerClear(
         IReadOnlyList<CardController> playerField,
         IReadOnlyList<CardController> enemyField,
-        int playerWallCount = 5, int enemyWallCount = 5
+        int playerWallCount = 5, int enemyWallCount = 5, CardController source=null
     )
     {
         var state = ReadStrategicState(new List<CardData>(), 0, enemyWallCount,
             playerWallCount, playerField, enemyField);
-        // Clear preserves the caster and its allies. The extra-turn branch consumes its source.
-        return ChooseProjectedJokerClear(state);
+        // Clear consumes both fields except its source; extra turn consumes only its source.
+        return ChooseProjectedJokerClear(state,source!=null?source.data:null,source);
     }
     float EvaluateSummonTempo(CardData card, int enemyWalls, int playerWalls,
         IReadOnlyList<CardController> playerField, IReadOnlyList<CardController> enemyField)
@@ -1046,7 +1046,7 @@ bool CanSpecialBreak(
 
         if(HasEffect(card, EffectType.JokerClearBattleArea))
         {
-            float clearValue = SumFieldValue(playerField);
+            float clearValue = SumFieldValue(playerField)-SumFieldValue(enemyField);
 
             score += Mathf.Max(0f, clearValue);
 
@@ -1440,11 +1440,11 @@ bool CanSpecialBreak(
         if(HasEffect(card, EffectType.JokerClearBattleArea))
         {
             if(card.cost > state.mana || state.own.Count >= state.slots) yield break;
-            bool clear = ChooseProjectedJokerClear(state);
+            bool clear = ChooseProjectedJokerClear(state,card);
             var next = StartSummon(state, index, card.cost, card);
             if(clear)
             {
-                next.foe.Clear();
+                next.foe.Clear();next.own.Clear();
                 next.own.Add(new StrategicUnit { data = card, sick = false });
             }
             else next.extraTurn = true;
@@ -1487,15 +1487,13 @@ bool CanSpecialBreak(
         return next;
     }
 
-    bool ChooseProjectedJokerClear(StrategicState state)
+    bool ChooseProjectedJokerClear(StrategicState state,CardData pending=null,CardController source=null)
     {
         if(!GameSettings.IsAdvancedRule) return true;
         var context = new StrategicSearch();
-        var extra = state.Copy(); extra.extraTurn = true;
-        var clear = state.Copy(); clear.foe.Clear();
-        var clearForecast = new BattleForecast();
-        var extraForecast = new BattleForecast();
-        return ForecastAttacks(clear, clearForecast, 6) > ForecastAttacks(extra, extraForecast, 6);
+        var extra = state.Copy(); extra.extraTurn = true;if(source!=null)extra.own.RemoveAll(u=>u.source==source);
+        var clear = state.Copy(); clear.foe.Clear();clear.own.Clear();if(pending!=null)clear.own.Add(new StrategicUnit{data=pending,source=source,sick=false});
+        return EvaluateStrategicState(clear,context)>EvaluateStrategicState(extra,context);
     }
 
     void SearchSummons(StrategicState state, List<CardData> hand, StrategicSearch context, int depth)

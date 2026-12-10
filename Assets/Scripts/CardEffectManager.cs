@@ -277,7 +277,7 @@ public partial class CardEffectManager :
                                                 .enemyBattleArea
                                         ),
                                     turnManager.PlayerWallCountForAI,
-                                    turnManager.EnemyWallCountForAI
+                                    turnManager.EnemyWallCountForAI, card
                                 );
                         }
 
@@ -314,6 +314,7 @@ public partial class CardEffectManager :
                      * プレイヤーの通常召喚、
                      * または通常ルールの敵召喚。
                      */
+                    if(!isEnemy&&GameSettings.IsAdvancedRule&&HasEffect(card,EffectType.JokerExtraTurn)){turnManager.ShowJokerEffectSelectPanel(card);break;}
                     Debug.Log(
                         "JOKER通常召喚：" +
                         "バトルエリアを一掃"

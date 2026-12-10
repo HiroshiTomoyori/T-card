@@ -26,7 +26,9 @@ public class NineMeteorEffect : MaskableGraphic
         sound.spatialBlend = 0f;
         if(clip != null) sound.PlayOneShot(clip, volume);
     }
-    void Update() { age += Time.unscaledDeltaTime; SetVerticesDirty(); }
+    public bool ExternalSampling {get;set;}
+    void Update() { if(!ExternalSampling){age += Time.unscaledDeltaTime; SetVerticesDirty();} }
+    public void Sample(float time){age=Mathf.Max(0,time);SetVerticesDirty();}
     protected override void OnPopulateMesh(VertexHelper vh)
     {
         vh.Clear();

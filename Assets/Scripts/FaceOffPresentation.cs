@@ -36,8 +36,8 @@ public sealed class FaceOffPresentation:MonoBehaviour
         fx.composition=(RectTransform)comp.transform;fx.composition.sizeDelta=new Vector2(1800,500);
         var source=Resources.Load<Font>("TCardResource/Lora-Regular");
         fx.font=TMP_FontAsset.CreateFontAsset(source,160,24,UnityEngine.TextCore.LowLevel.GlyphRenderMode.SDFAA,2048,2048);
-        fx.font.hideFlags=HideFlags.HideAndDontSave;fx.font.TryAddCharacters("FACE OFF");
-        fx.face=fx.Word("FACE",true,out fx.faceMaterial);fx.off=fx.Word("OFF",false,out fx.offMaterial);
+        fx.font.hideFlags=HideFlags.HideAndDontSave;fx.font.TryAddCharacters("FACE OFF EXTRA TURN VICTORY DEFEAT");
+        fx.face=fx.Word(!string.IsNullOrEmpty(owner.headline)?owner.headline:owner.isExtraTurn?"EXTRA":"FACE",true,out fx.faceMaterial);fx.off=fx.Word(owner.isExtraTurn?"TURN":"OFF",false,out fx.offMaterial);
         fx.opticalBalance=(fx.face.preferredWidth-fx.off.preferredWidth)*.5f;
         fx.Show(0,owner.Duration);return fx;
     }
@@ -67,13 +67,15 @@ public sealed class FaceOffPresentation:MonoBehaviour
         float separation=(1-arrival)*105+Mathf.Pow(exit,2)*105;
         face.rectTransform.anchoredPosition=new Vector2(-407-separation+opticalBalance,0);
         off.rectTransform.anchoredPosition=new Vector2(407+separation+opticalBalance,0);
+        if(!string.IsNullOrEmpty(owner.headline)){face.alignment=TextAlignmentOptions.Midline;face.rectTransform.sizeDelta=new Vector2(1700,320);face.rectTransform.anchoredPosition=Vector2.zero;off.gameObject.SetActive(false);}
         var color=owner.lettering;color.a*=alpha;face.color=off.color=color;
-        float glow=.20f+.23f*Mathf.Exp(-Mathf.Pow((t-.23f)/.12f,2));
+        float glow=(owner.isExtraTurn?.45f:.20f)+.23f*Mathf.Exp(-Mathf.Pow((t-.23f)/.12f,2));
         faceMaterial.SetColor("_GlowColor",new Color(.97f,.93f,.82f,glow));offMaterial.SetColor("_GlowColor",new Color(.97f,.93f,.82f,glow));
         if(atmosphereMaterial!=null)
         {
             float height=((RectTransform)canvas.transform).rect.height;
             atmosphereMaterial.SetFloat("_Center",.5f+owner.centerOffset.y/height);
+            atmosphereMaterial.SetFloat("_Climax",owner.isExtraTurn?1:0);
             atmosphereMaterial.SetFloat("_BandHeight",width/height*.125f);
             atmosphereMaterial.SetFloat("_Progress",t);atmosphereMaterial.SetFloat("_Opacity",Smooth(0,.14f,t)*(1-Smooth(.73f,1,t)));
         }
