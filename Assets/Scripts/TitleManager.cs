@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -134,6 +134,13 @@ public class TitleManager : MonoBehaviour
     void Start()
     {
         Time.timeScale = 1f;
+        if(skipTitleScreen&&titleScreen!=null&&titleScreen.transform.parent!=null){
+            var legacy=titleScreen.transform.parent.Find("Background");
+            if(legacy!=null&&(difficultyBackgroundImage==null||legacy!=difficultyBackgroundImage.transform)){
+                legacy.gameObject.SetActive(false);Destroy(legacy.gameObject);
+            }
+        }
+        MatchPresentationWarmup.Begin();
         CoinTossManager.PreloadMatchAssets(gameScreen);
         MatchCosmetics.Apply(gameScreen);
         LoopingGameBackground.Prewarm(gameScreen);
@@ -215,6 +222,7 @@ public class TitleManager : MonoBehaviour
         if (titleScreen != null) titleScreen.SetActive(false);
         if (difficultyScreen != null) difficultyScreen.SetActive(false);
         if (loadingScreen != null) loadingScreen.SetActive(false);
+        yield return MatchPresentationWarmup.WaitUntilReady();
         if (gameScreen != null) { MatchCosmetics.Apply(gameScreen); gameScreen.SetActive(true); }
         if (playerResourceUI != null) playerResourceUI.SetActive(true);
         if (isAdvancedRule) ChangeToSecretBgm();
@@ -304,9 +312,9 @@ public class TitleManager : MonoBehaviour
             yield return new WaitForSeconds(0.8f);
         }
 
+        yield return MatchPresentationWarmup.WaitUntilReady();
         if(difficultyScreen != null)
             difficultyScreen.SetActive(false);
-
         if(gameScreen != null)
         {
             MatchCosmetics.Apply(gameScreen);
@@ -427,6 +435,7 @@ public class TitleManager : MonoBehaviour
             );
         }
 
+        yield return MatchPresentationWarmup.WaitUntilReady();
         if(difficultyScreen != null)
             difficultyScreen.SetActive(false);
 

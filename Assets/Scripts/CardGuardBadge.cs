@@ -57,13 +57,14 @@ public sealed class CardGuardBadge : MonoBehaviour
         visual.Root.gameObject.SetActive(true);
         var settings = CardActionGlowSettings.Load();
         bool focused = focusFrame == Time.frameCount && !card.isTapped && !AttackMotionPresentation.IsPlaying;
-        PlaceBadge(visual.Root, source, settings, focused ? settings.guardBadgeSize : settings.IdleGuardBadgeSize);
+        bool inHand = turn != null && turn.handDealer != null && displayZone == turn.handDealer.handArea;
+        PlaceBadge(visual.Root, source, settings, (focused ? settings.guardBadgeSize : settings.IdleGuardBadgeSize) * (inHand ? HandBadgeLayout.Scale : 1f));
         visual.SortAbove(focused ? attackCanvas : null);
         if (appearedAt < 0f && source.canvasRenderer.GetInheritedAlpha() > .01f && source.color.a > .01f)
             appearedAt = Time.unscaledTime;
         float fade = settings.guardBadgeFadeIn <= 0f ? 1f :
             appearedAt < 0f ? 0f : Mathf.SmoothStep(0f, 1f, (Time.unscaledTime - appearedAt) / settings.guardBadgeFadeIn);
-        visual.Apply(settings, source.color.a * fade, focused ? focusWeight : 0f, Time.unscaledTime - rippleStarted);
+        visual.Apply(settings, source.color.a * fade, focused ? focusWeight : 0f, Time.unscaledTime - rippleStarted, inHand);
     }
 
     internal void CopyToAttackVisual(Image artwork)
@@ -150,7 +151,7 @@ public sealed class CardGuardBadge : MonoBehaviour
 
         internal void SetOpacity(float alpha) => group.alpha = alpha;
 
-        internal void Apply(CardActionGlowSettings settings, float artworkAlpha, float focus, float age)
+        internal void Apply(CardActionGlowSettings settings, float artworkAlpha, float focus, float age, bool inHand)
         {
             SetOpacity(artworkAlpha);
             float breathPhase = Time.unscaledTime / Mathf.Max(.2f, settings.guardBreathPeriod);
@@ -158,6 +159,7 @@ public sealed class CardGuardBadge : MonoBehaviour
             float pulse = Mathf.Lerp(settings.guardIdleMinimum, 1f, breath);
             float wavePhase = Mathf.Repeat(age / Mathf.Max(.2f, settings.guardRipplePeriod), 1f);
             float focusGlow = settings.guardFocusGlowStrength * focus;
+            float spread = settings.guardIdleGlowSpread * (inHand ? HandBadgeLayout.GuardGlowSpread : 1f);
 
             float idleGlow = settings.guardIdleGlowStrength * pulse * (1f - focus);
             float ambientStrength = idleGlow + focusGlow * Mathf.Lerp(.65f, 1f, breath);
@@ -166,12 +168,12 @@ public sealed class CardGuardBadge : MonoBehaviour
             if (ambient == null && ambientStrength > 0f)
                 ambient = CreateEffect("Breathing shield glow", 1.65f, out ambientMaterial, true);
             UpdateEffect(ambient, ambientMaterial, ambientColor, ambientStrength,
-                new Vector4(breath, 0f, settings.guardIdleGlowSpread, 0f));
+                new Vector4(breath, 0f, spread, 0f));
 
             if (outline == null && focusGlow > 0f)
                 outline = CreateEffect("Shield contour glow", 1.65f, out outlineMaterial);
             UpdateEffect(outline, outlineMaterial, settings.guardRippleColor, focusGlow,
-                new Vector4(wavePhase, 1f, settings.guardIdleGlowSpread, pulse));
+                new Vector4(wavePhase, 1f, spread, pulse));
 
             float rippleStrength = settings.guardRippleStrength * focus;
             float sparkleStrength = settings.guardSparkleStrength * focus;
@@ -180,7 +182,7 @@ public sealed class CardGuardBadge : MonoBehaviour
             if (ripple != null)
                 SetEffectExtent(ripple.rectTransform, 1.65f * settings.guardRippleSize / 1.4f);
             UpdateEffect(ripple, rippleMaterial, settings.guardRippleColor, rippleStrength,
-                new Vector4(wavePhase, 2f, settings.guardIdleGlowSpread, sparkleStrength));
+                new Vector4(wavePhase, 2f, spread, sparkleStrength));
         }
 
         static void UpdateEffect(RawImage effect, Material material, Color color, float strength, Vector4 parameters)

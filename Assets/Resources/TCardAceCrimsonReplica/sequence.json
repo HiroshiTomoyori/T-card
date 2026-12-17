@@ -1,0 +1,17 @@
+{
+  "frames": 90,
+  "fps": 30,
+  "duration": 3,
+  "frameSize": [
+    540,
+    720
+  ],
+  "cardSize": [
+    310.5,
+    486
+  ],
+  "cardVanishFrame": 63,
+  "petalDriftFrame": 65,
+  "source": "After Effects / ACE Crimson faithful alpha - FINAL",
+  "stemRepair": "local contour continuity and neighbouring botanical colour"
+}

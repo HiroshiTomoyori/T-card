@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 15c1d3b5e233ad64c86a9656f199c70c, type: 3}
   m_Name: CardReadinessSettings
   m_EditorClassIdentifier: 
-  restDarkness: 0.1
+  restDarkness: 0.28
   rearOffset: 16
   preparingScale: 0.97
   iconSize: 30

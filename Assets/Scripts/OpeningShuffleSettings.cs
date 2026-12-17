@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 [CreateAssetMenu(menuName="T-card/Opening Shuffle Settings",fileName="OpeningShuffleSettings")]
 public sealed class OpeningShuffleSettings : ScriptableObject
 {
@@ -38,5 +38,9 @@ public sealed class OpeningShuffleSettings : ScriptableObject
     [Min(0)] public float discardFadeDuration=.35f;
     public float Seconds(float value)=>Mathf.Max(0,value)/Mathf.Max(.05f,globalSpeed);
     public float DropEnd=>Mathf.Max(0,startDelay)+(Mathf.Clamp(visualCardCount,1,60)-1)*Mathf.Max(0,cardDropInterval)+Mathf.Max(.02f,cardFallDuration);
-    public float ShuffleDuration=>DropEnd+Mathf.Max(0,alignDuration)+Mathf.Max(0,beforeDealDelay);
+    [Header("AE baked animation / 背面は自由に差し替え可")]
+    // End at the final landing; omit the exported clip's static tail.
+    [Min(.1f)] public float bakedAnimationDuration=.95f;
+    [Min(.05f)] public float bakedPlaybackSpeed=1.4f;
+    public float ShuffleDuration=>Mathf.Max(.1f,bakedAnimationDuration)/Mathf.Max(.05f,bakedPlaybackSpeed);
 }

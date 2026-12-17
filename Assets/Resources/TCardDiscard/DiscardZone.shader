@@ -7,6 +7,7 @@ Shader "T-card/UI/Withered Flower Discard"
  _CardUV("Card sprite UV",Vector)=(0,0,1,1)
  _HasCard("Has latest card",Float)=0
  _Size("Zone size",Vector)=(160,245,0,0)
+ _MarkColor("Flower mark / ivory",Color)=(.9,.87176471,.79058824,1)
  _StencilComp("Stencil comparison",Float)=8
  _Stencil("Stencil ID",Float)=0
  _StencilOp("Stencil operation",Float)=0
@@ -28,7 +29,7 @@ Shader "T-card/UI/Withered Flower Discard"
  #include "UnityCG.cginc"
  #include "UnityUI.cginc"
  sampler2D _ArtworkTex,_CardTex;
- float4 _CardUV,_Size,_ClipRect;
+ float4 _CardUV,_Size,_ClipRect,_MarkColor;
  float _HasCard;
  struct appdata {float4 vertex:POSITION;float2 uv:TEXCOORD0;float4 color:COLOR;};
  struct v2f {float4 vertex:SV_POSITION;float2 uv:TEXCOORD0;float4 color:COLOR;float4 world:TEXCOORD1;};
@@ -59,7 +60,7 @@ Shader "T-card/UI/Withered Flower Discard"
   float emblem=smoothstep(.43,.54,luma)*(1-smoothstep(.035,.10,chroma));
   emblem*=step(.16,source.x)*step(source.x,.845)*step(.17,source.y)*step(source.y,.84);
   float ink=emblem*.95;
-  color=float3(.19,.20,.21)*ink+color*(1-ink);alpha=ink+alpha*(1-ink);
+  color=_MarkColor.rgb*ink+color*(1-ink);alpha=ink+alpha*(1-ink);
   float border=(1-smoothstep(min(size.x,size.y)*.013,min(size.x,size.y)*.013+aa,-distance))*mask;
   float rim=border*.72;
   color=float3(.48,.44,.36)*rim+color*(1-rim);alpha=rim+alpha*(1-rim);

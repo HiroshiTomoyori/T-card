@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
@@ -22,7 +22,7 @@ public static class ReverseWindowIconDiagnostics
    if(File.Exists(Dir+"size-audit")){File.Delete(Dir+"size-audit");AuditSize(false);return;}
    if(File.Exists(Dir+"size-apply")){File.Delete(Dir+"size-apply");AuditSize(true);return;}
    if(!running){if(!File.Exists(Dir+"request"))return;if(!EditorApplication.isPlaying){SessionState.SetBool("ReverseIconStartedPlay",true);EditorApplication.isPlaying=true;return;} File.Delete(Dir+"request");EditorApplication.isPaused=false;running=true;File.WriteAllText(Dir+"result.txt","RUNNING");
-    for(int i=0;i<10;i++){var t=Resources.Load<Texture2D>("TCardReverseIcon/Loop"+i);Assert(t!=null&&t.width==1560&&t.height==1560,"Atlas missing or dimensions changed");}
+    for(int i=0;i<10;i++){var t=Resources.Load<Texture2D>("TCardReverseInset/Loop"+i);Assert(t!=null&&t.width==1560&&t.height==1560,"Atlas missing or dimensions changed");}
     startedPlay=SessionState.GetBool("ReverseIconStartedPlay",false);stage=0;start=EditorApplication.timeSinceStartup;return;}
    if(!EditorApplication.isPlaying||EditorApplication.isPlayingOrWillChangePlaymode&&!EditorApplication.isPlaying)return;
    if(EditorApplication.timeSinceStartup-start>90)throw new Exception("Timed out");
@@ -35,15 +35,15 @@ public static class ReverseWindowIconDiagnostics
     var icon=Field<RawImage>("reverseWindowIcon");Assert(icon.gameObject.activeInHierarchy&&icon.texture!=null,"Reverse icon not visible");Assert(!icon.raycastTarget,"Icon blocks input");initialUv=icon.uvRect;start=EditorApplication.timeSinceStartup;stage=1;return;
    }
    if(stage==1){Assert(check.MoveNext(),"Check closed too soon");if(EditorApplication.timeSinceStartup-start<1.1)return;
-    var icon=Field<RawImage>("reverseWindowIcon");Assert(icon.uvRect!=initialUv,"Icon animation did not advance");var panel=Field<RectTransform>("panel");Assert(panel.anchoredPosition==Vector2.zero,"Reverse window moved");Assert(panel.rect.width>=620,"Window not enlarged");var theme=ConfirmationTheme.Load();float units=Mathf.Min(theme.windowSize.x/366f,theme.windowSize.y/208f);var take=Field<Button>("take");Assert(Vector2.Distance(((RectTransform)take.transform).sizeDelta,theme.buttonSize*units)<.01f,"Choice size differs from common theme");Assert(icon.rectTransform.rect.width>200,"Icon not enlarged");Assert(icon.material.GetFloat("_Aura")>1.4f,"Icon aura not boosted");Vector3[] ic=new Vector3[4],pc=new Vector3[4];icon.rectTransform.GetWorldCorners(ic);panel.GetWorldCorners(pc);Assert(ic[0].y>=pc[1].y-1,"Icon overlaps window");Assert(ic[0].y>=0&&ic[2].y<=Screen.height+1,"Icon outside screen: "+ic[0]+" / "+ic[2]+" screen="+Screen.height+" parent="+((RectTransform)panel.parent.parent).rect+" panel="+panel.anchoredPosition+" size="+icon.rectTransform.sizeDelta);
-    var sample=typeof(ReverseChoiceManager).GetMethod("SampleReverseIcon",Flags);sample.Invoke(manager,new object[]{0f});var uv=icon.uvRect;sample.Invoke(manager,new object[]{12f});Assert(icon.uvRect==uv,"Loop boundary changed frame");
+    var icon=Field<RawImage>("reverseWindowIcon");Assert(icon.uvRect!=initialUv,"Icon animation did not advance");var panel=Field<RectTransform>("panel");Assert(panel.anchoredPosition==Vector2.zero,"Reverse window moved");Assert(panel.rect.width>=620,"Window not enlarged");var theme=ConfirmationTheme.Load();float units=Mathf.Min(theme.windowSize.x/366f,theme.windowSize.y/208f);var take=Field<Button>("take");Assert(Vector2.Distance(((RectTransform)take.transform).sizeDelta,theme.buttonSize*units)<.01f,"Choice size differs from common theme");Assert(icon.rectTransform.rect.width>200,"Icon not enlarged");Assert(icon.material==Graphic.defaultGraphicMaterial,"Extra glow changes the approved AE appearance");Vector3[] ic=new Vector3[4],pc=new Vector3[4];icon.rectTransform.GetWorldCorners(ic);panel.GetWorldCorners(pc);Assert(ic[0].y>=pc[1].y-1,"Icon overlaps window");Assert(ic[0].y>=0&&ic[2].y<=Screen.height+1,"Icon outside screen: "+ic[0]+" / "+ic[2]+" screen="+Screen.height+" parent="+((RectTransform)panel.parent.parent).rect+" panel="+panel.anchoredPosition+" size="+icon.rectTransform.sizeDelta);
+    var sample=typeof(ReverseChoiceManager).GetMethod("SampleReverseIcon",Flags);sample.Invoke(manager,new object[]{0f});var uv=icon.uvRect;sample.Invoke(manager,new object[]{6f});Assert(icon.uvRect==uv,"Loop boundary changed frame");
     var gameView=EditorWindow.GetWindow(typeof(EditorWindow).Assembly.GetType("UnityEditor.GameView"));gameView.Focus();gameView.Repaint();ScreenCapture.CaptureScreenshot(Dir+"reverse-window.png");stage=2;start=EditorApplication.timeSinceStartup;return;
    }
    if(stage==2){Assert(check.MoveNext(),"Window closed before screenshot");if(EditorApplication.timeSinceStartup-start<.8)return;
     var icon=Field<RawImage>("reverseWindowIcon");Assert(File.Exists(Dir+"reverse-window.png"),"Game-view screenshot missing");
     typeof(ReverseChoiceManager).GetMethod("Commit",Flags).Invoke(manager,new object[]{false});Assert(!check.MoveNext()&&result.Count==0,"Add to hand flow failed");
     card.effectTypes=Array.Empty<EffectType>();check=(IEnumerator)typeof(ReverseChoiceManager).GetMethod("Check",Flags).Invoke(manager,new object[]{new[]{card},host.GetComponent<Canvas>(),result});Assert(check.MoveNext(),"Non-reverse check did not open");Assert(!icon.gameObject.activeSelf,"Icon shown with no reverse card");typeof(ReverseChoiceManager).GetMethod("Commit",Flags).Invoke(manager,new object[]{false});check.MoveNext();
-    Finish("PASS: v12 atlases loaded at native dimensions; icon above window and inside screen; 30fps frames advance; 12s wrap exact; no raycast interception; Add to Hand preserved; non-reverse check hides icon.");
+    Finish("PASS: v7 atlases loaded at native dimensions; icon above window and inside screen; 60fps frames advance; 6s wrap exact; no raycast interception; Add to Hand preserved; non-reverse check hides icon.");
    }
   }catch(Exception e){Finish("FAIL: "+e);}
  }

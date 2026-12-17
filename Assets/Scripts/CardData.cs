@@ -65,7 +65,8 @@ public class CardData : ScriptableObject
 
         if (suit == Suit.Joker || value.Contains("Joker"))
         {
-            power = 13;
+            // Joker outranks King; its play cost remains 13.
+            power = 14;
             return;
         }
 

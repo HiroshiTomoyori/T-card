@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 using DG.Tweening;
@@ -16,7 +16,6 @@ public sealed class SwiftPlayPresentation : MonoBehaviour
     bool pending,enemy;GameObject visual,auraRoot;CardCueGlowGraphic aura;RawImage image;PresentationSequenceLock.Lease lease;CardController card;
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void Reset(){ActiveCount=0;System.Array.Clear(Pages,0,Pages.Length);}
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Preload(){var go=new GameObject("Swift play preload");DontDestroyOnLoad(go);go.AddComponent<SwiftPlayPreloader>();}
     public static IEnumerator LoadPages(){for(int i=0;i<Pages.Length;i++){if(Pages[i]!=null)continue;var request=Resources.LoadAsync<Texture2D>("TCardSwiftPlay/Page"+i.ToString("00"));yield return request;Pages[i]=request.asset as Texture2D;}}
     public static void Begin(CardController target,bool isEnemy=false)

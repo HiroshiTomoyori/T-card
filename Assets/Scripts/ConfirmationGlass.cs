@@ -10,6 +10,8 @@ public sealed class ConfirmationGlass : MaskableGraphic
     bool isButton;
     bool primary;
     bool isEndTurn;
+    float labelReferenceHeight;
+    internal void SetLabelReferenceHeight(float height) { labelReferenceHeight = height; ApplyTheme(); }
 
     internal void ConfigureEndTurnLabel(Text label, Button owner)
     {
@@ -57,8 +59,8 @@ public sealed class ConfirmationGlass : MaskableGraphic
             Color labelTint = isEndTurn ? new Color32(237, 233, 226, 255) : theme.buttonTextColor;
             labelTint.a *= button.interactable ? 1f : .53f;
             buttonLabel.color = labelTint;
-            buttonLabel.resizeTextMaxSize = Mathf.Max(1, Mathf.RoundToInt(rect.height * (isEndTurn ? .309f : .36f)));
-            buttonLabel.resizeTextMinSize = Mathf.Max(1, Mathf.RoundToInt(rect.height * .22f));
+            buttonLabel.resizeTextMaxSize = Mathf.Max(1, Mathf.RoundToInt((labelReferenceHeight > 0 ? labelReferenceHeight : rect.height) * (isEndTurn ? .309f : .36f)));
+            buttonLabel.resizeTextMinSize = Mathf.Max(1, Mathf.RoundToInt((labelReferenceHeight > 0 ? labelReferenceHeight : rect.height) * .22f));
         }
         float units = isButton || isEndTurn
             ? Mathf.Min(rect.width / 134f, rect.height / 44f)

@@ -27,7 +27,7 @@ public sealed class ResourceEffectGraphic : MaskableGraphic
         owned.SetFloat("_TargetFill",s.targetFillStrength);
         owned.SetColor("_TargetColor",ToLinear(s.targetHighlightColor));
         owned.SetColor("_BeamColor",ToLinear(s.beamColor));owned.SetColor("_RootColor",ToLinear(s.rootGlowColor));
-        owned.SetColor("_GlowColor",ToLinear(s.glowColor));owned.SetColor("_WaveColor",ToLinear(s.wave2Color));
+        owned.SetColor("_GlowColor",ToLinear(s.glowColor));owned.SetColor("_WaveColor",ToLinear(s.liquidColor));
         raycastTarget=false;maskable=false;
     }
     static Color ToLinear(Color c)=>QualitySettings.activeColorSpace==ColorSpace.Linear?c.linear:c;

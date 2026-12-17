@@ -2486,8 +2486,7 @@ void ShowEnemyAttackArrow(GameObject attacker, GameObject target)
 
         cg.alpha = 0f;
 
-        if(seSource != null &&
-        se != null)
+        if(seSource != null && se != null)
         {
             seSource.PlayOneShot(se);
         }
@@ -3444,6 +3443,7 @@ IEnumerator ResolveAceAfterFocus(CardController target, CardController source, b
     yield return new WaitForSecondsRealtime(focus.ResolveDelay);
     if (focus != null) focus.ReleaseCardVisual();
     if (!IsBattleEnded) FinishAceDestruction(target, source, sourceIsEnemy);
+    if(focus!=null&&focus.UsesAfterglow)Destroy(focus.gameObject);
 }
 
 void FinishAceDestruction(CardController target, CardController source, bool sourceIsEnemy)
@@ -3452,7 +3452,7 @@ void FinishAceDestruction(CardController target, CardController source, bool sou
     Transform ownArea = sourceIsEnemy ? enemyBattleArea : playerBattleArea;
     Transform targetArea = sourceIsEnemy ? playerBattleArea : enemyBattleArea;
     if (target != null && targetArea != null && target.transform.IsChildOf(targetArea))
-        SendCardToOwnGraveyard(target, destroyed: true);
+        SendCardToOwnGraveyard(target, destroyed: !(AceSelectionSettings.Load().useAfterglow&&AceAfterglowClip.Available));
     if (source != null && ownArea != null && source.transform.IsChildOf(ownArea))
         SendToGraveyard(source.gameObject, sourceIsEnemy ? enemyGraveyard : playerGraveyard);
 }
@@ -3890,6 +3890,7 @@ public void ShowJokerEffectSelectPanel(CardController jokerCard)
     if(jokerCard == null)
         return;
 
+    if(ResolveCommittedJokerChoice(jokerCard))return;
     pendingJokerEffectCard = jokerCard; ShowModernJokerChoice(jokerCard);
 
     if(jokerEffectPanel != null)
@@ -3914,6 +3915,7 @@ void OnSelectJokerClear()
 {
     if(pendingJokerEffectCard==null)return;
     if (RequestPlayerDecision("joker-clear", "Use Joker to clear all cards from the field?", OnSelectJokerClear)) return;
+    if(CommitPendingJokerHandChoice(true))return;
     if(jokerEffectPanel != null)
         jokerEffectPanel.SetActive(false);
 
@@ -3930,18 +3932,12 @@ void OnSelectJokerClear()
     {
         if(pendingJokerEffectCard==null)return;
         if (RequestPlayerDecision("joker-extra", "Use Joker to take an extra turn?", OnSelectJokerExtraTurn)) return;
+        if(CommitPendingJokerHandChoice(false))return;
         if(jokerEffectPanel != null)
             jokerEffectPanel.SetActive(false);
 
-        RequestPlayerExtraTurn();
-
-        if(pendingJokerEffectCard != null)
-        {
-            Debug.Log("JOKER追加ターン選択：JOKERを墓地へ");
-            SendCardToOwnGraveyard(pendingJokerEffectCard);
-        }
-
-        pendingJokerEffectCard = null;
+        var joker=pendingJokerEffectCard;pendingJokerEffectCard=null;
+        ResolveJokerExtraTurn(joker,false);
     }
 
     public void RequestEnemyExtraTurn()
@@ -4299,7 +4295,7 @@ public partial class TurnManager
             return true;
         }
         if (jokerEffectPanel != null && jokerEffectPanel.activeInHierarchy && pendingJokerEffectCard != null &&
-            playerBattleArea != null && pendingJokerEffectCard.transform.IsChildOf(playerBattleArea))
+            (pendingJokerHandCommit != null || (playerBattleArea != null && pendingJokerEffectCard.transform.IsChildOf(playerBattleArea))))
         {
             decision = new PendingDecision(TimedDecision.Joker, effectTimer, jokerEffectPanel.transform,
                 "joker:" + pendingJokerEffectCard.GetInstanceID(), "JOKER CHOICE");
@@ -4489,6 +4485,7 @@ public partial class TurnManager
                 ResolveActTargetTimeout();
                 break;
             case TimedDecision.Joker:
+                if(pendingJokerHandCancel!=null){CancelJokerChoice();break;}
                 jokerEffectPanel.SetActive(false);
                 CardController joker = pendingJokerEffectCard;
                 pendingJokerEffectCard = null;

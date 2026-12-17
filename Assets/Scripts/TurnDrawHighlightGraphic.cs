@@ -8,7 +8,12 @@ public sealed class TurnDrawHighlightGraphic : MaskableGraphic
     public float outerFalloff = 1f;
     public float edgeBrightness = 1f;
     float amount,spread,sweep;Color tint;
-    public void Configure(float strength,float width,float progress,Color value){amount=Mathf.Max(0,strength);spread=Mathf.Max(0,width);sweep=progress;tint=value;SetVerticesDirty();}
+    Material surfaceMaterial;
+    public void Configure(float strength,float width,float progress,Color value){amount=Mathf.Max(0,strength);spread=Mathf.Max(0,width);sweep=progress;tint=value;
+        if(surface&&surfaceMaterial==null){var shader=Resources.Load<Shader>("TCardCards/CardSurfaceLight");if(shader!=null){surfaceMaterial=new Material(shader){hideFlags=HideFlags.HideAndDontSave};material=surfaceMaterial;}}
+        if(surfaceMaterial!=null){var r=rectTransform.rect;var s=Resources.Load<CardShadowSettings>("TCardCards/CardShadowSettings");surfaceMaterial.SetVector("_CardRect",new Vector4(r.center.x,r.center.y,r.width,r.height));surfaceMaterial.SetFloat("_Radius",r.width*(s!=null?s.cornerRadiusRatio:.08f));}
+        SetVerticesDirty();}
+    protected override void OnDestroy(){if(surfaceMaterial!=null){if(Application.isPlaying)Destroy(surfaceMaterial);else DestroyImmediate(surfaceMaterial);}base.OnDestroy();}
     Vector2 Corner(int index,Vector2 half,float radius)
     {
         const int per=8;int corner=index/per;float angle=(-90+corner*90+(index%per)*90f/per)*Mathf.Deg2Rad;

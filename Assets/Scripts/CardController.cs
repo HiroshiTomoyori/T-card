@@ -39,6 +39,8 @@ public class CardController : MonoBehaviour
     public void BeginNormalPlay(){playedFromReverse=false;GetComponent<CardReadinessVisual>()?.ResetPreparationTransition();}
     public void MarkPlayedFromReverse(){playedFromReverse=true;SetSummonSickness(false);}
     public void RefreshStateVisuals(){UpdateTapVisual();}
+    // Battle proxies show the artwork before the logical rest tint was applied.
+    public Color UnrestedArtworkColor => artworkIsDimmed ? artworkColorBeforeRest : artworkImage!=null ? artworkImage.color : Color.white;
 
     private float lastClickTime = 0f;
     private const float DOUBLE_CLICK_TIME = 0.3f;

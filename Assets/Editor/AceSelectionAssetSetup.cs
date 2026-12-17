@@ -6,7 +6,7 @@ public sealed class AceSelectionAssetSetup : AssetPostprocessor
 {
     void OnPreprocessTexture()
     {
-        if (!assetPath.StartsWith("Assets/Resources/TCardAceSelection/") || !assetPath.EndsWith(".png")) return;
+        if ((!assetPath.StartsWith("Assets/Resources/TCardAceSelection/")&&!assetPath.StartsWith("Assets/Resources/TCardAceAfterglow/")&&!assetPath.StartsWith("Assets/Resources/TCardAceCrimsonReplica/")) || !assetPath.EndsWith(".png")) return;
         var importer = (TextureImporter)assetImporter;
         importer.textureType = TextureImporterType.Default;
         importer.sRGBTexture = true;

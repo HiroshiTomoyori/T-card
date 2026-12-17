@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -30,7 +30,6 @@ public class ReverseChoiceManager : MonoBehaviour
     const int ReverseIconTile = 256, ReverseIconPitch = 260, ReverseIconSheet = 1560;
     readonly Texture2D[] reverseIconPages = new Texture2D[10];
     RawImage reverseWindowIcon;
-    Material reverseIconMaterial;
     readonly List<int> selected = new List<int>(2);
     readonly Texture2D[] glowPages = new Texture2D[2];
     readonly Texture2D[] orderArt = new Texture2D[2];
@@ -75,7 +74,6 @@ public class ReverseChoiceManager : MonoBehaviour
     void OnDestroy()
     {
         if (I == this) I = null;
-        if (reverseIconMaterial != null) Destroy(reverseIconMaterial);
         if (root != null) Destroy(root.gameObject);
     }
 
@@ -125,7 +123,7 @@ public class ReverseChoiceManager : MonoBehaviour
         bool showIcon = reverseCount > 0 && LoadReverseIcon();
         reverseWindowIcon.gameObject.SetActive(showIcon);
         fit = Fit(showIcon);
-        if (showIcon) SampleReverseIcon(0f);
+        if (showIcon) { SampleReverseIcon(0f); StartCoroutine(ReversePlayClip.Warmup()); }
         Layout(fit, count, reverseCount > 0);
         RefreshSelection();
 
@@ -195,57 +193,20 @@ public class ReverseChoiceManager : MonoBehaviour
             selected.Count == 1 ? "Play Card" : "Play";
     }
 
-    internal IEnumerator PlayCue(CardData card, int index, int count, Canvas source)
+    internal IEnumerator PlayCue(CardData card, int index, int count, Canvas source, Transform destination = null)
     {
-        if (reverseCueDuration <= 0 || card.artwork == null || !EnsureRoot(source)) yield break;
-        float fit = Fit();
-        Vector2 size = new Vector2(178, 267) * fit;
-        var content = NewRect(root, "Reverse Play");
-        var group = content.gameObject.AddComponent<CanvasGroup>();
-        group.blocksRaycasts = false;
-        var outer = Graphic<RawImage>(content, "Platinum Ring");
-        var inner = Graphic<RawImage>(content, "Inner Ring");
-        outer.texture = inner.texture = ringArt;
-        var art = Graphic<Image>(content, "Reverse Artwork");
-        art.sprite = card.artwork;
-        art.rectTransform.sizeDelta = size;
-        var halo = Graphic<RawImage>(content, "Platinum Orbit");
-        halo.rectTransform.sizeDelta = Vector2.Scale(size, new Vector2(512f / 300f, 640f / 450f));
-        var sweep = Graphic<TurnDrawHighlightGraphic>(content, "Platinum Sheen");
-        sweep.surface = true;
-        sweep.rectTransform.sizeDelta = size;
-        Label(content, "Reverse Order", $"{index + 1} / {count}", 164 * fit, new Vector2(170, 24) * fit, 14 * fit).color = cueTint;
-        Label(content, "Reverse Title", "Reverse Play", -164 * fit, new Vector2(260, 35) * fit, 27 * fit);
-
-        root.gameObject.SetActive(true);
-        panel.gameObject.SetActive(false);
+        if (reverseCueDuration <= 0 || card == null || card.artwork == null || source == null || !isActiveAndEnabled) yield break;
+        if (root != null) root.gameObject.SetActive(false);
         IsPlayingCue = true;
         var input = PresentationSequenceLock.Acquire(this);
-        float start = Time.unscaledTime;
         try
         {
-            while (isActiveAndEnabled && Time.unscaledTime - start < reverseCueDuration)
-            {
-                float age = Time.unscaledTime - start;
-                float t = Mathf.Clamp01(age / reverseCueDuration);
-                float fade = Ease(t / .21f) * (1 - Ease((t - .73f) / .27f));
-                group.alpha = fade;
-                content.anchoredPosition = Vector2.up * Mathf.Lerp(-19, 12, Ease(t)) * fit;
-                content.localScale = Vector3.one * Mathf.Lerp(.91f, 1.045f, Ease(t));
-                SetRing(outer, t, 320 * fit, .76f);
-                SetRing(inner, (t - .09f) / .91f, 258 * fit, .45f);
-                SampleGlow(halo, age);
-                sweep.Configure(.9f * fade, 0, Mathf.Clamp01((t - .10f) / .66f), cueTint);
-                yield return null;
-            }
+            yield return CardPlayPresentation.Play(card, destination != null ? destination : source.transform, isReverse: true);
         }
         finally
         {
-            input.Dispose();
-            IsPlayingCue = false;
-            content.gameObject.SetActive(false);
-            Destroy(content.gameObject);
-            root.gameObject.SetActive(false);
+            input.Dispose(); IsPlayingCue = false;
+            if (root != null) root.gameObject.SetActive(false);
         }
     }
 
@@ -317,13 +278,8 @@ public class ReverseChoiceManager : MonoBehaviour
             orderArt[i] = Resources.Load<Texture2D>(ResourcesPath + "Order" + (i + 1));
         }
         ringArt = Resources.Load<Texture2D>(ResourcesPath + "Ring");
-        reverseWindowIcon = Graphic<RawImage>(panel, "Reverse v12 Window Icon");
+        reverseWindowIcon = Graphic<RawImage>(panel, "Reverse Inset v7 Window Icon");
         reverseWindowIcon.maskable = false;
-        var iconShader = Resources.Load<Shader>("TCardReverseIcon/WindowGlow");
-        if (iconShader != null) {
-            reverseIconMaterial = new Material(iconShader);
-            reverseWindowIcon.material = reverseIconMaterial;
-        }
         reverseWindowIcon.gameObject.SetActive(false);
         root.gameObject.SetActive(false);
         return true;
@@ -334,7 +290,7 @@ public class ReverseChoiceManager : MonoBehaviour
         
         for (int i = 0; i < reverseIconPages.Length; i++)
         {
-            if (reverseIconPages[i] == null) reverseIconPages[i] = Resources.Load<Texture2D>("TCardReverseIcon/Loop" + i);
+            if (reverseIconPages[i] == null) reverseIconPages[i] = Resources.Load<Texture2D>("TCardReverseInset/Loop" + i);
             if (reverseIconPages[i] == null) return false;
         }
         return true;
@@ -342,7 +298,7 @@ public class ReverseChoiceManager : MonoBehaviour
 
     void SampleReverseIcon(float age)
     {
-        int frame = Mathf.Min(ReverseIconFrames - 1, Mathf.FloorToInt(Mathf.Repeat(age, 12f) * 30f));
+        int frame = Mathf.Min(ReverseIconFrames - 1, Mathf.FloorToInt(Mathf.Repeat(age, 6f) * 60f));
         int cell = frame % ReverseIconCells;
         reverseWindowIcon.texture = reverseIconPages[frame / ReverseIconCells];
         reverseWindowIcon.uvRect = new Rect(
@@ -350,11 +306,7 @@ public class ReverseChoiceManager : MonoBehaviour
             ((ReverseIconGrid - 1 - cell / ReverseIconGrid) * ReverseIconPitch + 2f) / ReverseIconSheet,
             ReverseIconTile / (float)ReverseIconSheet, ReverseIconTile / (float)ReverseIconSheet);
         reverseWindowIcon.color = Color.white;
-        if (reverseIconMaterial != null) {
-            float breath = .5f - .5f * Mathf.Cos(age * Mathf.PI * 2f / 2.4f);
-            reverseIconMaterial.SetFloat("_Emission", Mathf.Lerp(1.18f, 1.85f, breath));
-            reverseIconMaterial.SetFloat("_Aura", Mathf.Lerp(1.45f, 2.2f, breath));
-        }
+
     }
 
     float Fit(bool withIcon = false)

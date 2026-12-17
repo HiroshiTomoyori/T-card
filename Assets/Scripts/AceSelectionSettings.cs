@@ -15,6 +15,12 @@ public sealed class AceSelectionSettings : ScriptableObject
     [Min(0f)] public float confirmationLift = 46.5f;
     [Min(1f)] public float confirmationScale = 91f / 86f;
     public int sortingOffset = 100;
+    [Header("Crimson Afterglow / AE confirmation")]
+    public bool useAfterglow=true;
+    [Min(.1f)] public float afterglowDuration=3f;
+    [Min(.1f)] public float afterglowSize=1f;
+    public Vector2 afterglowOffset=Vector2.zero;
+    public Color afterglowTint=Color.white;
     static AceSelectionSettings cached;
     public static AceSelectionSettings Load()
     {

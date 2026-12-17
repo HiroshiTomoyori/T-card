@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.UI;
 using System.Collections.Generic;
 
@@ -23,6 +23,10 @@ public sealed class AceSelectionEffect : MonoBehaviour
     float volume, age, nextChime = 1.5f, ending = -1f, confirmed = -1f;
     readonly List<Target> targets = new List<Target>();
     Target chosen;
+    AceAfterglowClip afterglow;
+    bool afterglowAvailable;
+    public bool UsesAfterglow=>afterglowAvailable;
+    float LocalConfirmationDuration=>afterglowAvailable?settings.afterglowDuration:settings.confirmationDuration;
     float previewStarted = -1f;
     Image original, proxy;
     bool originalEnabled;
@@ -32,12 +36,14 @@ public sealed class AceSelectionEffect : MonoBehaviour
     public RectTransform FocusArtwork(CardController card) => chosen != null && chosen.card == card && proxy != null ? proxy.rectTransform : card.artworkImage.rectTransform;
     PresentationSequenceLock.Lease confirmationLock;
     public bool IsConfirming => confirmed >= 0f;
-    public float ConfirmationDuration => settings.confirmationDuration / Mathf.Max(.1f, settings.speed);
-    public float ResolveDelay => ConfirmationDuration * (.5f / .85f);
+    public float ConfirmationDuration => LocalConfirmationDuration / Mathf.Max(.1f, settings.speed);
+    public float ResolveDelay => afterglowAvailable?ConfirmationDuration:ConfirmationDuration * (.5f / .85f);
 
     public void Initialize(TurnManager manager, Transform area, bool enemy, AudioClip cast, AudioClip idle, float level)
     {
         settings = AceSelectionSettings.Load();
+        afterglowAvailable=settings.useAfterglow&&AceAfterglowClip.Available;
+        if(afterglowAvailable)AceAfterglowClip.Preload();
         RectTransform overlay = (RectTransform)transform;
         overlay.anchorMin = Vector2.zero; overlay.anchorMax = Vector2.one;
         overlay.offsetMin = overlay.offsetMax = Vector2.zero; overlay.localScale = Vector3.one;
@@ -104,9 +110,11 @@ public sealed class AceSelectionEffect : MonoBehaviour
             if (chosen != null) Align(chosen);
         }
         if (chosen == null) return;
+        if(afterglowAvailable&&proxy==null)Preview(target);
         confirmed = age; sound.Stop();
         confirmationLock = PresentationSequenceLock.Acquire(this); confirmationLock.PauseGame();
-        chosen.convergence.gameObject.SetActive(true);
+        chosen.convergence.gameObject.SetActive(!afterglowAvailable);
+        if(afterglowAvailable)afterglow=AceAfterglowClip.Create(chosen.root,chosen.cardSize,settings);
     }
     public void Preview(CardController target)
     {
@@ -154,12 +162,13 @@ public sealed class AceSelectionEffect : MonoBehaviour
         bool selecting = owner.IsSelectingDestroyTarget();
         if (!selecting && !IsConfirming && ending < 0f) { ending = age; sound.Stop(); }
         float fade = ending < 0f ? 1f : 1f - (age-ending)/.35f;
-        if (fade <= 0f || (IsConfirming && age-confirmed >= settings.confirmationDuration)) { Destroy(gameObject); return; }
+        if (fade <= 0f || (!afterglowAvailable&&IsConfirming&&age-confirmed >= LocalConfirmationDuration+.06f)) { Destroy(gameObject); return; }
         if (selecting && !IsConfirming && waiting != null && age >= nextChime)
         { sound.PlayOneShot(waiting, volume*.22f); nextChime = age + Mathf.Max(1.8f,waiting.length); }
         float intro = Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(.08f,settings.introDuration,age));
         float breath = Mathf.Lerp(settings.minimumBreath,1f,(1f-Mathf.Cos(age*2f*Mathf.PI/settings.breathPeriod))*.5f);
-        float progress = IsConfirming ? (age-confirmed)/settings.confirmationDuration : 0f;
+        float progress = IsConfirming ? (age-confirmed)/LocalConfirmationDuration : 0f;
+        if(afterglow!=null){afterglow.Sample(progress);if(proxy!=null)proxy.color=AceAfterglowClip.CardTint(original!=null?original.color:Color.white,progress);}
         foreach (var item in targets)
         {
             if (!IsConfirming)
@@ -175,6 +184,7 @@ public sealed class AceSelectionEffect : MonoBehaviour
             item.rim.SetReveal(IsConfirming ? 1f : intro);
             float alpha = intro * breath * fade;
             if (IsConfirming) alpha *= item == chosen ? 1f-Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(.59f,1f,progress)) : 1f-Mathf.SmoothStep(0f,1f,Mathf.Clamp01(progress*1.9f));
+            if(afterglowAvailable&&IsConfirming&&item==chosen)alpha*=1-Mathf.SmoothStep(0,1,Mathf.Clamp01(progress/.12f));
             Color tint = settings.tint; tint.a *= alpha; item.rim.color = tint;
             item.shadow.color = new Color(0f,0f,0f,.92f * alpha);
         }

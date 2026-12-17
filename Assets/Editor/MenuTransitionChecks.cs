@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
@@ -32,6 +32,10 @@ public static class MenuTransitionChecks
         var pageMethod=typeof(MenuScreenNavigation).GetMethod("PageRect",flags);
         try
         {
+            var pacing=typeof(MenuScreenNavigation).Assembly.GetType("TCardFramePacing").GetMethod("MobileTarget",BindingFlags.Public|BindingFlags.Static);
+            foreach(int hz in new[]{60,90,120})Check((int)pacing.Invoke(null,new object[]{(double)hz,true})==hz,"Menu FPS does not match "+hz+" Hz display");
+            Check((int)pacing.Invoke(null,new object[]{90d,false})==45,"Match frame pacing changed");
+            Check((int)pacing.Invoke(null,new object[]{0d,true})==60,"Missing refresh-rate fallback failed");
             yield return null;yield return null;
             var backing=title.difficultyScreen.GetComponent<UnityEngine.UI.Image>();
             Check(backing==null||backing==title.difficultyBackgroundImage||(backing.color==Color.black&&backing.overrideSprite==null),"Menu still has a white backing behind its moving background");

@@ -1,0 +1,166 @@
+{
+  "cards": [
+    {
+      "id": "ace",
+      "rank": "A",
+      "cost": 4,
+      "icons": [
+        "act",
+        "reverse"
+      ]
+    },
+    {
+      "id": "two",
+      "rank": "2",
+      "cost": 2,
+      "icons": [
+        "guard",
+        "reverse"
+      ]
+    },
+    {
+      "id": "three",
+      "rank": "3",
+      "cost": 3,
+      "icons": [
+        "guard"
+      ]
+    },
+    {
+      "id": "four",
+      "rank": "4",
+      "cost": 4,
+      "icons": [
+        "guard"
+      ]
+    },
+    {
+      "id": "five",
+      "rank": "5",
+      "cost": 5,
+      "icons": []
+    },
+    {
+      "id": "six",
+      "rank": "6",
+      "cost": 6,
+      "icons": []
+    },
+    {
+      "id": "seven",
+      "rank": "7",
+      "cost": 7,
+      "icons": [
+        "swift"
+      ]
+    },
+    {
+      "id": "eight",
+      "rank": "8",
+      "cost": 8,
+      "icons": [
+        "guard",
+        "reverse"
+      ]
+    },
+    {
+      "id": "nine",
+      "rank": "9",
+      "cost": 9,
+      "icons": [
+        "act",
+        "reverse"
+      ]
+    },
+    {
+      "id": "ten",
+      "rank": "10",
+      "cost": 10,
+      "icons": []
+    },
+    {
+      "id": "jack",
+      "rank": "J",
+      "cost": 11,
+      "icons": [
+        "guard"
+      ]
+    },
+    {
+      "id": "queen",
+      "rank": "Q",
+      "cost": 12,
+      "icons": [
+        "monarch",
+        "reverse"
+      ]
+    },
+    {
+      "id": "king",
+      "rank": "K",
+      "cost": 13,
+      "icons": [
+        "monarch"
+      ]
+    },
+    {
+      "id": "raisedKing",
+      "rank": "K",
+      "cost": 13,
+      "icons": [
+        "monarch",
+        "swift"
+      ]
+    },
+    {
+      "id": "joker",
+      "rank": "Joker",
+      "cost": 13,
+      "icons": [
+        "guard",
+        "swift",
+        "act",
+        "reverse"
+      ]
+    }
+  ],
+  "keywords": [
+    {
+      "id": "guard",
+      "texture": "TCardField/GuardBadge-Shield",
+      "color": "#8ADFF2"
+    },
+    {
+      "id": "swift",
+      "texture": "TCardSwift/Loop0",
+      "color": "#91E4BC",
+      "grid": 6,
+      "pitch": 196,
+      "tile": 192,
+      "frame": 15
+    },
+    {
+      "id": "act",
+      "texture": "TCardAct/ActBadge-Rose",
+      "color": "#ED8A87"
+    },
+    {
+      "id": "monarch",
+      "texture": "TCardMonarch/Loop0",
+      "color": "#C6A3F0",
+      "grid": 6,
+      "pitch": 196,
+      "tile": 192,
+      "frame": 15
+    },
+    {
+      "id": "reverse",
+      "texture": "TCardReverseIcon/Loop0",
+      "color": "#E8D59A",
+      "grid": 6,
+      "pitch": 260,
+      "tile": 256,
+      "frame": 15
+    }
+  ]
+}

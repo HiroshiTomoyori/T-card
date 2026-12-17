@@ -80,7 +80,6 @@ public sealed class TapRipplePresentation : MonoBehaviour
     public void Play(Vector2 screenPoint)
     {
         if (!Settings.enabledEffect || frames.Length == 0) return;
-        Canvas.ForceUpdateCanvases();
         if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(root, screenPoint, null, out var local)) return;
         var p = pool[next]; next = (next + 1) % pool.Length;
         p.age = 0f; p.frame = 0; p.image.texture = frames[0];

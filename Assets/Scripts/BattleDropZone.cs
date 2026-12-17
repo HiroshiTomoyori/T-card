@@ -102,7 +102,7 @@ public class BattleDropZone :
         TryPlayConfirmedCard(cardDrag, selectedBaseCard);
     }
 
-    void TryPlayConfirmedCard(CardDrag cardDrag, CardController selectedBaseCard)
+    void TryPlayConfirmedCard(CardDrag cardDrag, CardController selectedBaseCard, bool jokerChoiceConfirmed = false, bool jokerClear = false)
     {
         if (cardDrag == null || CardPlayPresentation.IsPlaying || cardDrag.IsDropSnapPlaying) return;
         TurnManager decisionManager = FindFirstObjectByType<TurnManager>();
@@ -153,7 +153,8 @@ public class BattleDropZone :
                 return;
             }
 
-            if (RequestPlayConfirmation(decisionManager, card, cardDrag, selectedBaseCard)) return;
+            if (!jokerChoiceConfirmed && RequestJokerChoice(decisionManager,card,cardDrag,selectedBaseCard)) return;
+            if (!jokerChoiceConfirmed && RequestPlayConfirmation(decisionManager, card, cardDrag, selectedBaseCard)) return;
             if (selectedBaseCard != null && !decisionManager.handDealer.SpendRaise(false)) return;
             resourceManager.UseResource(
                 summonCost
@@ -182,9 +183,11 @@ public class BattleDropZone :
          */
         if (!useCostCheck)
         {
-            if (RequestPlayConfirmation(decisionManager, card, cardDrag, selectedBaseCard)) return;
+            if (!jokerChoiceConfirmed && RequestJokerChoice(decisionManager,card,cardDrag,selectedBaseCard)) return;
+            if (!jokerChoiceConfirmed && RequestPlayConfirmation(decisionManager, card, cardDrag, selectedBaseCard)) return;
             if (selectedBaseCard != null && !decisionManager.handDealer.SpendRaise(false)) return;
         }
+        if(jokerChoiceConfirmed && decisionManager!=null)decisionManager.SetCommittedJokerChoice(card,jokerClear);
         if (decisionManager != null) decisionManager.NotifyPlayerActionCommitted();
         if(CardPlaySettings.Load().enabledEffect)
         {
@@ -194,6 +197,12 @@ public class BattleDropZone :
         FinishPlayingCard(card,cardDrag,selectedBaseCard,true);
     }
 
+    bool RequestJokerChoice(TurnManager manager,CardController card,CardDrag drag,CardController basis)
+    {
+        return manager!=null && manager.RequestJokerHandChoice(card,
+            clear=>{try{TryPlayConfirmedCard(drag,basis,true,clear);}finally{if(drag!=null)drag.CancelPlayConfirmation();}},
+            ()=>{if(drag!=null)drag.CancelPlayConfirmation();},drag.HoldForPlayConfirmation);
+    }
     bool RequestPlayConfirmation(TurnManager manager, CardController card, CardDrag drag, CardController basis)
     {
         bool isRaise = basis != null;

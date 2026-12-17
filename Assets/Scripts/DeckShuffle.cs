@@ -44,6 +44,7 @@ public class DeckShuffle : MonoBehaviour
     public IEnumerator ReplayShuffle(bool includeEnemy=true)
     {
         if(IsShuffling)yield break;
+        yield return OpeningDeckBakedAnimation.Preload();
         IsShuffling=true;ClearOne(ref visual);if(includeEnemy)ClearOne(ref enemyVisual);bool complete=false;
         try
         {

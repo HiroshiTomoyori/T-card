@@ -9,7 +9,7 @@ public sealed class DrawerPullGraphic : MaskableGraphic
  {
   vh.Clear();var rect=rectTransform.rect;float radius=rect.height*.5f;
   Vector2 center=new Vector2(rect.xMax,rect.center.y);
-  const int segments=144;const float feather=.35f;
+  const int segments=144;const float feather=.75f;
   var clear=color;clear.a=0;
   vh.AddVert(center,color,Vector2.zero);
   for(int n=0;n<=segments;n++)

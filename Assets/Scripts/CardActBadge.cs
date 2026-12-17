@@ -47,7 +47,7 @@ public sealed class CardActBadge : MonoBehaviour
         root.anchorMin = root.anchorMax = source.rectTransform.pivot;
         root.pivot = Vector2.zero;
         root.anchoredPosition = area.min + Vector2.Scale(area.size, settings.guardBadgeInset) + settings.actBadgeOffset + HandBadgeLayout.Offset(card.data, HandBadgeLayout.Kind.Act, area.width, settings);
-        root.sizeDelta = Vector2.one * (area.width * settings.IdleGuardBadgeSize * settings.actBadgeSizeMultiplier);
+        root.sizeDelta = Vector2.one * (area.width * settings.IdleGuardBadgeSize * settings.actBadgeSizeMultiplier * HandBadgeLayout.Scale);
         root.localScale = Vector3.one;
         root.localRotation = Quaternion.identity;
         root.SetAsLastSibling();

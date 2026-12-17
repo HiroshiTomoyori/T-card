@@ -25,6 +25,7 @@ public sealed class LiquidResourceSettings : ScriptableObject
     public Shader liquidShader;
     public Color dryColor = new Color(.07f,.06f,.13f,1);
     public Color liquidColor = new Color(1f,.945f,.416f,1);
+    [HideInInspector] public bool paletteGradient;
     public Color depthColor = new Color(.80f,.71f,.96f,1);
     public Color wave2Color = Color.white;
     public Color glowColor = new Color(.56f,.34f,.88f,1);

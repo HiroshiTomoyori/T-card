@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -6,6 +6,8 @@ using UnityEngine.UI;
 public sealed class LiquidResourceView : MonoBehaviour
 {
     public LiquidResourceSettings Settings {get;private set;}
+    LiquidResourceSettings paletteSource;
+    public void ApplySelectedPalette(){if(Settings!=null&&paletteSource!=null)ResourceColorPalette.Apply(Settings,paletteSource,ResourceColorPalette.Selected,ResourceColorPalette.Reversed);}
     LiquidResourceGraphic surface;
     ResourceEffectGraphic chargeFx,targetFx;
     RectTransform foreground;
@@ -25,12 +27,15 @@ public sealed class LiquidResourceView : MonoBehaviour
     int current=-1,maximum=-1;
     float level,targetLevel,velocity,clock,numberAge=99,rippleAge=99,beamAge=99;
     bool initialized;
+    bool previewEffects;
+    public void ConfigurePreviewEffects(Transform previewFrame){previewEffects=true;manageLayerHost=false;foreground.SetParent(previewFrame,false);foregroundCanvas.overrideSorting=false;}
     Vector2 initialPosition;
 
     public void Initialize(LiquidResourceSettings settings,TMP_FontAsset fallbackFont)
     {
-        Settings=settings;
         if(initialized)return;
+        paletteSource=settings;
+        Settings=ResourceColorPalette.Create(settings);
         initialized=true;
         panel=(RectTransform)transform;
         initialPosition=panel.anchoredPosition;
@@ -142,12 +147,13 @@ public sealed class LiquidResourceView : MonoBehaviour
         text.color=new Color(Settings.numberColor.r,Settings.numberColor.g,Settings.numberColor.b,alpha*Settings.numberColor.a);
         if(text.fontSharedMaterial!=null && text.fontSharedMaterial.HasProperty("_OutlineColor"))
         {
+            text.fontSharedMaterial.DisableKeyword("OUTLINE_ON");
             var shadow=Settings.numberShadowColor;shadow.a*=Settings.numberShadowStrength;
             text.fontSharedMaterial.SetColor("_OutlineColor",shadow);
             text.fontSharedMaterial.SetFloat("_OutlineWidth",Settings.numberShadowWidth);
         }
         var mat=text.fontSharedMaterial;
-        if(mat!=null && mat.HasProperty("_UnderlayColor")){mat.SetColor("_UnderlayColor",Settings.glowColor*new Color(1,1,1,Settings.numberGlow));mat.SetFloat("_UnderlayDilate",.04f);mat.SetFloat("_UnderlaySoftness",.45f);}
+        if(mat!=null && mat.HasProperty("_UnderlayColor")){mat.EnableKeyword("UNDERLAY_ON");var shade=Settings.numberShadowColor;shade.a=Settings.numberShadowStrength;mat.SetColor("_UnderlayColor",shade);mat.SetFloat("_UnderlayOffsetX",0);mat.SetFloat("_UnderlayOffsetY",0);mat.SetFloat("_UnderlayDilate",.16f);mat.SetFloat("_UnderlaySoftness",.6f);}
         if(mat!=null && mat.HasProperty("_GlowColor")){mat.EnableKeyword("GLOW_ON");mat.SetColor("_GlowColor",Settings.glowColor);mat.SetFloat("_GlowPower",Settings.numberGlow*.25f);mat.SetFloat("_GlowOuter",.1f);}
         digitMeshes.TryGetValue(text,out var meshState);
         bool paddingChanged=meshState.material!=mat||meshState.outline!=Settings.numberShadowWidth||meshState.glow!=Settings.numberGlow;
@@ -251,6 +257,7 @@ public sealed class LiquidResourceView : MonoBehaviour
     void LateUpdate()
     {
         if(!initialized || Settings==null || transform.parent==null)return;
+        if(previewEffects)return;
         if(layerHand==null)
         {
             var dealer=FindFirstObjectByType<HandDealer>();
@@ -282,6 +289,7 @@ public sealed class LiquidResourceView : MonoBehaviour
     public void SyncForegroundSorting(Transform hand)
     {
         if(foregroundCanvas==null)return;
+        if(previewEffects){foregroundCanvas.overrideSorting=false;return;}
         var root=gameCanvas;int order=root.sortingOrder;int layer=root.sortingLayerID;
         if(hand!=null)
         {
@@ -332,6 +340,7 @@ public sealed class LiquidResourceView : MonoBehaviour
     void OnDisable(){SetTargetActive(false);if(fallingCard!=null)ReleaseOwned(fallingCard.gameObject);fallingCard=null;if(foreground!=null)foreground.gameObject.SetActive(false);}
     void OnDestroy()
     {
+        if(Settings!=null){if(Application.isPlaying)Destroy(Settings);else DestroyImmediate(Settings);}
         if(foreground!=null){if(Application.isPlaying)Destroy(foreground.gameObject);else DestroyImmediate(foreground.gameObject);}
         foreach(var text in new[]{digits,oldDigits,maxDigits,oldMaxDigits})
             if(text!=null && text.fontSharedMaterial!=null && text.fontSharedMaterial!=digitMaterial && text.fontSharedMaterial!=oldMaterial && text.fontSharedMaterial.hideFlags==HideFlags.HideAndDontSave) {if(Application.isPlaying)Destroy(text.fontSharedMaterial);else DestroyImmediate(text.fontSharedMaterial);}

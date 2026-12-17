@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.IO;
 using System.Reflection;
@@ -13,6 +13,7 @@ public static class AceSelectionIntegrationChecks
     const string Dir = "C:/Users/misak/Documents/Codex/2026-10-23/new-chat/work/ace-integration/";
     const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
     static bool running;
+    static bool afterglowOnly;
     static AceSelectionIntegrationChecks() { EditorApplication.update += Tick; }
     static void Tick()
     {
@@ -21,7 +22,7 @@ public static class AceSelectionIntegrationChecks
         if(!EditorApplication.isPlaying) { SessionState.SetBool("ACE.Check.StartedPlay", true);EditorApplication.isPaused=false;EditorApplication.isPlaying=true;return; }
         var title=Object.FindFirstObjectByType<TitleManager>();var nav=Object.FindFirstObjectByType<MenuScreenNavigation>();
         if(title==null||nav==null||Time.timeSinceLevelLoad<2f)return;
-        File.Delete(Dir+"request");running=true;title.StartCoroutine(Guard(Run(nav)));
+        afterglowOnly=File.ReadAllText(Dir+"request").Trim()=="afterglow";File.Delete(Dir+"request");running=true;title.StartCoroutine(Guard(Run(nav)));
     }
     static void Check(bool valid,string message){if(!valid)throw new Exception(message);}
     static void Capture(string name){var image=ScreenCapture.CaptureScreenshotAsTexture();File.WriteAllBytes(Dir+name,image.EncodeToPNG());Object.Destroy(image);}
@@ -88,12 +89,20 @@ public static class AceSelectionIntegrationChecks
             Check(!turn.TrySelectDestroyTarget(right),"Double selection accepted");
             Check(target.transform.IsChildOf(turn.enemyBattleArea),"Target destroyed before convergence");
             yield return new WaitForSecondsRealtime(.25f);yield return new WaitForEndOfFrame();Capture("confirmed.png");
+            var dissolveArt=focus.FocusArtwork(target).GetComponent<Image>();var dissolvePosition=dissolveArt.transform.position;
             Check(!target.artworkImage.enabled,"Lift proxy did not hide duplicate real artwork");
             Check(focus.GetComponentInChildren<CardFaceFit>()!=null,"Lift proxy must preserve rounded-card mesh channels");
-            yield return new WaitForSecondsRealtime(.7f);yield return new WaitForEndOfFrame();
+            yield return new WaitForSecondsRealtime(.95f);
+            Check(dissolveArt!=null&&dissolveArt.color.r<.6f&&dissolveArt.color.a>.99f,"Card did not darken before fading");
+            yield return new WaitForEndOfFrame();Capture("afterglow-roses.png");
+            Check(target.transform.IsChildOf(turn.enemyBattleArea),"Target moved before AE clip ended");
+            Check(Vector3.Distance(dissolvePosition,dissolveArt.transform.position)<1f&&target.transform.IsChildOf(turn.enemyBattleArea),"Card moved during dissolve");
+            var lateTint=AceAfterglowClip.CardTint(Color.white,.94f);Check(lateTint.r<.02f&&lateTint.a<.65f,"Card did not fade to black with the clip");
+            var petalsTint=AceAfterglowClip.CardTint(Color.white,65f/90f);Check(petalsTint.a==0,"Card visible during petal drift");
+            yield return new WaitForSecondsRealtime(2.35f);yield return new WaitForEndOfFrame();
             Check(target.transform.IsChildOf(turn.enemyGraveyard)&&source.transform.IsChildOf(turn.playerGraveyard),"Target/source did not reach correct graveyards");
             Check(target.artworkImage.enabled,"Target artwork left hidden");
-            Check(PetalDestructionPresentation.ActiveCount==1,"ACE victim did not emit petals, or source incorrectly emitted petals");
+            Check(PetalDestructionPresentation.ActiveCount==0,"ACE duplicated generic destruction over native rose clip");
             yield return new WaitForSecondsRealtime(1.7f);
             Check(focus==null&&!PresentationSequenceLock.IsLocked&&Mathf.Approximately(Time.timeScale,1f),"Focus or presentation lock leaked");
             Check(left.transform.IsChildOf(turn.enemyBattleArea)&&right.transform.IsChildOf(turn.enemyBattleArea),"Unselected cards moved");
@@ -101,9 +110,10 @@ public static class AceSelectionIntegrationChecks
             var enemy=Add(d,turn.enemyBattleArea,"Heart_A");var victim=Add(d,turn.playerBattleArea,"Club_7");
             turn.enemyAceSelectionDuration=.95f;turn.StartSelectEnemyBattleToDestroy(enemy);
             yield return new WaitForSecondsRealtime(.7f);yield return new WaitForEndOfFrame();Capture("enemy-selecting.png");
-            yield return new WaitForSecondsRealtime(3f);
+            yield return new WaitForSecondsRealtime(4.2f);
             Check(enemy.transform.IsChildOf(turn.enemyGraveyard)&&victim.transform.IsChildOf(turn.playerGraveyard),"CPU focus did not resolve correctly");
             Check(!PresentationSequenceLock.IsLocked&&Object.FindFirstObjectByType<AceSelectionEffect>()==null,"CPU focus lock leaked");
+            if(afterglowOnly){File.WriteAllText(Dir+"result.txt","PASS: real card progressively darkens then fades in place with AE roses; no discard flight; target and Ace logically enter correct discards after completion; CPU uses same sequence; no duplicated destruction; artwork restored; input and time locks released.");yield break;}
             var attack=Object.FindFirstObjectByType<AttackSelectionPresentation>();
             Check(attack!=null,"Attack presentation missing");
             attack.enabled=false;

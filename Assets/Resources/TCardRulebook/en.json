@@ -1,0 +1,241 @@
+{
+  "language": "en",
+  "entries": [
+    {
+      "key": "guide.title",
+      "value": "Card List"
+    },
+    {
+      "key": "guide.subtitle",
+      "value": "A quick reference for every rank."
+    },
+    {
+      "key": "guide.cards",
+      "value": "Cards"
+    },
+    {
+      "key": "guide.icons",
+      "value": "Icons"
+    },
+    {
+      "key": "guide.casual",
+      "value": "Casual"
+    },
+    {
+      "key": "guide.regular",
+      "value": "Regular"
+    },
+    {
+      "key": "guide.back",
+      "value": "Back"
+    },
+    {
+      "key": "guide.cost",
+      "value": "Cost {0}"
+    },
+    {
+      "key": "guide.shared",
+      "value": "The four suits share the same rank effects."
+    },
+    {
+      "key": "guide.regularNote",
+      "value": "Regular: a favored suit gains +2 battle power. Spade > Heart > Club > Diamond > Spade. Joker has no suit advantage."
+    },
+    {
+      "key": "guide.onCards",
+      "value": "Cards: {0}"
+    },
+    {
+      "key": "guide.raisedKing",
+      "value": "Also: a raised King"
+    },
+    {
+      "key": "card.ace.title",
+      "value": "Ace"
+    },
+    {
+      "key": "card.ace.body",
+      "value": "Choose and destroy 1 enemy field card, then discard this Ace."
+    },
+    {
+      "key": "card.two.title",
+      "value": "Two"
+    },
+    {
+      "key": "card.two.body",
+      "value": "Guard. Cannot attack. Ignores Nine's rest effect."
+    },
+    {
+      "key": "card.three.title",
+      "value": "Three"
+    },
+    {
+      "key": "card.three.body",
+      "value": "Guard. Cannot attack. Defeats Joker in battle."
+    },
+    {
+      "key": "card.four.title",
+      "value": "Four"
+    },
+    {
+      "key": "card.four.body",
+      "value": "Guard. Can attack normally or intercept an enemy attack."
+    },
+    {
+      "key": "card.five.title",
+      "value": "Five"
+    },
+    {
+      "key": "card.five.body",
+      "value": "On play: move the top card of your deck to your resources."
+    },
+    {
+      "key": "card.six.title",
+      "value": "Six"
+    },
+    {
+      "key": "card.six.body",
+      "value": "On play: draw 1 card."
+    },
+    {
+      "key": "card.seven.title",
+      "value": "Seven"
+    },
+    {
+      "key": "card.seven.body",
+      "value": "Can attack on the turn it is played."
+    },
+    {
+      "key": "card.eight.title",
+      "value": "Eight"
+    },
+    {
+      "key": "card.eight.body",
+      "value": "Cannot attack."
+    },
+    {
+      "key": "card.nine.title",
+      "value": "Nine"
+    },
+    {
+      "key": "card.nine.body",
+      "value": "Rest all enemy field cards except Twos, then discard this Nine."
+    },
+    {
+      "key": "card.ten.title",
+      "value": "Ten"
+    },
+    {
+      "key": "card.ten.body",
+      "value": "On play: your opponent discards 1 random hand card."
+    },
+    {
+      "key": "card.jack.title",
+      "value": "Jack"
+    },
+    {
+      "key": "card.jack.body",
+      "value": "Beats Queen, King, Joker.\nLoses to 7, 8, 10."
+    },
+    {
+      "key": "card.jack.regular",
+      "value": "Beats Queen, King, Joker.\nLoses to 7, 8, 10."
+    },
+    {
+      "key": "card.queen.title",
+      "value": "Queen"
+    },
+    {
+      "key": "card.queen.body",
+      "value": "Monarch. Breaks up to 2 Wall cards with one Wall attack."
+    },
+    {
+      "key": "card.king.title",
+      "value": "King"
+    },
+    {
+      "key": "card.king.body",
+      "value": "On play: add 1 Wall from your deck (max 6)."
+    },
+    {
+      "key": "card.joker.title",
+      "value": "Joker"
+    },
+    {
+      "key": "card.joker.body",
+      "value": "Destroy all other field cards."
+    },
+    {
+      "key": "card.joker.regular",
+      "value": "Choose one:\n1. Destroy all other field cards.\n2. Discard Joker for an Extra Turn."
+    },
+    {
+      "key": "keyword.guard.title",
+      "value": "Guard"
+    },
+    {
+      "key": "keyword.guard.body",
+      "value": "Intercept an enemy attack while active."
+    },
+    {
+      "key": "keyword.swift.title",
+      "value": "Swift"
+    },
+    {
+      "key": "keyword.swift.body",
+      "value": "Can attack on the turn it enters the field."
+    },
+    {
+      "key": "keyword.act.title",
+      "value": "Act"
+    },
+    {
+      "key": "keyword.act.body",
+      "value": "Resolves an immediate effect."
+    },
+    {
+      "key": "keyword.monarch.title",
+      "value": "Monarch"
+    },
+    {
+      "key": "keyword.monarch.body",
+      "value": "Break up to 2 Wall cards in one attack."
+    },
+    {
+      "key": "keyword.reverse.title",
+      "value": "Reverse"
+    },
+    {
+      "key": "keyword.reverse.body",
+      "value": "When revealed from a broken Wall, it may enter play without payment of its cost."
+    },
+    {
+      "key": "guide.suits",
+      "value": "Suits"
+    },
+    {
+      "key": "guide.suitTitle",
+      "value": "Suit advantage"
+    },
+    {
+      "key": "guide.suitBody",
+      "value": "Follow the arrows: +2 battle power.\nJoker has no suit advantage."
+    },
+    {
+      "key": "guide.suitTie",
+      "value": "Jack vs. Jack: suit advantage wins; otherwise both are destroyed."
+    },
+    {
+      "key": "card.raisedKing.title",
+      "value": "Raise King"
+    },
+    {
+      "key": "card.raisedKing.body",
+      "value": "Raise on your 7, 8 or 10; pay the difference and discard the base.\nAdd 1 Wall (max 6). Twice per match."
+    },
+    {
+      "key": "guide.raiseCost",
+      "value": "Cost difference"
+    }
+  ]
+}

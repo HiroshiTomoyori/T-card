@@ -1,0 +1,30 @@
+﻿using System;
+using System.Collections;
+using System.IO;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.UI;
+using Object=UnityEngine.Object;
+[InitializeOnLoad] public static class OpeningBakedChecks{
+ public const string Root="C:/Users/misak/Documents/Codex/2026-10-23/new-chat/work/opening-baked/";static bool running;
+ static OpeningBakedChecks(){EditorApplication.update+=Tick;EditorApplication.playModeStateChanged+=s=>{if(s==PlayModeStateChange.EnteredEditMode)running=false;};}
+ static void Tick(){if(running||EditorApplication.isCompiling||EditorApplication.isUpdating||!File.Exists(Root+"request"))return;if(!EditorApplication.isPlaying){EditorApplication.isPlaying=true;return;}if(Time.timeSinceLevelLoad<2)return;running=true;File.Delete(Root+"request");new GameObject("Baked opening verification").AddComponent<OpeningBakedHost>();}
+ public static void Check(bool b,string why){if(!b)throw new Exception(why);File.AppendAllText(Root+"checks.txt","PASS: "+why+"\n");}
+ static IEnumerator Capture(string name){yield return new WaitForEndOfFrame();var image=ScreenCapture.CaptureScreenshotAsTexture();File.WriteAllBytes(Root+name+".png",image.EncodeToPNG());if(name.StartsWith("settled-back-")){int different=0;for(int y=0;y<image.height;y+=8)for(int x=0;x<image.width;x+=8){var p=image.GetPixel(x,y);if(Mathf.Abs(p.r-.21f)+Mathf.Abs(p.g-.20f)+Mathf.Abs(p.b-.19f)>.15f)different++;}Check(different>20,"Baked cards produce visible pixels / "+name);}Object.Destroy(image);}
+ public static IEnumerator Run(){File.WriteAllText(Root+"result.txt","RUNNING");File.WriteAllText(Root+"checks.txt","");yield return OpeningDeckBakedAnimation.Preload();Check(OpeningDeckBakedAnimation.Data.frames==70,"70 authored AE frames loaded");Check(OpeningDeckBakedAnimation.Shader.isSupported,"GPU animation shader supported");
+ var host=new GameObject("Opening preview",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler));var canvas=host.GetComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceOverlay;canvas.sortingOrder=20000;var cs=host.GetComponent<CanvasScaler>();cs.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;cs.referenceResolution=new Vector2(900,1950);cs.matchWidthOrHeight=.5f;
+ var bg=new GameObject("Preview background",typeof(RectTransform),typeof(Image));bg.transform.SetParent(host.transform,false);var br=bg.GetComponent<RectTransform>();br.anchorMin=Vector2.zero;br.anchorMax=Vector2.one;br.offsetMin=br.offsetMax=Vector2.zero;bg.GetComponent<Image>().color=new Color(.21f,.20f,.19f);bg.GetComponent<Image>().raycastTarget=false;
+ var settings=Resources.Load<OpeningShuffleSettings>("TCardOpening/OpeningShuffleSettings");
+ Check(Mathf.Approximately(settings.bakedPlaybackSpeed,1.4f),"Opening plays at 1.4x");Check(Mathf.Abs(settings.ShuffleDuration-.95f/1.4f)<.001f,"Static export tail removed before wall dealing");
+ for(int i=0;i<OpeningDeckBakedAnimation.Data.cards;i++){var end=OpeningDeckBakedAnimation.At(i,settings.bakedAnimationDuration);var final=OpeningDeckBakedAnimation.At(i,OpeningDeckBakedAnimation.Data.duration);Check(end.travel==final.travel&&end.height==final.height,"Card "+i+" fully landed at handoff");}
+
+ var deck=new GameObject("Preview deck",typeof(RectTransform));deck.transform.SetParent(host.transform,false);var anchor=deck.GetComponent<RectTransform>();anchor.anchorMin=anchor.anchorMax=anchor.pivot=Vector2.one*.5f;anchor.sizeDelta=new Vector2(230,352);anchor.anchoredPosition=new Vector2(90,-250);
+ for(int back=0;back<2;back++){
+  var v=deck.AddComponent<OpeningShuffleView>();v.Initialize(anchor,MatchCosmetics.BackSprite(back),settings);v.Sample(settings,.55f);yield return null;Check(v.UsesBakedAnimation&&v.OverlayCanvas.GetComponentsInChildren<Graphic>().Length==1,"One graphic for the entire deck / back "+back);yield return Capture("flight-back-"+back);v.KeepStack(settings);yield return null;Check(v.VisibleCardCount==20,"Twenty opaque cards settled");yield return Capture("settled-back-"+back);Object.Destroy(v);yield return null;
+ }
+ var test=new Texture2D(16,16);var colors=new Color[256];for(int i=0;i<colors.Length;i++)colors[i]=new Color(.15f,.9f,.35f,1);test.SetPixels(colors);test.Apply();var sprite=Sprite.Create(test,new Rect(0,0,16,16),Vector2.one*.5f);var arbitrary=deck.AddComponent<OpeningShuffleView>();arbitrary.Initialize(anchor,sprite,settings);arbitrary.KeepStack(settings);yield return Capture("arbitrary-artwork");Check(arbitrary.OverlayCanvas.GetComponentInChildren<OpeningDeckBakedGraphic>().mainTexture==test,"Arbitrary future artwork is independent of baked motion");Object.Destroy(host);Object.Destroy(test);Object.Destroy(sprite);yield return null;
+ var nav=Object.FindFirstObjectByType<MenuScreenNavigation>();nav.GoTo(MenuScreenNavigation.Page.ModeSelect);while(nav.IsTransitioning)yield return null;nav.StartTemporaryMatch();float deadline=Time.realtimeSinceStartup+70;HandDealer dealer=null;while(Time.realtimeSinceStartup<deadline){dealer=Object.FindFirstObjectByType<HandDealer>();if(dealer!=null&&dealer.IsOpeningDecisionReady)break;yield return null;}Check(dealer!=null&&dealer.IsOpeningDecisionReady,"Gameplay opening completed and hand confirmation is ready");var views=Object.FindObjectsByType<OpeningShuffleView>(FindObjectsSortMode.None);Check(views.Length==2,"Both game decks use baked animation");foreach(var v in views)Check(v.UsesBakedAnimation&&v.VisibleCardCount==20,"Baked deck retained after deal");yield return Capture("actual-opening-hand");
+ File.WriteAllText(Root+"result.txt","PASS: AE data, single GPU mesh, both backs and arbitrary artwork, correct settled deck, opening hand and progression.");
+ }
+}
+public sealed class OpeningBakedHost:MonoBehaviour{IEnumerator Start(){var task=OpeningBakedChecks.Run();while(true){object next;try{if(!task.MoveNext())break;next=task.Current;}catch(Exception e){File.WriteAllText(OpeningBakedChecks.Root+"result.txt","FAIL: "+e);Debug.LogException(e);yield break;}yield return next;}EditorApplication.delayCall+=()=>EditorApplication.isPlaying=false;Destroy(gameObject);}}

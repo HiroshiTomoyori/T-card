@@ -14,6 +14,7 @@ public static class MatchCosmetics
     public static void Apply(GameObject match)
     {
         if(match==null)return;
+        foreach(var resource in match.GetComponentsInChildren<LiquidResourceView>(true))resource.ApplySelectedPalette();
         var back=BackSprite(Back);
         foreach(var dealer in match.GetComponentsInChildren<HandDealer>(true))
         {

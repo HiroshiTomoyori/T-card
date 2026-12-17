@@ -168,7 +168,7 @@ public sealed class AttackMotionPresentation : MonoBehaviour
         copy.sprite = art.overrideSprite;
         copy.material = art.material;
         CardFaceFit.Ensure(copy);
-        copy.color = art.color;
+        copy.color = card.UnrestedArtworkColor;
         copy.raycastTarget = false;
         card.GetComponent<CardGuardBadge>()?.CopyToAttackVisual(copy);
         actor.original=card.GetComponent<CanvasGroup>();if(actor.original==null)actor.original=card.gameObject.AddComponent<CanvasGroup>();actor.alpha=actor.original.alpha;actor.original.alpha=0;

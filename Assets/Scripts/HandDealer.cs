@@ -172,6 +172,8 @@ public partial class HandDealer : MonoBehaviour
     public AudioClip advancedBGM;
 
     public AudioClip dangerBGM;
+    [Tooltip("Reserved for a future climax music transition. Inactive by default.")]
+    public bool enableClimaxBgm = false;
 
     [Header("SE")]
     public AudioSource seSource;
@@ -385,7 +387,7 @@ public Transform playerWallArea;
         if(openingShuffleSettings==null)openingShuffleSettings=Resources.Load<OpeningShuffleSettings>("TCardOpening/OpeningShuffleSettings");
         var opening=openingShuffleSettings;
         bool enemyFinished=!includeEnemy;
-        if(includeEnemy)StartCoroutine(OpeningEnemyHand(opening,()=>enemyFinished=true));
+
         // Draw randomly, then reserve the final sorted layout before any card is shown.
         var drawn=new List<CardData>();
         for(int i=0;i<dealCount && currentDeck.Count>0;i++){var data=DrawRandomCardData();if(data!=null)drawn.Add(data);}
@@ -397,6 +399,7 @@ public Transform playerWallArea;
             var group=card.GetComponent<CanvasGroup>();if(group==null)group=card.AddComponent<CanvasGroup>();group.alpha=0;
             var layout=card.GetComponent<LayoutElement>();if(layout!=null)layout.ignoreLayout=false;
             cards.Add(rect);
+            yield return null; // Spread prefab/font/material creation before visible dealing.
         }
         SortPlayerHand();Canvas.ForceUpdateCanvases();ForceHandLayout();
         var targets=new List<Vector3>();var rotations=new List<Quaternion>();var scales=new List<Vector3>();
@@ -409,6 +412,7 @@ public Transform playerWallArea;
             card.DOKill();if(pro!=null)pro.isBeingMovedManually=true;
             var layout=card.GetComponent<LayoutElement>();if(layout!=null)layout.ignoreLayout=true;
         }
+        if(includeEnemy)StartCoroutine(OpeningEnemyHand(opening,()=>enemyFinished=true));
         int inFlight=0;
         for(int i=0;i<cards.Count;i++)
         {
@@ -1696,7 +1700,7 @@ public void DamageEnemyWall(
             enemyWallAliveCount
         );
 
-        if(enemyWallAliveCount <= 0)
+        if(enemyWallAliveCount <= 0 && enableClimaxBgm)
         {
             // 今のBGM停止
             if(bgmSource != null)
@@ -1791,6 +1795,7 @@ public void DamageEnemyWall(
 
     void ChangeDangerBGM()
     {
+        if(!enableClimaxBgm)return;
         if(bgmSource == null)
             return;
 
@@ -2185,7 +2190,7 @@ bool shieldTrigger =
 
         var reverse = ReverseChoiceManager.I;
         if (reverse != null)
-            yield return reverse.PlayCue(data, playIndex, playCount, turnManager.playerBattleArea.GetComponentInParent<Canvas>());
+            yield return reverse.PlayCue(data, playIndex, playCount, turnManager.playerBattleArea.GetComponentInParent<Canvas>(), turnManager.playerBattleArea);
         if (turnManager.IsBattleEnded) yield break;
 
         GameObject triggerCard =

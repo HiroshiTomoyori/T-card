@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.UI;
 
 [DisallowMultipleComponent, DefaultExecutionOrder(520)]
@@ -54,7 +54,7 @@ public sealed class CardSwiftBadge : MonoBehaviour
         root.anchorMin = root.anchorMax = source.rectTransform.pivot;
         root.pivot = Vector2.zero;
         root.anchoredPosition = area.min + Vector2.Scale(area.size, settings.guardBadgeInset) + offset + HandBadgeLayout.Offset(card.data, HandBadgeLayout.Kind.Swift, area.width, settings);
-        root.sizeDelta = Vector2.one * (area.width * settings.IdleGuardBadgeSize * sizeMultiplier);
+        root.sizeDelta = Vector2.one * (area.width * settings.IdleGuardBadgeSize * sizeMultiplier * HandBadgeLayout.Scale);
         root.localScale = Vector3.one; root.localRotation = Quaternion.identity; root.SetAsLastSibling();
         if (appearedAt < 0 && source.canvasRenderer.GetInheritedAlpha() > .01f && source.color.a > .01f)
             appearedAt = Time.unscaledTime;
@@ -73,6 +73,18 @@ public sealed class CardSwiftBadge : MonoBehaviour
             haloMaterial.SetFloat("_Breath", wave);
         }
         Sample(Mathf.FloorToInt(Mathf.Repeat(Time.unscaledTime * animationSpeed, 4f) * FrameRate) % Frames);
+    }
+    internal static System.Collections.IEnumerator PreloadAssets()
+    {
+        for(int i=0;i<pages.Length;i++) {
+            if(pages[i]!=null)continue;
+            var request=Resources.LoadAsync<Texture2D>("TCardSwift/Loop"+i);
+            yield return request;pages[i]=request.asset as Texture2D;
+        }
+        if(glowTexture==null) {
+            var request=Resources.LoadAsync<Texture2D>("TCardSwift/GlowMask");
+            yield return request;glowTexture=request.asset as Texture2D;
+        }
     }
     bool Create(Image source)
     {

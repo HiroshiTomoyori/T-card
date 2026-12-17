@@ -26,6 +26,7 @@ Shader "T-card/Liquid Resource"
    #include "UnityCG.cginc"
    float4 _RectSize,_Panel,_Motion,_Waves,_DryColor,_LiquidColor,_DepthColor,_WaveColor,_BeamColor,_Wave2Color,_GlowColor,_Light;
    sampler2D _SuitTex;float4 _Suits,_SuitLight,_SuitColor;
+   float _PaletteGradient;
    struct a2v{float4 vertex:POSITION;float2 uv:TEXCOORD0;float4 color:COLOR;};
    struct v2f{float4 pos:SV_POSITION;float2 uv:TEXCOORD0;float4 color:COLOR;};
    v2f vert(a2v v){v2f o;o.pos=UnityObjectToClipPos(v.vertex);o.uv=v.uv;o.color=v.color;return o;}
@@ -82,9 +83,23 @@ Shader "T-card/Liquid Resource"
     float flickerTime=time*_Light.z;
     float energy=lerp(.55,.12+.66*noise(flickerTime*.80,2),saturate(_Light.y));
     float3 liquid=lerp(_LiquidColor.rgb,_DepthColor.rgb,depth*.20);
-    liquid=lerp(liquid,float3(1,1,1),(.02+.10*noise(flickerTime*.75,31))*_Light.x);
+    // Overlapping standing waves breathe across the entire body of water.
+    // Temporal modulation changes brightness locally rather than translating a light blob.
+    float radiance=.48+.18*sin(uv.x*12+uv.y*5)*(2*noise(flickerTime*.7,14)-1)
+                         +.16*sin(uv.y*14-uv.x*4)*(2*noise(flickerTime*.57,29)-1)
+                         +.12*sin(uv.x*8-uv.y*11)*(2*noise(flickerTime*.83,47)-1)
+                         +.10*sin(flickerTime*1.3);
+    radiance=saturate(radiance);
+    float3 pastel=lerp(_LiquidColor.rgb,_DryColor.rgb,smoothstep(.08,.92,uv.y));
+    liquid=lerp(liquid,pastel,_PaletteGradient);
+    liquid=lerp(liquid,lerp(_LiquidColor.rgb,float3(1,1,1),.56),(.025+.55*radiance)*_Light.x);
+    liquid+=_LiquidColor.rgb*radiance*.22*_Light.x;
     liquid*=1-(.07+.27*(1-noise(flickerTime*.60,32)))*depth*saturate(_Light.y);
-    float3 dry=_DryColor.rgb*(.8+.2*uv.y);
+    float vesselGradient=saturate(uv.y*.72+(1-uv.x)*.28);
+    float grey=dot(_DryColor.rgb,float3(.2126,.7152,.0722));
+    float3 dry=lerp(grey.xxx,_DryColor.rgb,lerp(.60,1.12,vesselGradient))*lerp(.63,1.16,vesselGradient);
+    dry=lerp(dry,float3(1,1,1),pow(vesselGradient,3)*.045);
+    dry=lerp(dry,pastel*lerp(.94,1.04,vesselGradient),_PaletteGradient);
     float3 col=lerp(dry,liquid,fill);
     float stripe=exp(-abs(uv.y-wave)*size.y/1.3);
     float wave2=wave-.026+.022*sin(uv.x*7.2-phase*.6);
@@ -108,7 +123,8 @@ Shader "T-card/Liquid Resource"
         if(any(local<0)||any(local>1))continue;
         float2 atlasUV=float2((local.x+fmod(n,4))*.25,local.y);
         float4 glyph=tex2D(_SuitTex,atlasUV);
-        float opacity=(.64+.36*noise(st*.58,n+83))*_SuitLight.x*fill*min(1,depthPixels/max(1,size.x*.126));
+        float birth=smoothstep(0,.025,slot)*(1-smoothstep(.975,1,slot))*smoothstep(n*.08,n*.08+1,time);
+        float opacity=(.64+.36*noise(st*.58,n+83))*_SuitLight.x*fill*min(1,depthPixels/max(1,size.x*.126))*birth;
         col=lerp(col,_SuitColor.rgb,glyph.a*opacity);
         col+=_SuitColor.rgb*glyph.a*opacity*_SuitLight.y*.2;
     }

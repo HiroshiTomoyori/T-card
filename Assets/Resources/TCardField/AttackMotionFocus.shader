@@ -27,7 +27,8 @@
     {
      if(n>=_Count)break;
      float softWall=max(_Flags[n].z,_Flags[n].w);
-     float d=distanceToBox(p,_Entries[n],lerp(lerp(8,24,_Flags[n].w)*_ViewSize.z,_WallTune.x,_Flags[n].z));
+     float cardRadius=min(_Entries[n].z,_Entries[n].w)*.08;
+     float d=distanceToBox(p,_Entries[n],lerp(lerp(cardRadius,24*_ViewSize.z,_Flags[n].w),_WallTune.x,_Flags[n].z));
      // Fade outwards from the zone. Cards inside the wall zone remain fully lit.
      float feather=max(1,_Flags[n].x*_ViewSize.z);
      hole=max(hole,(1-smoothstep(-feather*.35*softWall,feather,d))*_Flags[n].y);

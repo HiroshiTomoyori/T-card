@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.UI;
 using System.Collections.Generic;
 [DefaultExecutionOrder(500)]
@@ -54,11 +54,11 @@ public sealed class AttackSelectionPresentation : MonoBehaviour
         foreach(var c in corners){var p=RectTransformUtility.WorldToScreenPoint(EventCamera,c);min=Vector2.Min(min,p);max=Vector2.Max(max,p);}return UnityEngine.Rect.MinMaxRect(min.x,min.y,max.x,max.y);
     }
     Rect CardBounds(CardController card){return Bounds(card.artworkImage!=null?card.artworkImage.rectTransform:(RectTransform)card.transform);}
-    void Add(Rect bounds,Color tint,float power,bool keepLit,float highlight=0,bool wallZone=false,float weight=1)
+    void Add(Rect bounds,Color tint,float power,bool keepLit,float highlight=0,bool wallZone=false,float weight=1,bool wallCutout=false)
     {
-        if(count>=32||weight<=0)return;var s=AttackSelectionSettings.Load();float scale=Screen.width/720f;bounds.center+=s.glowOffset*scale;bounds.size+=s.glowSizeAdjustment*scale;
+        if(count>=32||weight<=0)return;var s=AttackSelectionSettings.Load();float scale=Screen.width/720f;if(!wallCutout){bounds.center+=s.glowOffset*scale;bounds.size+=s.glowSizeAdjustment*scale;}
         if(weight<1)retiringCount++;
-        boxes[count]=new Vector4(bounds.center.x,bounds.center.y,bounds.width,bounds.height);colors[count]=new Vector4(tint.r,tint.g,tint.b,power*tint.a*weight);flags[count]=new Vector4(keepLit?weight:0,highlight*weight,wallZone?1:0,0);count++;
+        boxes[count]=new Vector4(bounds.center.x,bounds.center.y,bounds.width,bounds.height);colors[count]=new Vector4(tint.r,tint.g,tint.b,power*tint.a*weight);flags[count]=new Vector4(keepLit?weight:0,highlight*weight,wallCutout?-1:wallZone?1:0,0);count++;
     }
     void Place(RectTransform rect,Rect screen)
     {
@@ -197,7 +197,7 @@ public sealed class AttackSelectionPresentation : MonoBehaviour
                 Rect haloBounds = Expand(wallBounds, s.wallZoneHighlightPadding * unit);
                 float strength = Mathf.Lerp(1f - s.wallZoneBreathDepth, 1f, breath);
                 // Clear the shared lowlight over the entire selectable zone.
-                Add(haloBounds, Color.clear, 0f, true, weight: 1f-confirmation);
+                Add(haloBounds, Color.clear, 0f, true, weight: 1f-confirmation,wallCutout:true);
                 ShowWallZoneBehind(walls[0].transform.parent, haloBounds, targetColor, strength * (1f-confirmation), s);
                 WallZoneGlowVisible = !confirming;
             }

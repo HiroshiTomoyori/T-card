@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 public sealed class CardPlayPresentation : MonoBehaviour
@@ -8,6 +8,7 @@ public sealed class CardPlayPresentation : MonoBehaviour
     public static bool IsActPlaying=>activeActs>0;
     public static bool IsPlaying=>active>0;
     public float Elapsed {get;private set;}
+    public float PresentationElapsed {get;private set;}
     public bool IsEnemy {get;private set;}
     public Image Artwork {get;private set;}
     public CardPlayAtmosphereGraphic Atmosphere {get;private set;}
@@ -24,10 +25,12 @@ public sealed class CardPlayPresentation : MonoBehaviour
     {var rt=Rect(parent,name);rt.gameObject.AddComponent<CanvasRenderer>();var graphic=rt.gameObject.AddComponent<T>();graphic.raycastTarget=false;return graphic;}
     static float Smooth(float a,float b,float t)=>Mathf.SmoothStep(0,1,Mathf.InverseLerp(a,b,t));
     static float Ease(float p)=>1-Mathf.Pow(1-Mathf.Clamp01(p),3);
-    public static IEnumerator Play(CardData data,Transform area,CardController replaced=null,bool isEnemy=false)
+    public static IEnumerator Play(CardData data,Transform area,CardController replaced=null,bool isEnemy=false,bool isReverse=false)
     {
         var s=CardPlaySettings.Load();if(!s.enabledEffect||data==null||data.artwork==null||area==null)yield break;
         Canvas owner=area.GetComponentInParent<Canvas>();if(owner==null)yield break;owner=owner.rootCanvas;
+        var reverseSettings=isReverse?ReversePlaySettings.Load():null;
+        if(isReverse)s=reverseSettings.MakePlaySettings(s);
         var root=Rect(owner.transform,"Card play presentation");root.anchorMin=Vector2.zero;root.anchorMax=Vector2.one;root.offsetMin=root.offsetMax=Vector2.zero;
         var layer=root.gameObject.AddComponent<Canvas>();layer.overrideSorting=true;layer.sortingLayerID=owner.sortingLayerID;int order=owner.sortingOrder;
         foreach(var c in owner.GetComponentsInChildren<Canvas>(true))if(c!=layer&&c.sortingLayerID==layer.sortingLayerID)order=Mathf.Max(order,c.sortingOrder);
@@ -51,28 +54,31 @@ public sealed class CardPlayPresentation : MonoBehaviour
         var surface=Graphic<TurnDrawHighlightGraphic>(holder,"Play surface highlight");surface.surface=true;surface.maskable=false;
         foreach(var graphic in new Graphic[]{halo,fx.Artwork,surface}){var r=graphic.rectTransform;r.anchorMin=Vector2.zero;r.anchorMax=Vector2.one;r.offsetMin=r.offsetMax=Vector2.zero;}
         var dealer=Object.FindFirstObjectByType<HandDealer>();Sprite back=dealer!=null?dealer.cardBackSprite:null;if(back==null)back=data.artwork;
+        var reverseClip=isReverse?ReversePlayClip.Create(root,holder,reveal,center,reverseSettings):null;
         float elapsed=0;
         try
         {
-            while(elapsed<s.TotalTime)
+            while(elapsed<(isReverse?reverseSettings.Duration:s.TotalTime))
             {
-                fx.Elapsed=elapsed;float rotate=s.RotateTime,arrival=rotate+s.HoldTime,total=s.TotalTime;
-                float u=Mathf.Clamp01(elapsed/rotate),zoom=Mathf.Lerp(s.initialSizeRatio,1,Ease(u))+s.zoomOvershoot*Mathf.Sin(Mathf.PI*u),yaw=Mathf.PI*(1-Smooth(0,1,u));
-                float travel=Smooth(arrival,total,elapsed),fade=1-travel;
+                float clock=isReverse?reverseSettings.NativeTime(elapsed,s):elapsed;
+                fx.Elapsed=clock;fx.PresentationElapsed=elapsed;float rotate=s.RotateTime,arrival=rotate+s.HoldTime,total=s.TotalTime;
+                float u=Mathf.Clamp01(clock/rotate),zoom=Mathf.Lerp(s.initialSizeRatio,1,Ease(u))+s.zoomOvershoot*Mathf.Sin(Mathf.PI*u),yaw=Mathf.PI*(1-Smooth(0,1,u));
+                float travel=Smooth(arrival,total,clock),fade=1-travel;
                 holder.anchoredPosition=Vector2.Lerp(center,target,travel);holder.sizeDelta=Vector2.Lerp(reveal*zoom,finalSize,travel);
-                holder.localScale=new Vector3(elapsed<rotate?Mathf.Max(.018f,Mathf.Abs(Mathf.Cos(yaw))):1,1,1);holder.localRotation=Quaternion.Euler(0,0,elapsed<rotate?s.initialTilt*(1-Ease(u)):0);
+                holder.localScale=new Vector3(clock<rotate?Mathf.Max(.018f,Mathf.Abs(Mathf.Cos(yaw))):1,1,1);holder.localRotation=Quaternion.Euler(0,0,clock<rotate?s.initialTilt*(1-Ease(u)):0);
                 fx.Artwork.color=new Color(1,1,1,(isAct || deferredJoker)?fade:1);
-                fx.Artwork.sprite=elapsed<rotate&&Mathf.Cos(yaw)<0?back:data.artwork;
-                float light=s.highlightStrength*Smooth(rotate*.08f,rotate*.84f,elapsed)*fade,sweep=Mathf.InverseLerp(rotate*.64f,rotate*1.34f,elapsed);
+                fx.Artwork.sprite=clock<rotate&&Mathf.Cos(yaw)<0?back:data.artwork;
+                float light=s.highlightStrength*Smooth(rotate*.08f,rotate*.84f,clock)*fade,sweep=Mathf.InverseLerp(rotate*.64f,rotate*1.34f,clock);
                 halo.Configure(light*s.outerGlowStrength,s.glowSpread*fit,sweep,s.Highlight(isEnemy));surface.Configure(light,0,sweep,s.Highlight(isEnemy));
-                atmosphere.Configure(s,reveal,elapsed,fit,isEnemy);
-                Color dim=s.Backdrop(isEnemy);dim.r=dim.g=dim.b=0f;dim.a*=s.backdropOpacity*Smooth(0,rotate*.32f,elapsed)*fade;backdrop.color=dim;
+                atmosphere.Configure(s,reveal,clock,fit,isEnemy);
+                Color dim=s.Backdrop(isEnemy);dim.r=dim.g=dim.b=0f;dim.a*=s.backdropOpacity*Smooth(0,rotate*.32f,clock)*fade;backdrop.color=dim;
                 Vector2 footprint=holder.sizeDelta*new Vector2(Mathf.Max(.2f,holder.localScale.x)*.94f,.9f);shadow.rectTransform.sizeDelta=footprint+Vector2.one*s.shadowBlur*fit*5;shadow.rectTransform.anchoredPosition=holder.anchoredPosition+s.shadowOffset*fit;
                 shadow.SetArtworkCutout(fx.Artwork);
-                shadow.Configure(footprint,Mathf.Max(1,s.shadowBlur)*fit,s.shadowStrength*Smooth(0,rotate*.46f,elapsed)*fade,s.Shadow(isEnemy));
-                yield return null;elapsed+=Time.unscaledDeltaTime*Mathf.Max(.05f,s.speed);
+                shadow.Configure(footprint,Mathf.Max(1,s.shadowBlur)*fit,s.shadowStrength*Smooth(0,rotate*.46f,clock)*fade,s.Shadow(isEnemy));
+                if(reverseClip!=null)reverseClip.Sample(elapsed);
+                yield return null;elapsed+=Time.unscaledDeltaTime*Mathf.Max(.05f,s.speed)*(isReverse?Mathf.Max(.05f,reverseSettings.speed):1);
             }
         }
-        finally{if(root!=null){root.gameObject.SetActive(false);Object.Destroy(root.gameObject);}}
+        finally{if(root!=null){root.gameObject.SetActive(false);Object.Destroy(root.gameObject);}if(isReverse&&s!=null)Object.Destroy(s);}
     }
 }

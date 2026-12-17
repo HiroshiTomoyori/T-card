@@ -27,3 +27,7 @@ Thumbs.db
 *.slnx
 .utmp/
 *_BurstDebugInformation_DoNotShip/
+
+# Generated Unity performance test run data
+Assets/Resources/PerformanceTestRunInfo.json*
+Assets/Resources/PerformanceTestRunSettings.json*

@@ -38,3 +38,5 @@ MonoBehaviour:
   handFlipDuration: 0.15
   afterDealHold: 0.15
   discardFadeDuration: 0.35
+  bakedAnimationDuration: 0.95
+  bakedPlaybackSpeed: 1.4

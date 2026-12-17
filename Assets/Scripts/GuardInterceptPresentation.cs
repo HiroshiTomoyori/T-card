@@ -9,7 +9,6 @@ public sealed class GuardInterceptPresentation : MonoBehaviour
     public static int ActiveCount { get; private set; }
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void ResetCache() { System.Array.Clear(Pages, 0, Pages.Length); ActiveCount = 0; }
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Preload()
     {
         var host = new GameObject("Guard interception preload");

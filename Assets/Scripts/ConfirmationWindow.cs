@@ -48,6 +48,51 @@ internal sealed class ConfirmationWindow
             new Vector2(size.x * .9f, Mathf.Max(1, copyTop - copyBottom)), 25f * units, theme.textColor);
     }
 
+    internal void LayoutVerticalChoices(Graphic backIcon, Graphic acceptIcon, float visualScale = 1f, Button cancel = null)
+    {
+        var theme = ConfirmationTheme.Load();
+        Vector2 size = Rect.rect.size;
+        // Use the same sizing rule and row height as the standard windows.
+        float units = Mathf.Max(.01f, Mathf.Min(size.x / 366f, size.y / 208f));
+        float textUnits = units / Mathf.Max(1f, visualScale);
+        float margin = 16f * units, gap = 16f * units;
+        Vector2 buttonSize = new Vector2(size.x - margin * 2, theme.buttonSize.y * units);
+        float lower = -size.y * .5f + margin + buttonSize.y * .5f;
+        if(cancel!=null)
+        {
+            SetRect((RectTransform)cancel.transform,new Vector2(0,lower-10f*units),new Vector2(120f*units,36f*units));
+            cancel.GetComponent<ConfirmationGlass>().SetLabelReferenceHeight(theme.buttonSize.y*textUnits);
+            lower += 48f*units;
+        }
+        float upper = lower + buttonSize.y + gap;
+        SetRect((RectTransform)Back.transform, new Vector2(0, upper), buttonSize);
+        SetRect((RectTransform)Accept.transform, new Vector2(0, lower), buttonSize);
+        float top = size.y * .5f - margin, titleHeight = 26f * units;
+        PlaceLabel(heading, top - titleHeight * .5f, new Vector2(size.x * .9f, titleHeight), 15f * units, theme.textColor);
+        float copyBottom = upper + buttonSize.y * .5f + 10f * units, copyTop = top - titleHeight;
+        PlaceLabel(Message, (copyBottom + copyTop) * .5f, new Vector2(size.x * .9f, Mathf.Max(1, copyTop - copyBottom)), 25f * units, theme.textColor);
+        Back.GetComponent<ConfirmationGlass>().SetLabelReferenceHeight(theme.buttonSize.y * textUnits);
+        Accept.GetComponent<ConfirmationGlass>().SetLabelReferenceHeight(theme.buttonSize.y * textUnits);
+        PlaceChoiceIcon(Back, backIcon, units, buttonSize);
+        PlaceChoiceIcon(Accept, acceptIcon, units, buttonSize);
+        var navigation = Back.navigation; navigation.mode = Navigation.Mode.Explicit; navigation.selectOnDown = Accept; Back.navigation = navigation;
+        navigation = Accept.navigation; navigation.mode = Navigation.Mode.Explicit; navigation.selectOnUp = Back; navigation.selectOnDown=cancel; Accept.navigation = navigation;
+        if(cancel!=null){navigation=cancel.navigation;navigation.mode=Navigation.Mode.Explicit;navigation.selectOnUp=Accept;cancel.navigation=navigation;}
+    }
+
+    static void PlaceChoiceIcon(Button button, Graphic icon, float units, Vector2 size)
+    {
+        var label = button.GetComponentInChildren<Text>();
+        label.alignment = TextAnchor.MiddleLeft;
+        label.rectTransform.offsetMin = new Vector2((icon != null ? 68f : 16f) * units, 2f);
+        label.rectTransform.offsetMax = new Vector2(-16f * units, -2f);
+        if (icon == null) return;
+        icon.raycastTarget = false;
+        icon.rectTransform.anchorMin = icon.rectTransform.anchorMax = icon.rectTransform.pivot = Vector2.one * .5f;
+        float extent = (icon is CustomizeGlyph ? 48f : 40f) * units;
+        SetRect(icon.rectTransform, new Vector2(-size.x * .5f + 33f * units, 0), Vector2.one * extent);
+    }
+
     internal static Button CreateChoice(Transform parent, string name, string caption, bool primary, UnityAction click)
     {
         var rect = CreateRect(parent, name);

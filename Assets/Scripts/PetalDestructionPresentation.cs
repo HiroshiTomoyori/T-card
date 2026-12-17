@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -18,7 +18,6 @@ public sealed class PetalDestructionPresentation : MonoBehaviour
     static string Path(int page)=>"TCardPetalDestruction/Page"+page.ToString("00");
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void Reset(){System.Array.Clear(Pages,0,Pages.Length);ActiveCount=0;LayoutHoldCount=0;playing.Clear();}
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Preload(){var go=new GameObject("Petal destruction async preload");DontDestroyOnLoad(go);go.AddComponent<PetalDestructionPreloader>();}
     internal static IEnumerator LoadPages(){for(int i=0;i<Pages.Length;i++){if(Pages[i]!=null)continue;var request=Resources.LoadAsync<Texture2D>(Path(i));yield return request;Pages[i]=request.asset as Texture2D;}}
     public static bool Play(CardController card)

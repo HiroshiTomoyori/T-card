@@ -54,8 +54,8 @@ Shader "T-card/Card Boundary Shadow"
     float2 faceUv=p/max(.001,_Card.xy)+.5;
     float inFace=step(0,faceUv.x)*step(faceUv.x,1)*step(0,faceUv.y)*step(faceUv.y,1);
     float faceAlpha=tex2D(_ArtworkTex,lerp(_ArtworkUV.xy,_ArtworkUV.zw,saturate(faceUv))).a;
-    float fromFace=max(abs(p.x)-_Card.x*.5,abs(p.y)-_Card.y*.5);
-    alpha*=smoothstep(0,max(fwidth(fromFace),.5),fromFace);
+    // Remove only the rounded card interior, not a square footprint at its corners.
+    alpha*=smoothstep(0,aa,contact);
     float combined=edge+alpha*(1-edge);
     return float4((edge.xxx+_ShadowColor.rgb*alpha*(1-edge))/max(.0001,combined),combined);
    }

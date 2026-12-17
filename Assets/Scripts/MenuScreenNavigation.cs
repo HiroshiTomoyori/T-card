@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -92,6 +92,7 @@ public sealed class MenuScreenNavigation : MonoBehaviour
         foreach(Page page in new[]{Page.ModeSelect,Page.Options,Page.Customize,Page.Shop})CreatePage(page);
         CreateTransition();
         built=true;CurrentPage=Page.Main;Layout();
+        TCardFramePacing.SetMenuActive(true);
         if(returnToMode){returnToMode=false;ApplyPage(Page.ModeSelect);}
     }
     void Remember(GameObject go){if(mainControls.Contains(go))return;mainControls.Add(go);mainActive.Add(go.activeSelf);}
@@ -122,6 +123,7 @@ public sealed class MenuScreenNavigation : MonoBehaviour
             shadow.effectColor=new Color(0,0,0,.45f);shadow.effectDistance=new Vector2(0,-5);
         }
         if(page==Page.Customize){backButtons[page].gameObject.SetActive(false);CustomizeScreen.Create(rect,Back);}
+        if(page==Page.Options){var library=root.AddComponent<OptionsLibraryView>();library.Initialize(font);backButtons[page].onClick.RemoveAllListeners();backButtons[page].onClick.AddListener(()=>{if(!library.ReturnToIndex())Back();});}
         root.SetActive(false);
     }
     Button CreateButton(RectTransform parent,string label,UnityEngine.Events.UnityAction action)
@@ -261,6 +263,7 @@ public sealed class MenuScreenNavigation : MonoBehaviour
     void Update()
     {
         if(!built)return;
+        TCardFramePacing.SetMenuActive(MenuAvailable&&!startingMatch);
         if(!MenuAvailable){foreach(var page in pages.Values)if(page.gameObject.activeSelf)page.gameObject.SetActive(false);return;}
         if(startingMatch)return;
         Layout();
@@ -294,7 +297,7 @@ public sealed class MenuScreenNavigation : MonoBehaviour
     public void StartTemporaryMatch(){StartMatch(false);} public void StartMatch(bool advanced)
     {
         if(!MenuAvailable||startingMatch||transitioning||CurrentPage!=Page.ModeSelect)return;
-        startingMatch=true;foreach(var page in pages.Values)page.gameObject.SetActive(false);
+        startingMatch=true;TCardFramePacing.SetMenuActive(false);foreach(var page in pages.Values)page.gameObject.SetActive(false);
         TitleManager.isAdvancedRule=advanced;GameSettings.IsAdvancedRule=advanced;
         foreach(var flow in title.gameScreen.GetComponentsInChildren<GameFlowManager>(true))flow.selectedDifficulty=GameFlowManager.Difficulty.Normal;
         title.SelectDifficulty();

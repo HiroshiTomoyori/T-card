@@ -298,13 +298,7 @@ public partial class CardEffectManager :
                                 "AI選択 → 追加ターン"
                             );
 
-                            turnManager
-                                .RequestEnemyExtraTurn();
-
-                            turnManager
-                                .SendCardToOwnGraveyard(
-                                    card
-                                );
+                            turnManager.ResolveJokerExtraTurn(card,true);
                         }
 
                         break;

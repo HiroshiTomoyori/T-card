@@ -91,7 +91,9 @@
     for(int n=0;n<32;n++)
     {
      if(n>=_Count)break;
-     float d=distanceToBox(p,_Entries[n],lerp(8*_ViewSize.z,_WallTune.x,saturate(_Flags[n].z)));
+     // The lowlight opening and the zone light must use the same rounded outline.
+     float cardRadius=min(_Entries[n].z,_Entries[n].w)*.08;
+     float d=distanceToBox(p,_Entries[n],lerp(cardRadius,_WallTune.x,saturate(abs(_Flags[n].z))));
      float inside = 1-smoothstep(-1,1,d);
      if (_Flags[n].z > .5)
      {

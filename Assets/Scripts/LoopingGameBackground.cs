@@ -49,8 +49,8 @@ public sealed class LoopingGameBackground : MonoBehaviour
     {
         MatchWindowPalette.Bind(this);
         if(useCosmeticStill)return;
-        if(videoClip == null || videoClip.name == "GothicCrimsonCityLoopV3" || videoClip.name == "GothicCrimsonCityLoopV3Game" || videoClip.name == "GothicCrimsonCityLoop60" || videoClip.name == "GothicCrimsonCityLoopSmooth60")
-            videoClip = Resources.Load<VideoClip>("TCardBackground/GothicCrimsonCityLoopSmooth60VP8");
+        if(videoClip == null || videoClip.name == "GothicCrimsonCityLoopV3" || videoClip.name == "GothicCrimsonCityLoopV3Game" || videoClip.name == "GothicCrimsonCityLoop60" || videoClip.name == "GothicCrimsonCityLoopSmooth60" || videoClip.name == "GothicCrimsonCityLoopSmooth60VP8")
+            videoClip = Resources.Load<VideoClip>("TCardBackground/GothicCrimsonCityLoopHD60");
         if(videoClip == null) return;
         if(videoClip.name == "GothicCrimsonCityLoopSmooth60VP8" && Mathf.Abs(visibleUV.y - 1f / 1870f) < .00001f)
             visibleUV = new Rect(0, 0, 1, 1);
