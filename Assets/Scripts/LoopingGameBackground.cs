@@ -8,6 +8,8 @@ using UnityEngine.Video;
 public sealed class LoopingGameBackground : MonoBehaviour
 {
     public VideoClip videoClip;
+    [Tooltip("Androidでは背景動画デコーダーのメモリを節約するため、既定で静止画を表示します。")]
+    public bool playVideoOnAndroid = false;
     [Range(.1f, 3f)] public float playbackSpeed = 1f;
     public Color tint = Color.white;
     [Tooltip("Visible area of the game-ready background video.")]
@@ -49,6 +51,7 @@ public sealed class LoopingGameBackground : MonoBehaviour
     {
         MatchWindowPalette.Bind(this);
         if(useCosmeticStill)return;
+        if(Application.platform == RuntimePlatform.Android && !playVideoOnAndroid) return;
         if(videoClip == null || videoClip.name == "GothicCrimsonCityLoopV3" || videoClip.name == "GothicCrimsonCityLoopV3Game" || videoClip.name == "GothicCrimsonCityLoop60" || videoClip.name == "GothicCrimsonCityLoopSmooth60" || videoClip.name == "GothicCrimsonCityLoopSmooth60VP8")
             videoClip = Resources.Load<VideoClip>("TCardBackground/GothicCrimsonCityLoopHD60");
         if(videoClip == null) return;
