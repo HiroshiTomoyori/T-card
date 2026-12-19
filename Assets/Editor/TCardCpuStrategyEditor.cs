@@ -6,11 +6,12 @@ using UnityEngine;
 public static class TCardCpuStrategyHierarchy
 {
     static readonly TCardCpuStrategy[] Modes = {
-        TCardCpuStrategy.Aggressive, TCardCpuStrategy.Cautious, TCardCpuStrategy.Balanced
+        TCardCpuStrategy.Aggressive, TCardCpuStrategy.Cautious, TCardCpuStrategy.Balanced, TCardCpuStrategy.Expert
     };
-    static readonly string[] Names = { "超積極", "慎重", "バランス" };
+    static readonly string[] Names = { "超積極", "慎重", "バランス", "最強" };
     static readonly GUIContent[] Compact = {
-        new GUIContent("攻", "超積極"), new GUIContent("慎", "慎重"), new GUIContent("均", "バランス")
+        new GUIContent("攻", "超積極"), new GUIContent("慎", "慎重"), new GUIContent("均", "バランス"),
+        new GUIContent("強", "最強")
     };
 
     static TCardCpuStrategyHierarchy()
@@ -35,9 +36,9 @@ public static class TCardCpuStrategyHierarchy
         var go = EditorUtility.InstanceIDToObject(instanceId) as GameObject;
         if (go == null) return;
         var brain = go.GetComponent<TCardEnemyAIBrain>();
-        if (brain == null || rect.width < 105f) return;
+        if (brain == null || rect.width < 130f) return;
         const float width = 23f;
-        float x = rect.xMax - width * 3 - 4f;
+        float x = rect.xMax - width * Modes.Length - 4f;
         for (int i = 0; i < Modes.Length; i++)
         {
             var button = new Rect(x + i * width, rect.y, width, rect.height);
@@ -59,7 +60,9 @@ public static class TCardCpuStrategyHierarchy
                     SetMode(brain, Modes[i]);
             }
         }
-        string description = brain.cpuStrategy == TCardCpuStrategy.Aggressive
+        string description = brain.cpuStrategy == TCardCpuStrategy.Expert
+            ? "探索範囲を広げ、勝ち筋と防御を優先します。"
+            : brain.cpuStrategy == TCardCpuStrategy.Aggressive
             ? "ウォール攻撃と勝ち筋を強く優先します。"
             : brain.cpuStrategy == TCardCpuStrategy.Cautious
                 ? "防御と盤面の維持を重視します。" : "攻撃と防御を均等に評価します。";

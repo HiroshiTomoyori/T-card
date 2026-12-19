@@ -1,0 +1,134 @@
+{
+  "model": "Approximate headless advanced-rules simulation; Expert uses a beam and bounded combat forecast, not the Unity CPU search",
+  "gamesPerPair": 168,
+  "results": [
+    {
+      "matchup": [
+        "Aggressive",
+        "Cautious"
+      ],
+      "wins": [
+        82,
+        86
+      ],
+      "draws": 0,
+      "firstWins": [
+        35,
+        37
+      ]
+    },
+    {
+      "matchup": [
+        "Aggressive",
+        "Balanced"
+      ],
+      "wins": [
+        84,
+        84
+      ],
+      "draws": 0,
+      "firstWins": [
+        37,
+        37
+      ]
+    },
+    {
+      "matchup": [
+        "Aggressive",
+        "Expert"
+      ],
+      "wins": [
+        79,
+        89
+      ],
+      "draws": 0,
+      "firstWins": [
+        37,
+        42
+      ]
+    },
+    {
+      "matchup": [
+        "Cautious",
+        "Balanced"
+      ],
+      "wins": [
+        93,
+        75
+      ],
+      "draws": 0,
+      "firstWins": [
+        43,
+        34
+      ]
+    },
+    {
+      "matchup": [
+        "Cautious",
+        "Expert"
+      ],
+      "wins": [
+        72,
+        96
+      ],
+      "draws": 0,
+      "firstWins": [
+        36,
+        48
+      ]
+    },
+    {
+      "matchup": [
+        "Balanced",
+        "Expert"
+      ],
+      "wins": [
+        79,
+        89
+      ],
+      "draws": 0,
+      "firstWins": [
+        32,
+        37
+      ]
+    }
+  ],
+  "totals": {
+    "Aggressive": {
+      "games": 504,
+      "turns": 5550,
+      "summons": 2482,
+      "wallAttacks": 2448,
+      "unitAttacks": 361,
+      "blocks": 478,
+      "reverses": 971
+    },
+    "Cautious": {
+      "games": 504,
+      "turns": 5862,
+      "summons": 2721,
+      "wallAttacks": 2558,
+      "unitAttacks": 738,
+      "blocks": 662,
+      "reverses": 939
+    },
+    "Balanced": {
+      "games": 504,
+      "turns": 5501,
+      "summons": 2449,
+      "wallAttacks": 2578,
+      "unitAttacks": 433,
+      "blocks": 429,
+      "reverses": 962
+    },
+    "Expert": {
+      "games": 504,
+      "turns": 5696,
+      "summons": 2635,
+      "wallAttacks": 2668,
+      "unitAttacks": 95,
+      "blocks": 613,
+      "reverses": 969
+    }
+  }
+}

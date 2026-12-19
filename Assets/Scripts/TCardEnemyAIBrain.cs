@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-public enum TCardCpuStrategy { Aggressive, Cautious, Balanced }
+public enum TCardCpuStrategy { Aggressive, Cautious, Balanced, Expert }
 
 public class TCardEnemyAIBrain : MonoBehaviour
 {
@@ -11,12 +11,16 @@ public class TCardEnemyAIBrain : MonoBehaviour
     [Header("CPU strategy")]
     public TCardCpuStrategy cpuStrategy = TCardCpuStrategy.Balanced;
 
+    bool IsExpert => cpuStrategy == TCardCpuStrategy.Expert;
     float OffenseWeight => cpuStrategy == TCardCpuStrategy.Aggressive ? 2.5f :
-        cpuStrategy == TCardCpuStrategy.Cautious ? 0.6f : 1f;
+        cpuStrategy == TCardCpuStrategy.Cautious ? 0.6f : IsExpert ? 1.35f : 1f;
     float DefenseWeight => cpuStrategy == TCardCpuStrategy.Cautious ? 2.5f :
-        cpuStrategy == TCardCpuStrategy.Aggressive ? 0.55f : 1f;
+        cpuStrategy == TCardCpuStrategy.Aggressive ? 0.55f : IsExpert ? 1.35f : 1f;
     float MaterialWeight => cpuStrategy == TCardCpuStrategy.Cautious ? 1.5f :
-        cpuStrategy == TCardCpuStrategy.Aggressive ? 0.8f : 1f;
+        cpuStrategy == TCardCpuStrategy.Aggressive ? 0.8f : IsExpert ? 1.15f : 1f;
+    int SummonNodeLimit => IsExpert ? 4096 : 2048;
+    int SummonTimeLimit => IsExpert ? 450 : 300;
+    int BeamWidth => IsExpert ? 40 : 24;
 
     [Header("Debug")]
     public bool showDecisionLog = true;
@@ -30,7 +34,7 @@ public class TCardEnemyAIBrain : MonoBehaviour
 
     int ChooseVariedScore(List<float> scores, float window, float winningThreshold = 10000000f)
     {
-        bool varied = varyCloseDecisions && window > 0f;
+        bool varied = !IsExpert && varyCloseDecisions && window > 0f;
         return CpuVarietySelector.Choose(scores, varied ? window : 0f, varied ? UnityEngine.Random.value : 0f, winningThreshold);
     }
 
@@ -190,11 +194,11 @@ public class TCardEnemyAIBrain : MonoBehaviour
             var baseline = ReadStrategicState(hand, maxResource, currentEnemyWall,
                 playerWallCount, playerField, enemyField);
             var baselineSearch = new StrategicSearch();
-            SearchSummons(baseline, hand, baselineSearch, 6);
+            SearchSummons(baseline, hand, baselineSearch, 6, IsExpert);
             retainedPlan = baselineSearch.best;
             if(baselineSearch.choice != null && retainedPlan < 10000000f)
             {
-                var forecast = new BattleForecast();
+                var forecast = new BattleForecast { compact = IsExpert };
                 retainedPlan = ForecastAttacks(baselineSearch.choice, forecast, 6) + baselineSearch.choice.effectValue + baselineSearch.choice.handValue;
             }
         }
@@ -227,11 +231,11 @@ public class TCardEnemyAIBrain : MonoBehaviour
             var state = ReadStrategicState(remainingHand, maxResource + 1, currentEnemyWall,
                 playerWallCount, playerField, enemyField);
             var search = new StrategicSearch();
-            SearchSummons(state, remainingHand, search, 6);
+            SearchSummons(state, remainingHand, search, 6, IsExpert);
             float chargePlan = search.best;
             if(search.choice != null && chargePlan < 10000000f)
             {
-                var forecast = new BattleForecast();
+                var forecast = new BattleForecast { compact = IsExpert };
                 chargePlan = ForecastAttacks(search.choice, forecast, 6) + search.choice.effectValue + search.choice.handValue;
             }
             score += chargePlan * 0.8f;
@@ -266,6 +270,7 @@ public class TCardEnemyAIBrain : MonoBehaviour
         if(maxResource >= 13 && bestChargePlan <= retainedPlan + 50f)
             return null;
 
+        if (IsExpert && chargeCards.Count == 0) return null;
         int variedCharge = ChooseVariedScore(chargeScores, actionVarietyWindow);
         return variedCharge >= 0 ? chargeCards[variedCharge] : best;
     }
@@ -1405,6 +1410,8 @@ bool CanSpecialBreak(
             return 10000000f + future + state.effectValue;
         float score = offense * 1.3f * OffenseWeight + Mathf.Min(future, 16000f) * 0.45f * OffenseWeight;
         score -= danger >= 900000f ? (state.extraTurn ? 12000f : 2000000f) : danger * 0.9f * DefenseWeight;
+        // Preserve a next-turn finishing threat when the visible reply is survivable.
+        if(IsExpert && future >= 900000f && danger < 900000f) score += 4500f;
         if(state.extraTurn)
             score += 2500f + Mathf.Min(future, 20000f) * 0.9f;
         foreach(var unit in state.own)
@@ -1521,8 +1528,11 @@ bool CanSpecialBreak(
         return EvaluateStrategicState(clear,context)>EvaluateStrategicState(extra,context);
     }
 
-    void SearchSummons(StrategicState state, List<CardData> hand, StrategicSearch context, int depth)
+    void SearchSummons(StrategicState state, List<CardData> hand, StrategicSearch context, int depth, bool compact = false)
     {
+        int nodeLimit = compact ? 512 : SummonNodeLimit;
+        int timeLimit = compact ? 45 : SummonTimeLimit;
+        int beamWidth = compact ? 12 : BeamWidth;
         ConsiderSummon(state, EvaluateStrategicState(state, context), context);
         var frontier = new List<StrategicState> {state};
         var visited = new HashSet<string>();
@@ -1533,7 +1543,7 @@ bool CanSpecialBreak(
             {
                 for(int index = 0; index < hand.Count; index++)
                 {
-                    if(level > 0 && (context.nodes >= 2048 || context.clock.ElapsedMilliseconds > 300)) break;
+                    if(level > 0 && (context.nodes >= nodeLimit || context.clock.ElapsedMilliseconds > timeLimit)) break;
                     foreach(var next in SummonSuccessors(parent, hand, index, context))
                     {
                         if(!visited.Add(PositionKey(next, true))) continue;
@@ -1551,16 +1561,16 @@ bool CanSpecialBreak(
             var selected = new HashSet<StrategicState>();
             foreach(var candidate in candidates)
             {
-                if(frontier.Count >= 24) break;
+                if(frontier.Count >= beamWidth) break;
                 if(candidate.Item1 >= 10000000f || !openings.Add(candidate.Item2.first)) continue;
                 frontier.Add(candidate.Item2); selected.Add(candidate.Item2);
             }
             foreach(var candidate in candidates)
             {
-                if(frontier.Count >= 24) break;
+                if(frontier.Count >= beamWidth) break;
                 if(candidate.Item1 < 10000000f && selected.Add(candidate.Item2)) frontier.Add(candidate.Item2);
             }
-            if(context.best > 10000000f || context.nodes >= 2048 || context.clock.ElapsedMilliseconds > 300) break;
+            if(context.best > 10000000f || context.nodes >= nodeLimit || context.clock.ElapsedMilliseconds > timeLimit) break;
         }
     }
     float QuickStateValue(StrategicState state)
@@ -1592,18 +1602,21 @@ bool CanSpecialBreak(
         var state = ReadStrategicState(hand, mana, ownWalls, foeWalls, playerField, enemyField, slots);
         var context = new StrategicSearch();
         int depth = Config != null ? Mathf.Max(1, Mathf.Min(6, Config.lookaheadDepth)) : 6;
+        if(IsExpert) depth = 8;
         SearchSummons(state, hand, context, depth);
         if(context.best < 10000000f)
         {
             var forecasts = new List<Tuple<float, StrategicState>>(context.finalists.Values);
             forecasts.Sort((a,b) => b.Item1.CompareTo(a.Item1));
+            var forecastClock = System.Diagnostics.Stopwatch.StartNew();
             var hold = new BattleForecast();
             float bestBattle = ForecastAttacks(state, hold, 6) + state.effectValue + state.handValue;
             StrategicState battleChoice = state;
             var choices = new List<StrategicState> { state };
             var scores = new List<float> { bestBattle };
-            for(int i = 0; i < Mathf.Min(6, forecasts.Count); i++)
+            for(int i = 0; i < Mathf.Min(IsExpert ? 12 : 6, forecasts.Count); i++)
             {
+                if(IsExpert && i >= 2 && forecastClock.ElapsedMilliseconds > 500) break;
                 var candidate = forecasts[i].Item2;
                 var forecast = new BattleForecast();
                 float score = ForecastAttacks(candidate, forecast, 6) + candidate.effectValue + candidate.handValue;
@@ -1741,7 +1754,8 @@ bool CanSpecialBreak(
         string key = depth + ":" + PositionKey(state);
         if(search.memo.TryGetValue(key, out float cached)) return cached;
         float worst = DefenseTerminal(state, search);
-        bool limited = depth == 0 || search.nodes >= 768 || search.clock.ElapsedMilliseconds > 150;
+        bool limited = depth == 0 || search.nodes >= (IsExpert ? 1536 : 768) ||
+            search.clock.ElapsedMilliseconds > (IsExpert ? 220 : 150);
         search.nodes++;
         for(int a = 0; a < state.foe.Count; a++)
         {
@@ -1770,6 +1784,7 @@ bool CanSpecialBreak(
     {
         public int nodes;
         public bool useReserve;
+        public bool compact;
         public readonly StrategicSearch position;
         public readonly System.Diagnostics.Stopwatch clock = System.Diagnostics.Stopwatch.StartNew();
         public readonly Dictionary<string, float> memo = new Dictionary<string, float>();
@@ -1851,8 +1866,8 @@ bool CanSpecialBreak(
         string key = depth + ":" + PositionKey(state);
         if(forecast.memo.TryGetValue(key, out float cached)) return cached;
         bool smallPosition = state.own.Count + state.foe.Count <= 6;
-        int nodeLimit = smallPosition ? 256 : 48;
-        int timeLimit = smallPosition ? 100 : 50;
+        int nodeLimit = forecast.compact ? 96 : IsExpert ? (smallPosition ? 512 : 128) : (smallPosition ? 256 : 48);
+        int timeLimit = forecast.compact ? 30 : IsExpert ? (smallPosition ? 140 : 75) : (smallPosition ? 100 : 50);
         if(forecast.nodes >= nodeLimit || forecast.clock.ElapsedMilliseconds > timeLimit)
         {
             float limited = QuickAfterBattleScore(state);
