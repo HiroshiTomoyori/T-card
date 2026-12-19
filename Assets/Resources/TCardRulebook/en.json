@@ -155,7 +155,7 @@
     },
     {
       "key": "card.king.body",
-      "value": "On play: add 1 Wall from your deck (max 6)."
+      "value": "On normal play: add 1 Wall from your deck (max 6)."
     },
     {
       "key": "card.joker.title",
@@ -231,11 +231,19 @@
     },
     {
       "key": "card.raisedKing.body",
-      "value": "Raise on your 7, 8 or 10; pay the difference and discard the base.\nAdd 1 Wall (max 6). Twice per match."
+      "value": "Play King on top of your 7, 8 or 10; pay the cost difference. The base stays underneath.\nSwift. No Wall is added. Twice per match."
     },
     {
       "key": "guide.raiseCost",
       "value": "Cost difference"
+    },
+    {
+      "key": "guide.power",
+      "value": "Power {0}"
+    },
+    {
+      "key": "card.joker.power",
+      "value": "Power: defeats every other rank except 3 and Jack."
     }
   ]
 }

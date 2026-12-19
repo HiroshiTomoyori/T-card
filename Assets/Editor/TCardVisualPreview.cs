@@ -249,7 +249,7 @@ public sealed class TCardVisualPreview : EditorWindow
         }
         else if(subject is AEAttackSettings ae)
         {
-            Card("Victim",Vector2.zero,size,true);var clip=alternate?ae.wallCrossClip:ae.straightClip;if(clip==null||!clip.IsValid){error="AE clip is missing on this asset.";return;}
+            Card("Victim",Vector2.zero,size,true);var clip=ae.Clip(enemy,alternate);if(clip==null||!clip.IsValid){error="AE clip is missing on this asset.";return;}
             duration=clip.Duration/Mathf.Max(.05f,ae.effectSpeed)+.2f;var palette=ae.Colors(enemy,alternate);
             float unit=alternate?size.x*5*ae.wallWidthMultiplier/clip.sourceSize.x:size.y*ae.cardHeightMultiplier/clip.sourceSize.y;
             Vector2 extent=Vector2.Scale(clip.sourceSize*unit,alternate?ae.wallSizeMultiplier:ae.cardSizeMultiplier),offset=alternate?ae.wallOffset:ae.cardOffset;

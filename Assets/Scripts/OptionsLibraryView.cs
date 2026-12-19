@@ -8,6 +8,8 @@ using UnityEngine.UI;
 // Menu references are independent of the in-match drawer and never change the selected rules.
 public sealed class OptionsLibraryView : MonoBehaviour
 {
+    public Slider BgmSlider {get;private set;}
+    public Slider SeSlider {get;private set;}
     public ScrollRect RuleScroll {get;private set;}
     public string CurrentView {get;private set;}="Index";
     public RulebookDocument Document {get;private set;}
@@ -15,7 +17,7 @@ public sealed class OptionsLibraryView : MonoBehaviour
     public bool Regular {get;private set;}
     public Button CasualTab {get;private set;}
     public Button RegularTab {get;private set;}
-    RectTransform panel,header;Text windowTitle;GameObject index,reader,cards,modeBar;Font font;
+    RectTransform panel,header;Text windowTitle;GameObject index,reader,cards,modeBar,audioPage;Font font;
     readonly Color ink=new Color(.95f,.92f,.85f),gold=new Color(.80f,.71f,.52f);
     public void Initialize(Font typeface)
     {
@@ -29,6 +31,8 @@ public sealed class OptionsLibraryView : MonoBehaviour
         windowTitle=Label(panel,"",34,-108,532,88,56,ink);windowTitle.gameObject.name="Reference window heading";
         Entry("Rulebook","Complete rules for Casual and Regular",28,OpenRulebook);
         Entry("Card List","Cards, effects and icons",168,OpenCardList);
+        Entry("Audio","Music and sound effect levels",308,OpenAudio);
+        BuildAudio();
         modeBar=Rect("Reference mode selector",panel,0,24,600,56).gameObject;CasualTab=ModeButton(36,"Casual",false);RegularTab=ModeButton(306,"Regular",true);
         cards=Rect("Separate card list",panel,0,82,300,600).gameObject;cards.transform.localScale=Vector3.one*2;
         CardList=cards.AddComponent<CardGuideView>();CardList.Initialize(FindFirstObjectByType<HandDealer>(FindObjectsInactive.Include),true);CardList.SetReferenceMode(false);CardList.SetTitleVisible(false);
@@ -51,6 +55,32 @@ public sealed class OptionsLibraryView : MonoBehaviour
         var b=r.gameObject.AddComponent<Button>();b.targetGraphic=surface;b.onClick.AddListener(action);var nav=b.navigation;nav.mode=Navigation.Mode.None;b.navigation=nav;
         Label(r,title,24,16,480,42,30,ink);Label(r,description,24,65,480,31,18,gold);r.gameObject.AddComponent<PolishedButtonMotion>();
     }
+    void BuildAudio()
+    {
+        audioPage=Rect("Audio controls",panel,0,0,600,1180).gameObject;
+        BgmSlider=Volume("BGM",72,GameAudioSettings.BGM,GameAudioSettings.SetBGM);
+        SeSlider=Volume("SE",250,GameAudioSettings.SE,GameAudioSettings.SetSE);
+    }
+    Slider Volume(string caption,float y,float value,UnityEngine.Events.UnityAction<float> change)
+    {
+        Label(audioPage.transform,caption,40,y,400,48,30,ink);
+        var number=Label(audioPage.transform,"",448,y,112,48,24,gold);number.alignment=TextAnchor.MiddleRight;
+        var rt=Rect(caption+" volume",audioPage.transform,48,y+64,504,64);
+        var touch=rt.gameObject.AddComponent<Image>();touch.color=Color.clear;
+        var slider=rt.gameObject.AddComponent<Slider>();slider.minValue=0;slider.maxValue=1;
+        var track=Rect("Track",rt,0,29,504,6).gameObject.AddComponent<DrawerSurface>();track.radius=3;track.color=new Color(1,1,1,.14f);track.raycastTarget=false;
+        var fill=Rect("Fill",track.transform,0,0,504,6).gameObject.AddComponent<DrawerSurface>();fill.radius=3;fill.color=gold;fill.raycastTarget=false;
+        fill.rectTransform.anchorMin=Vector2.zero;fill.rectTransform.anchorMax=Vector2.one;fill.rectTransform.offsetMin=fill.rectTransform.offsetMax=Vector2.zero;
+        var area=Rect("Handle area",rt,0,16,504,32);
+        var handle=Rect("Volume thumb",area,0,0,32,32).gameObject.AddComponent<DrawerSurface>();handle.radius=16;handle.color=ink;
+        handle.rectTransform.pivot=Vector2.one*.5f;handle.rectTransform.sizeDelta=new Vector2(32,0);handle.rectTransform.anchoredPosition=Vector2.zero;
+        slider.fillRect=fill.rectTransform;slider.handleRect=handle.rectTransform;slider.targetGraphic=handle;
+        var navigation=slider.navigation;navigation.mode=Navigation.Mode.None;slider.navigation=navigation;
+        slider.SetValueWithoutNotify(value);number.text=Mathf.RoundToInt(value*100)+"%";
+        slider.onValueChanged.AddListener(v=>{change(v);number.text=Mathf.RoundToInt(v*100)+"%";});return slider;
+    }
+    public void OpenAudio(){Show("Audio");BgmSlider.value=GameAudioSettings.BGM;SeSlider.value=GameAudioSettings.SE;}
+    void OnDisable(){if(audioPage!=null)GameAudioSettings.Save();}
     void BuildRulebook()
     {
         if(reader!=null){reader.SetActive(false);Destroy(reader);}
@@ -90,7 +120,7 @@ public sealed class OptionsLibraryView : MonoBehaviour
     void PaintModes(){((DrawerSurface)CasualTab.targetGraphic).color=!Regular?new Color(.44f,.35f,.22f):new Color(.16f,.15f,.13f);((DrawerSurface)RegularTab.targetGraphic).color=Regular?new Color(.44f,.35f,.22f):new Color(.16f,.15f,.13f);}
     public void SetReferenceMode(bool regular){Regular=regular;CardList.SetReferenceMode(regular);BuildRulebook();PaintModes();Show(CurrentView);if(CurrentView=="Rulebook")OpenRulebook();}
     public bool ReturnToIndex(){if(CurrentView=="Index")return false;Show("Index");return true;}
-    void Show(string view){CurrentView=view;header.gameObject.SetActive(view=="Index");index.SetActive(view=="Index");reader.SetActive(view=="Rulebook");cards.SetActive(view=="Card List");modeBar.SetActive(view!="Index");windowTitle.text=view=="Rulebook"?Document.title:view=="Card List"?CardList.Data.Text("guide.title"):"";windowTitle.gameObject.SetActive(view!="Index");modeBar.transform.SetAsLastSibling();}
+    void Show(string view){if(CurrentView=="Audio")GameAudioSettings.Save();CurrentView=view;audioPage.SetActive(view=="Audio");header.gameObject.SetActive(view=="Index");index.SetActive(view=="Index");reader.SetActive(view=="Rulebook");cards.SetActive(view=="Card List");modeBar.SetActive(view=="Rulebook"||view=="Card List");windowTitle.text=view=="Rulebook"?Document.title:view=="Card List"?CardList.Data.Text("guide.title"):view=="Audio"?"Audio":"";windowTitle.gameObject.SetActive(view!="Index");modeBar.transform.SetAsLastSibling();}
     void OnEnable(){if(panel!=null)Show("Index");}
     void LateUpdate(){Fit();}
     void Fit()

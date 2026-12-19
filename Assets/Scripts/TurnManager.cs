@@ -281,7 +281,7 @@ IEnumerator FirstTurnRoutine()
         Debug.Log("敵先攻1ターン目");
 
         yield return StartCoroutine(
-            EnemyTurnRoutine()
+            EnemyTurnRoutine(true)
         );
 
         yield return ShowTurnLogo(
@@ -1105,7 +1105,7 @@ void SetEnemyWallClickable(bool value)
     );
 }
 
-        IEnumerator EnemyTurnRoutine()
+        IEnumerator EnemyTurnRoutine(bool openingTurn = false)
         {
             bool extraEnemy=enemyExtraTurnRequested;enemyExtraTurnRequested=false;
             actionGlowTurn = 2;
@@ -1126,7 +1126,8 @@ void SetEnemyWallClickable(bool value)
                 true, extra:extraEnemy
             );
 
-            if(handDealer != null)
+            // The first player skips only the opening draw, including when the CPU starts.
+            if(!openingTurn && handDealer != null)
             {
                 yield return handDealer.DrawEnemyTurnStartCard();
             }
@@ -3914,7 +3915,7 @@ public void ShowJokerEffectSelectPanel(CardController jokerCard)
 void OnSelectJokerClear()
 {
     if(pendingJokerEffectCard==null)return;
-    if (RequestPlayerDecision("joker-clear", "Use Joker to clear all cards from the field?", OnSelectJokerClear)) return;
+    if (RequestJokerEffectConfirmation("joker-clear", "Use Joker to clear all cards from the field?", OnSelectJokerClear)) return;
     if(CommitPendingJokerHandChoice(true))return;
     if(jokerEffectPanel != null)
         jokerEffectPanel.SetActive(false);
@@ -3931,7 +3932,7 @@ void OnSelectJokerClear()
     public void OnSelectJokerExtraTurn()
     {
         if(pendingJokerEffectCard==null)return;
-        if (RequestPlayerDecision("joker-extra", "Use Joker to take an extra turn?", OnSelectJokerExtraTurn)) return;
+        if (RequestJokerEffectConfirmation("joker-extra", "Use Joker to take an extra turn?", OnSelectJokerExtraTurn)) return;
         if(CommitPendingJokerHandChoice(false))return;
         if(jokerEffectPanel != null)
             jokerEffectPanel.SetActive(false);
@@ -4759,7 +4760,9 @@ public partial class TurnManager
         Color? focusColor = null, float focusStrength = 1f)
     {
         if (IsBattleEnded || IsChoosingEnemyHand || (handDealer != null && handDealer.IsHandLimitDecisionReady)) return true;
+#if UNITY_EDITOR
         if (TitleManager.SkipActionConfirmations) return false;
+#endif
         if (automaticDecisionDepth > 0 || approvedPlayerDecisionKey == key) return false;
         if (IsPlayerDecisionOpen) return true;
         EnsurePlayerDecisionUi();
@@ -4839,6 +4842,9 @@ public partial class TurnManager
         canvas.sortingOrder = source.sortingOrder + 220;
         Image shade = overlay.GetComponent<Image>();
         shade.color = ConfirmationTheme.Load().StrengthenLowlight(new Color(0f, 0f, 0f, 0.18f)); shade.raycastTarget = true;
+        var outsideCancel=overlay.AddComponent<Button>();
+        outsideCancel.transition=Selectable.Transition.None;
+        outsideCancel.onClick.AddListener(()=>{if(IsJokerEffectConfirmation)RejectPlayerDecision();});
         CanvasGroup group = overlay.GetComponent<CanvasGroup>();
         group.ignoreParentGroups = true; group.interactable = group.blocksRaycasts = true;
         var focus = new GameObject("Decision lowlight and card glows", typeof(RectTransform), typeof(AttackSelectionGraphic));
@@ -4852,6 +4858,8 @@ public partial class TurnManager
         playerDecisionWindow = new ConfirmationWindow(playerDecisionOverlay, "Decision Content", "Confirm Action",
             "Cancel Action", "Back", RejectPlayerDecision, "Confirm Action", "Confirm", AcceptPlayerDecision);
         playerDecisionBody = playerDecisionWindow.Rect;
+        // Consume body taps so only the actual backdrop cancels the Joker confirmation.
+        playerDecisionBody.gameObject.AddComponent<UnityEngine.EventSystems.EventTrigger>();
         overlay.SetActive(false);
     }
 
@@ -4861,8 +4869,9 @@ public partial class TurnManager
         var canvas = playerDecisionOverlay.GetComponentInParent<Canvas>().rootCanvas;
         RefreshPlayerDecisionFocus(canvas);
         float unit = Screen.width / 720f * Mathf.Max(.5f, playerDecisionPanelScale) / 2f;
+        if(IsJokerEffectConfirmation)unit*=1.3f;
         var theme = ConfirmationTheme.Load();
-        Vector2 size = Vector2.Min(theme.WindowSize * unit, Screen.safeArea.size);
+        Vector2 size = Vector2.Min(theme.WindowSize * unit, Screen.safeArea.size*(IsJokerEffectConfirmation?.94f:1f));
         RectTransform board = playerDecisionBoard != null ? playerDecisionBoard : playerDecisionOverlay;
         playerDecisionBody.sizeDelta = size / canvas.scaleFactor;
         bool aceChoice = pendingPlayerDecisionKey != null && pendingPlayerDecisionKey.StartsWith("destroy-target:", System.StringComparison.Ordinal);

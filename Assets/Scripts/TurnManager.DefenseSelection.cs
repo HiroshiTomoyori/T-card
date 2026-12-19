@@ -6,6 +6,7 @@ public partial class TurnManager
     readonly List<GameObject> pendingEnemyWallTargets=new List<GameObject>();
     System.Action pendingDefenseConfirmation;
     CardController defenseContextAttacker;
+    CardController incomingRestVisual;
     CardController selectedDefenseBlocker;
     bool defenseConfirmationApproved;
     DefenseSelectionPresentation defenseSelectionPresentation;
@@ -64,6 +65,8 @@ public partial class TurnManager
     }
     void SyncDefenseSelectionPresentation()
     {
+        if(incomingRestVisual!=pendingEnemyAttacker){if(incomingRestVisual!=null)incomingRestVisual.SetAttackPresentationActive(false);incomingRestVisual=pendingEnemyAttacker;}
+        if(incomingRestVisual!=null)incomingRestVisual.SetAttackPresentationActive(!IsBattleEnded);
         if(DefenseSelectionActive&&!HasUntappedPlayerBlocker())RunAutomaticDecision(OnNoBlockButtonClicked);
         if(defenseContextAttacker!=pendingEnemyAttacker||!DefenseSelectionActive){pendingDefenseConfirmation=null;selectedDefenseBlocker=null;defenseContextAttacker=pendingEnemyAttacker;}
         if(defenseSelectionPresentation==null){defenseSelectionPresentation=GetComponent<DefenseSelectionPresentation>();if(defenseSelectionPresentation==null)defenseSelectionPresentation=gameObject.AddComponent<DefenseSelectionPresentation>();defenseSelectionPresentation.Initialize(this);}

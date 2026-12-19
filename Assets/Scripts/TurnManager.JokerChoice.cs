@@ -9,8 +9,24 @@ public partial class TurnManager
     CardController committedJokerChoice;
     bool committedJokerClear;
     Graphic modernJokerCardMark, modernJokerActMark;
+    bool jokerChoiceHiddenForConfirmation;
+    bool IsJokerEffectConfirmation=>pendingPlayerDecisionKey=="joker-clear"||pendingPlayerDecisionKey=="joker-extra";
+    bool RequestJokerEffectConfirmation(string key,string message,System.Action accept)
+    {
+        return RequestPlayerDecision(key,message,accept,RestoreJokerChoiceAfterConfirmation,()=>{
+            jokerChoiceHiddenForConfirmation=jokerEffectPanel!=null&&jokerEffectPanel.activeSelf;
+            if(jokerChoiceHiddenForConfirmation)jokerEffectPanel.SetActive(false);
+        });
+    }
+    void RestoreJokerChoiceAfterConfirmation()
+    {
+        if(jokerChoiceHiddenForConfirmation&&jokerEffectPanel!=null&&pendingJokerEffectCard!=null&&!IsBattleEnded)
+            jokerEffectPanel.SetActive(true);
+        jokerChoiceHiddenForConfirmation=false;
+    }
     void ShowModernJokerChoice(CardController joker)
     {
+        jokerChoiceHiddenForConfirmation=false;
         if(jokerEffectPanel!=null&&modernJokerWindow==null)jokerEffectPanel.SetActive(false);
         if(modernJokerWindow==null)
         {
@@ -35,7 +51,7 @@ public partial class TurnManager
         }
         var parent=(RectTransform)modernJokerWindow.Rect.parent;
         var owner=parent.GetComponentInParent<Canvas>().rootCanvas;
-        var size=Vector2.Min((ConfirmationTheme.Load().WindowSize*1.2f+new Vector2(0,70))*(Screen.width/720f),Screen.safeArea.size*.94f);
+        var size=Vector2.Min((ConfirmationTheme.Load().WindowSize*1.4f+new Vector2(0,100))*(Screen.width/720f),Screen.safeArea.size*.94f);
         modernJokerWindow.Rect.sizeDelta=size/Mathf.Max(.01f,owner.scaleFactor);
         modernJokerWindow.LayoutVerticalChoices(modernJokerActMark,modernJokerCardMark,1.2f,modernJokerCancel);
         var group=joker.GetComponent<CanvasGroup>();if(group==null)group=joker.gameObject.AddComponent<CanvasGroup>();group.alpha=0;

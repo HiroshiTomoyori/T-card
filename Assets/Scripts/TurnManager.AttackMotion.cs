@@ -7,11 +7,15 @@ public partial class TurnManager
     public IEnumerator PlayAttackBattleMotion(CardController attacker,CardController defender,bool guardIntercept=false)
     {
         if(attacker==null||defender==null)yield break;
+        using(attacker.HoldAttackPresentation())
+        using(defender.HoldAttackPresentation())
+        {
         int outcome=CompareBattleCards(attacker,defender);
         var victims=new List<CardController>();if(outcome<=0)victims.Add(attacker);if(outcome>=0)victims.Add(defender);
         if(guardIntercept && GuardInterceptPresentation.CanPresent(defender))
             yield return GuardInterceptPresentation.Play(defender,this,()=>PlayAttackMotion(attacker,new List<CardController>{defender},victims,null,focusAlreadyVisible:true));
         else yield return PlayAttackMotion(attacker,new List<CardController>{defender},victims,null);
+        }
     }
     public IEnumerator PlayAttackMotion(CardController attacker,IList<CardController> related,IList<CardController> victims,Transform zone,bool preserveWallFocus=false,bool focusAlreadyVisible=false)
     {

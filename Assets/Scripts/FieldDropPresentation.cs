@@ -9,6 +9,7 @@ public sealed class FieldDropPresentation : MonoBehaviour
     readonly Vector3[] geometryCorners=new Vector3[4];
     readonly System.Collections.Generic.List<CardController> wallGeometryCards=new System.Collections.Generic.List<CardController>();
     Image target;FieldHighlightGraphic glow;RaiseTargetGraphic raiseDestination;CardDrag drag;Vector2 pointer;Camera pointerCamera;
+    readonly System.Collections.Generic.List<RaiseTargetGraphic> raiseTargets=new System.Collections.Generic.List<RaiseTargetGraphic>();
     float opacity,start,targetAlpha,transitionTime=1,clock;bool activeDrag;
     internal static readonly Color RaiseViolet = new Color(.41f, .095f, .84f);
     internal const float RaiseKingGlowStrength = .60f;
@@ -108,16 +109,22 @@ public sealed class FieldDropPresentation : MonoBehaviour
     }
     void HideRaiseGlows()
     {
-        if (raiseDestination != null) raiseDestination.enabled = false;
+        foreach(var effect in raiseTargets)if(effect!=null)effect.Hide();
     }
     void RefreshRaiseGlows(CardController targetCard, CardController king)
     {
         if (targetCard == null || king == null || root == null) { HideRaiseGlows(); return; }
+        if(raiseDestination!=null&&raiseDestination.Target!=targetCard){raiseDestination.Hide();raiseDestination=null;}
+        if(raiseDestination==null){
+            foreach(var effect in raiseTargets)if(effect!=null&&effect.Target==targetCard){raiseDestination=effect;break;}
+            if(raiseDestination==null)foreach(var effect in raiseTargets)if(effect!=null&&!effect.enabled){raiseDestination=effect;break;}
+        }
         if (raiseDestination == null)
         {
-            var go = new GameObject("Raise destination brackets and stack cue", typeof(RectTransform), typeof(CanvasRenderer), typeof(RaiseTargetGraphic));
+            var go = new GameObject("Raise destination violet glow and breathing filigree", typeof(RectTransform), typeof(CanvasRenderer), typeof(RaiseTargetGraphic));
             go.layer = root.gameObject.layer;
             raiseDestination = go.GetComponent<RaiseTargetGraphic>();
+            raiseTargets.Add(raiseDestination);
         }
         raiseDestination.Show(targetCard, root, Time.unscaledTime);
     }

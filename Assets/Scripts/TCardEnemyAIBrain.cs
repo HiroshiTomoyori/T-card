@@ -125,7 +125,7 @@ public class TCardEnemyAIBrain : MonoBehaviour
             else joker.extraTurn = true;
             return score + DrawTacticalGain(joker, state, search, offense, danger);
         }
-        if(HasEffect(card, EffectType.RecoverWall) && state.ownWalls < 5 && KingRecoveriesAvailable > 0)
+        if(!raised && HasEffect(card, EffectType.RecoverWall) && state.ownWalls < 5 && KingRecoveriesAvailable > 0)
             score += 800f;
         if(!affordable || (state.own.Count >= state.slots && !raised)) return score;
         var developed = state.Copy();
@@ -141,7 +141,7 @@ public class TCardEnemyAIBrain : MonoBehaviour
         }
         developed.own.Add(new StrategicUnit { data = card,
             sick = !raised && !HasEffect(card, EffectType.NoSummonSickness) });
-        if(HasEffect(card, EffectType.RecoverWall) && developed.ownWalls < 9 && KingRecoveriesAvailable > 0)
+        if(!raised && HasEffect(card, EffectType.RecoverWall) && developed.ownWalls < 9 && KingRecoveriesAvailable > 0)
             developed.ownWalls++;
         return score + DrawTacticalGain(developed, state, search, offense, danger);
     }
@@ -1471,7 +1471,7 @@ bool CanSpecialBreak(
             if(HasEffect(card, EffectType.Draw1)) next.effectValue += 650f;
             if(HasEffect(card, EffectType.ChargeTopDeck)) { next.mana++; next.effectValue += 900f; }
             if(HasEffect(card, EffectType.DiscardEnemyHand)) next.effectValue += 500f;
-            if(HasEffect(card, EffectType.RecoverWall) && next.ownWalls < 9 && next.kingRecoveries > 0)
+            if(basis < 0 && HasEffect(card, EffectType.RecoverWall) && next.ownWalls < 9 && next.kingRecoveries > 0)
             { next.ownWalls++; next.kingRecoveries--; }
             yield return next;
         }

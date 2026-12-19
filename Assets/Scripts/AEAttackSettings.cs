@@ -43,7 +43,8 @@ public sealed class AEAttackSettings : ScriptableObject
     public float attackerContactShare=.8f;
     [Range(0,1),Tooltip("横方向の寄せ具合。カードが接触できる最小限の移動は維持") ] public float battleLateralMotion=.8f;
     [Min(0)] public float contactGap=0;
-    [HideInInspector] public AEAttackClip straightClip,wallCrossClip;
+    [HideInInspector] public AEAttackClip straightClip,wallCrossClip,normalClip;
+    public AEAttackClip Clip(bool monarch,bool cross)=>cross?wallCrossClip:(!monarch&&normalClip!=null?normalClip:straightClip);
     static AEAttackSettings cached;
     public static AEAttackSettings Load()
     {

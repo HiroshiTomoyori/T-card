@@ -14,33 +14,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   enabledEffect: 1
   normal:
-    blade: {r: 1, g: 0.9920907, b: 0.9198113, a: 1}
-    bloom: {r: 0.764151, g: 0.72314996, b: 0.5298594, a: 1}
-    fragments: {r: 0.72, g: 1, b: 0.91, a: 1}
+    blade: {r: 1, g: 1, b: 1, a: 1}
+    bloom: {r: 1, g: 1, b: 1, a: 1}
+    fragments: {r: 1, g: 1, b: 1, a: 1}
   monarchNormal:
-    blade: {r: 0.9614362, g: 0.8349056, b: 1, a: 1}
-    bloom: {r: 0.49966076, g: 0.23028658, b: 0.7075472, a: 1}
-    fragments: {r: 0.9, g: 0.75, b: 1, a: 1}
+    blade: {r: 1, g: 1, b: 1, a: 1}
+    bloom: {r: 1, g: 1, b: 1, a: 1}
+    fragments: {r: 1, g: 1, b: 1, a: 1}
   monarchWall:
-    blade: {r: 0.8694632, g: 0.8443396, b: 1, a: 1}
-    bloom: {r: 0.5196471, g: 0.23949803, b: 0.735849, a: 1}
-    fragments: {r: 0.9, g: 0.75, b: 1, a: 1}
+    blade: {r: 1, g: 1, b: 1, a: 1}
+    bloom: {r: 1, g: 1, b: 1, a: 1}
+    fragments: {r: 1, g: 1, b: 1, a: 1}
   opacity: 1
   glowOpacity: 1
-  cardHeightMultiplier: 2.2
+  cardHeightMultiplier: 2.55
   cardSizeMultiplier: {x: 1, y: 1}
   cardOffset: {x: 0, y: 0}
-  cardAngle: 12
-  wallWidthMultiplier: 1.35
+  cardAngle: 0
+  wallWidthMultiplier: 1.62
   wallSizeMultiplier: {x: 1, y: 1}
   wallOffset: {x: 0, y: 0}
   wallAngle: 0
   wallReferenceCount: 5
   effectSpeed: 1
-  battleStartAtContactFrame: 1
+  battleStartAtContactFrame: 0
   alignBattleContact: 1
   attackerContactShare: 0.8
   battleLateralMotion: 0.204
   contactGap: 0
-  straightClip: {fileID: 11400000, guid: df8f8663f1d5565f9bac8a9b38e55d56, type: 2}
-  wallCrossClip: {fileID: 11400000, guid: ed7a507abd8f5367b582dd3a67ff2e7a, type: 2}
+  straightClip: {fileID: 11400000, guid: 9e4020c60d33485d8b8b5292d4bf6138, type: 2}
+  wallCrossClip: {fileID: 11400000, guid: 09c193ff34454edb9e8e69044fb26d4b, type: 2}
+  normalClip: {fileID: 11400000, guid: 9e8d2947675f48708c3165b943f976c4, type: 2}

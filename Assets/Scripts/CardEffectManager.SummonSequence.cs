@@ -11,7 +11,7 @@ public partial class CardEffectManager
     {
         if(card==null||card.data==null||card.data.effectTypes==null)return false;
         bool has=System.Array.Exists(card.data.effectTypes,x=>x==EffectType.ChargeTopDeck||x==EffectType.Draw1||
-            x==EffectType.DiscardEnemyHand||x==EffectType.RecoverWall);if(!has)return false;
+            x==EffectType.DiscardEnemyHand||(x==EffectType.RecoverWall&&CanRecoverWallOnSummon(card)));if(!has)return false;
         if(resolvingDeckCards.Add(card.GetInstanceID()))StartCoroutine(DeckSummonSequence(card,shield,enemy));return true;
     }
     IEnumerator DeckSummonSequence(CardController card,bool shield,bool enemy)
@@ -44,7 +44,7 @@ public partial class CardEffectManager
             {
                 if(effect==EffectType.ChargeTopDeck)yield return dealer.PlaySummonDeckEffect(enemy,true,settings);
                 else if(effect==EffectType.Draw1)yield return dealer.PlaySummonDeckEffect(enemy,false,settings);
-                else if(effect==EffectType.RecoverWall)yield return dealer.PlayKingWallAddition(enemy);
+                else if(effect==EffectType.RecoverWall&&CanRecoverWallOnSummon(card))yield return dealer.PlayKingWallAddition(enemy);
             }
             lease.Dispose();
             if (discardIndex >= 0 && dealer != null && dealer.turnManager != null)

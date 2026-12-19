@@ -30,7 +30,7 @@ public sealed class CardReadinessVisual:MonoBehaviour
         if(card.hasSummonSickness&&(card.PlayedFromReverse||!CardController.CanReceiveSummonSickness(card.data)))card.SetSummonSickness(false);
         BattleAreaLayout layout=null;
         if(transform.parent!=null)transform.parent.TryGetComponent(out layout);
-        if(layout==null){restInitialized=false;ClearPreparationTransition();return;}
+        if(layout==null){if(transform.parent!=null&&transform.parent.TryGetComponent<StackedCard>(out var stack)&&stack.baseCard==gameObject)card.RefreshStateVisuals();restInitialized=false;ClearPreparationTransition();return;}
         if(card.hasSummonSickness&&!preparingObserved)ResetPreparationTransition();
         if(!card.hasSummonSickness)ClearPreparationTransition();
         if(preparationLanded&&PreparationBlend>=1)ReleasePreparationLock();

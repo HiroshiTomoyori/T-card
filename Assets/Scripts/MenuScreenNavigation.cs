@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -84,7 +84,7 @@ public sealed class MenuScreenNavigation : MonoBehaviour
                     button.onClick.AddListener(()=>GoTo(destination));
                 }
             }
-            if(tr.name=="MainMenuText"||tr.name=="Skip Action Confirmations")Remember(tr.gameObject);
+            if(tr.name=="MainMenuText")Remember(tr.gameObject);
         }
         AttachSwipe(title.difficultyScreen);
         // Empty menu areas must receive UI gestures as well as the four buttons.

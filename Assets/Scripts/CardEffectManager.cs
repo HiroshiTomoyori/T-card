@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using System.Collections;
 using System.Linq;
 
@@ -17,6 +17,13 @@ public partial class CardEffectManager :
         I = this;
     }
 
+    // A stacked King trades its Wall recovery for immediate attack readiness.
+    public static bool CanRecoverWallOnSummon(CardController card)
+    {
+        return card!=null&&card.data!=null&&card.data.effectTypes!=null&&
+            System.Array.IndexOf(card.data.effectTypes,EffectType.RecoverWall)>=0&&
+            !(card.TryGetComponent<StackedCard>(out var stack)&&stack.baseCard!=null);
+    }
     public void ActivateOnSummon(
         CardController card,
         bool isShieldTrigger = false,
@@ -194,7 +201,7 @@ public partial class CardEffectManager :
                     break;
 
                 case EffectType.RecoverWall:
-                    if(skipDeckEffects)break;
+                    if(skipDeckEffects||!CanRecoverWallOnSummon(card))break;
                     if (handDealer != null)
                     {
                         Debug.Log(

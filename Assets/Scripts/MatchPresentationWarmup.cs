@@ -25,6 +25,8 @@ public sealed class MatchPresentationWarmup : MonoBehaviour
         yield return OpeningDeckBakedAnimation.Preload();
         yield return CardSwiftBadge.PreloadAssets();
         yield return CardMonarchBadge.PreloadAssets();
+        // Resolve native attack textures before the first battle, not on contact.
+        yield return Resources.LoadAsync<AEAttackSettings>("TCardAttackEffects/AEAttackSettings");
         foreach (var path in new[] {
             "TCardAct/ActBadge-Rose", "TCardAct/ActBadge-Glow", "TCardField/GuardBadge-Shield" })
         {

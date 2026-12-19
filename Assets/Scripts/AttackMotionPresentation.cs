@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -187,15 +187,17 @@ public sealed class AttackMotionPresentation : MonoBehaviour
         if(attacker==null||attacker.artworkImage==null)yield break;
         var source=attacker.GetComponentInParent<Canvas>();if(source==null)yield break;source=source.rootCanvas;
         var s=AttackMotionSettings.Load();RectTransform root=null;var actors=new List<Actor>();Actor moving=null;
+        var restVisualHolds=new List<IDisposable>();
         ClearWallDestructionFocus();bool completed=false;
         active++;Elapsed=0;ImpactEmitted=false;VictimCount=victims.Count;effectVisuals.Clear();effectVictims.Clear();ContactFrameGap=float.NaN;
         var ae=AEAttackSettings.Load();UsesWallCross=monarch&&wallZone!=null;
-        var clip=ae!=null?(UsesWallCross?ae.wallCrossClip:ae.straightClip):null;
+        var clip=ae!=null?ae.Clip(monarch,UsesWallCross):null;
         bool useAE=ae!=null&&ae.enabledEffect&&clip!=null&&clip.IsValid;
         float effectSpeed=ae!=null?Mathf.Max(.05f,ae.effectSpeed):1;
         float duration=useAE?Mathf.Max(s.Duration,s.ImpactTime+(clip.Duration-clip.contactTime)/effectSpeed):s.Duration;
         try
         {
+            restVisualHolds.Add(attacker.HoldAttackPresentation());
             root=Make(source.transform,"Attack motion foreground");Stretch(root);
             var overlay=root.gameObject.AddComponent<Canvas>();overlay.overrideSorting=true;overlay.sortingLayerID=source.sortingLayerID;overlay.sortingOrder=source.sortingOrder+s.sortingOffset;root.gameObject.AddComponent<GraphicRaycaster>();
             var blocker=root.gameObject.AddComponent<Image>();blocker.color=Color.clear;blocker.raycastTarget=true;
@@ -203,8 +205,12 @@ public sealed class AttackMotionPresentation : MonoBehaviour
             // Defender first, attacker last: the attacker's card stays above the target's glow/artwork.
             if(wallZone==null)foreach(var card in related)
                 if(card!=null&&card!=attacker&&card.artworkImage!=null&&!actors.Exists(a=>a.card==card))
+                {
+                    restVisualHolds.Add(card.HoldAttackPresentation());
                     actors.Add(CreateActor(root, card, "Defending card visual"));
+                }
             DefendingCard=actors.Count>0?actors[0].visual:null;
+            attacker.SetAttackPresentationActive(true);
             moving=CreateActor(root,attacker,"Attacking card visual");actors.Add(moving);MovingCard=moving.visual;
             foreach(var actor in actors) actor.shade.SetAsFirstSibling();
             var fxRect=Make(root,"Attack impacts");Stretch(fxRect);
@@ -334,6 +340,8 @@ public sealed class AttackMotionPresentation : MonoBehaviour
         finally
         {
             screenShake?.Dispose();screenShake=null;
+            if(attacker!=null)attacker.SetAttackPresentationActive(owner!=null&&owner.IncomingAttacker==attacker&&!owner.IsBattleEnded);
+            foreach(var hold in restVisualHolds)hold.Dispose();
             foreach (var actor in actors)
             {
                 if (actor.original != null) actor.original.alpha = actor.alpha;

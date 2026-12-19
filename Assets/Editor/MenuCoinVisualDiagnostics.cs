@@ -37,8 +37,7 @@ public static class MenuCoinVisualDiagnostics
         try
         {
             Check(title.skipTitleScreen&&!title.titleScreen.activeSelf,"Title screen not skipped");Check(title.difficultyScreen.activeInHierarchy&&!title.gameScreen.activeSelf,"Menu is not initial screen");
-            var option=title.difficultyScreen.GetComponentsInChildren<Toggle>().FirstOrDefault(t=>t.name=="Skip Action Confirmations");Check(option!=null,"Confirmation option unavailable in menu");
-            bool before=option.isOn;option.isOn=!before;Check(TitleManager.SkipActionConfirmations==!before,"Menu confirmation option does not apply");option.isOn=before;
+            Check(!title.difficultyScreen.GetComponentsInChildren<Toggle>(true).Any(t=>t.name=="Skip Action Confirmations"),"Removed confirmation option is still visible");
             var s=CardPlaySettings.Load();Check(s.highlightColor==s.enemyHighlightColor&&s.auraColor==s.enemyAuraColor&&s.rippleColor==s.enemyRippleColor&&s.backdropColor==s.enemyBackdropColor&&s.shadowColor==s.enemyShadowColor,"Enemy/player colors differ");
             var coin=Resources.Load<CoinTossSettings>("TCardCoin/CoinTossSettings");var apex=CoinTossMotion.EvaluateShadow(coin,CoinTossMotion.Evaluate(coin,coin.flightPortion*.5f,false));var end=CoinTossMotion.EvaluateShadow(coin,CoinTossMotion.Evaluate(coin,1,false));
             Check(apex.opacity<end.opacity&&apex.radii.x>end.radii.x&&apex.radii.y>end.radii.y,"Shadow does not soften/fade in flight");

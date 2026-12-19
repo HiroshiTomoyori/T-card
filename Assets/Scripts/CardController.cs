@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
@@ -38,6 +38,21 @@ public class CardController : MonoBehaviour
     }
     public void BeginNormalPlay(){playedFromReverse=false;GetComponent<CardReadinessVisual>()?.ResetPreparationTransition();}
     public void MarkPlayedFromReverse(){playedFromReverse=true;SetSummonSickness(false);}
+    bool attackPresentationActive;
+    int attackPresentationHolds;
+    public bool AttackPresentationActive=>attackPresentationActive||attackPresentationHolds>0;
+    // Guard previews and attack execution may overlap; neither may release the other's visual hold.
+    public System.IDisposable HoldAttackPresentation()
+    {
+        attackPresentationHolds++;UpdateTapVisual();return new AttackVisualHold(this);
+    }
+    sealed class AttackVisualHold:System.IDisposable
+    {
+        CardController owner;
+        public AttackVisualHold(CardController owner){this.owner=owner;}
+        public void Dispose(){var card=owner;owner=null;if(card!=null){card.attackPresentationHolds=Mathf.Max(0,card.attackPresentationHolds-1);card.UpdateTapVisual();}}
+    }
+    public void SetAttackPresentationActive(bool value){if(attackPresentationActive==value)return;attackPresentationActive=value;UpdateTapVisual();}
     public void RefreshStateVisuals(){UpdateTapVisual();}
     // Battle proxies show the artwork before the logical rest tint was applied.
     public Color UnrestedArtworkColor => artworkIsDimmed ? artworkColorBeforeRest : artworkImage!=null ? artworkImage.color : Color.white;
@@ -245,13 +260,21 @@ public class CardController : MonoBehaviour
         RectTransform target = tapVisual != null
             ? tapVisual : GetComponent<RectTransform>();
         if (target != null) target.localRotation = Quaternion.identity;
+        // All visible cards in a raised stack share the King's rest tint.
+        bool visuallyRested=isTapped;
+        bool suppressRest=AttackPresentationActive;
+        var parent=transform.parent;
+        if(parent!=null&&parent.TryGetComponent<StackedCard>(out var parentStack)&&parentStack.baseCard==gameObject&&parent.TryGetComponent<CardController>(out var king)){
+            visuallyRested|=king.isTapped;
+            suppressRest|=king.AttackPresentationActive;
+        }
         // Tint the sprite itself so its alpha, rounded edges and position stay exact.
-        if (artworkIsDimmed && (restArtwork != artworkImage || !isTapped))
+        if (artworkIsDimmed && (restArtwork != artworkImage || !visuallyRested || suppressRest))
         {
             if (restArtwork != null) restArtwork.color = artworkColorBeforeRest;
             artworkIsDimmed = false;
         }
-        if (isTapped && artworkImage != null)
+        if (visuallyRested && !suppressRest && artworkImage != null)
         {
             if (!artworkIsDimmed)
             {
@@ -264,6 +287,8 @@ public class CardController : MonoBehaviour
             artworkImage.color = new Color(original.r * brightness, original.g * brightness,
                 original.b * brightness, original.a);
         }
+        if(TryGetComponent<StackedCard>(out var stack)&&stack.baseCard!=null&&stack.baseCard.TryGetComponent<CardController>(out var basis))
+            basis.RefreshStateVisuals();
     }
 
     void RemoveLegacyRestOverlay()

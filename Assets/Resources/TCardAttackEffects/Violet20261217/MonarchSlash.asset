@@ -1,0 +1,675 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaffa44e73e55b5ba94f91050f8ee461, type: 3}
+  m_Name: MonarchSlash
+  m_EditorClassIdentifier: 
+  sourceSize: {x: 1920, y: 1080}
+  frameRate: 60
+  contactTime: 0.22222224
+  frameCount: 36
+  fullColor: 1
+  playbackDuration: 0.8
+  passes:
+  - frames:
+    - {fileID: 0}
+    - {fileID: 2800000, guid: 9d425b0eff4b497a9fd8f3ac0ecd086e, type: 3}
+    - {fileID: 2800000, guid: f45f0821ce344f58b536ef140941638c, type: 3}
+    - {fileID: 2800000, guid: 9158e7341a9242b2b4b09e79bdbf62c0, type: 3}
+    - {fileID: 2800000, guid: 9a721075f76a498284ac1c5bdabf5b58, type: 3}
+    - {fileID: 2800000, guid: 41235efd3864459eac460f8d5fd98ce8, type: 3}
+    - {fileID: 2800000, guid: d0f144ba8dfc4624a0f5d905dc8bbb66, type: 3}
+    - {fileID: 2800000, guid: e1b7d3c3705d406f975a121f62939573, type: 3}
+    - {fileID: 2800000, guid: f477e70225c54f7797b336320a63ce6f, type: 3}
+    - {fileID: 2800000, guid: 6096aebffe744f79908ad0d72b18a98a, type: 3}
+    - {fileID: 2800000, guid: b8ab57f0fb2948b981b5c80c11522375, type: 3}
+    - {fileID: 2800000, guid: 9d83416f755e40569025d496d2b01cae, type: 3}
+    - {fileID: 2800000, guid: 07c59ff092604ee7a8a66430e4ae4f0d, type: 3}
+    - {fileID: 2800000, guid: 2563a503e11f46a99c67e48773a9439e, type: 3}
+    - {fileID: 2800000, guid: 6ba0b5bbbaa54198b52c43d3aa7a3d01, type: 3}
+    - {fileID: 2800000, guid: 90bdd5b3de1146b7a32bab63f55b9e8a, type: 3}
+    - {fileID: 2800000, guid: d896db5e2c3643c1835a2c942b65b1a7, type: 3}
+    - {fileID: 2800000, guid: cfc674b4096c48809a7617903d08d46b, type: 3}
+    - {fileID: 2800000, guid: 109ab5b923fb403f9e5566e178c24171, type: 3}
+    - {fileID: 2800000, guid: 933ab147e5fe49cd957bc7b93df73529, type: 3}
+    - {fileID: 2800000, guid: 1328de7ebc7741479698b60871d98b8c, type: 3}
+    - {fileID: 2800000, guid: cef0870625464657971c7223643b6050, type: 3}
+    - {fileID: 2800000, guid: eb67b0c541124c04a2c9ae4752303280, type: 3}
+    - {fileID: 2800000, guid: f706606337d043da8f43441884f2a627, type: 3}
+    - {fileID: 2800000, guid: 164fe237607a49b5a3bcd96e5a4f2892, type: 3}
+    - {fileID: 2800000, guid: 75349c743c2c48ab902588a50fec95a5, type: 3}
+    - {fileID: 2800000, guid: 2b1a714ee457431b948f1bc6f998eae9, type: 3}
+    - {fileID: 2800000, guid: a417fb02f46f471195012f38dd0d3d02, type: 3}
+    - {fileID: 2800000, guid: bd426a88287641c7aa4d110e92546d80, type: 3}
+    - {fileID: 2800000, guid: 0ba57d8efddd45d5b0ae9fb3b0f05972, type: 3}
+    - {fileID: 2800000, guid: 466ada6046d049cb903c86bb430f1650, type: 3}
+    - {fileID: 2800000, guid: 997c42d046324f75bc3c02e83c3ebb09, type: 3}
+    - {fileID: 2800000, guid: 9b5f6da7a0bb4a17b02bca4c65ff0e0c, type: 3}
+    - {fileID: 2800000, guid: b15f383cb4024c92bcfa5ff0b0a3cd1f, type: 3}
+    - {fileID: 2800000, guid: baa3da8c6d9a41f49761a1a4ae86f791, type: 3}
+    - {fileID: 0}
+    rectangles:
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0.5625
+      y: 0.76666665
+      width: 0.0875
+      height: 0.14444445
+    - serializedVersion: 2
+      x: 0.34375
+      y: 0.7222222
+      width: 0.5125
+      height: 0.2777778
+    - serializedVersion: 2
+      x: 0.2125
+      y: 0.6333333
+      width: 0.7875
+      height: 0.36666667
+    - serializedVersion: 2
+      x: 0.175
+      y: 0.6111111
+      width: 0.825
+      height: 0.3888889
+    - serializedVersion: 2
+      x: 0.14375
+      y: 0.6111111
+      width: 0.85625
+      height: 0.3888889
+    - serializedVersion: 2
+      x: 0.15625
+      y: 0.42222223
+      width: 0.84375
+      height: 0.5777778
+    - serializedVersion: 2
+      x: 0
+      y: 0.4
+      width: 1
+      height: 0.6
+    - serializedVersion: 2
+      x: 0
+      y: 0.2888889
+      width: 1
+      height: 0.7111111
+    - serializedVersion: 2
+      x: 0
+      y: 0.055555556
+      width: 1
+      height: 0.9444444
+    - serializedVersion: 2
+      x: 0
+      y: 0.055555556
+      width: 1
+      height: 0.9444444
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0.96875
+      height: 1
+    - serializedVersion: 2
+      x: 0.11875
+      y: 0
+      width: 0.85
+      height: 0.98888886
+    - serializedVersion: 2
+      x: 0.11875
+      y: 0
+      width: 0.85
+      height: 0.98888886
+    - serializedVersion: 2
+      x: 0.11875
+      y: 0
+      width: 0.85
+      height: 0.98888886
+    - serializedVersion: 2
+      x: 0.11875
+      y: 0
+      width: 0.79375
+      height: 0.98888886
+    - serializedVersion: 2
+      x: 0.11875
+      y: 0
+      width: 0.79375
+      height: 0.98888886
+    - serializedVersion: 2
+      x: 0.11875
+      y: 0
+      width: 0.79375
+      height: 0.98888886
+    - serializedVersion: 2
+      x: 0.11875
+      y: 0
+      width: 0.79375
+      height: 0.98888886
+    - serializedVersion: 2
+      x: 0.11875
+      y: 0.022222223
+      width: 0.79375
+      height: 0.96666664
+    - serializedVersion: 2
+      x: 0.11875
+      y: 0.022222223
+      width: 0.79375
+      height: 0.96666664
+    - serializedVersion: 2
+      x: 0.11875
+      y: 0.022222223
+      width: 0.79375
+      height: 0.96666664
+    - serializedVersion: 2
+      x: 0.11875
+      y: 0.022222223
+      width: 0.79375
+      height: 0.96666664
+    - serializedVersion: 2
+      x: 0.11875
+      y: 0.022222223
+      width: 0.79375
+      height: 0.96666664
+    - serializedVersion: 2
+      x: 0.11875
+      y: 0.022222223
+      width: 0.79375
+      height: 0.96666664
+    - serializedVersion: 2
+      x: 0.11875
+      y: 0.022222223
+      width: 0.79375
+      height: 0.96666664
+    - serializedVersion: 2
+      x: 0.11875
+      y: 0.022222223
+      width: 0.79375
+      height: 0.96666664
+    - serializedVersion: 2
+      x: 0.3
+      y: 0.055555556
+      width: 0.35
+      height: 0.8333333
+    - serializedVersion: 2
+      x: 0.3
+      y: 0.055555556
+      width: 0.35
+      height: 0.8333333
+    - serializedVersion: 2
+      x: 0.3
+      y: 0.055555556
+      width: 0.35
+      height: 0.8333333
+    - serializedVersion: 2
+      x: 0.3
+      y: 0.055555556
+      width: 0.35
+      height: 0.8333333
+    - serializedVersion: 2
+      x: 0.3625
+      y: 0.1
+      width: 0.2625
+      height: 0.76666665
+    - serializedVersion: 2
+      x: 0.3625
+      y: 0.1
+      width: 0.2625
+      height: 0.76666665
+    - serializedVersion: 2
+      x: 0.3625
+      y: 0.1
+      width: 0.2625
+      height: 0.76666665
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - frames:
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    rectangles:
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - frames:
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    rectangles:
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    - serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0

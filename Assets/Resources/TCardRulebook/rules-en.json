@@ -20,7 +20,7 @@
     {
       "id": "battle",
       "title": "04  Playing & Battling",
-      "body": "Your field holds up to 6 cards.\n\nA card's cost normally matches its rank: Jack costs 11, Queen 12, and King or Joker 13. Ace costs 4.\n\nCards normally cannot attack on the turn they enter the field.\n\nAttacking rests a card. It cannot attack again until it readies on your next turn.\n\nYou may attack a rested enemy field card, a Wall, or your opponent directly if they have no Walls. A ready Guard may intercept the attack.\n\nThe higher battle power wins; destroy the losing card. Equal power destroys both. Card-specific victory effects take priority."
+      "body": "Your field holds up to 6 cards.\n\nA card's cost normally matches its rank: Jack costs 11, Queen 12, and King or Joker 13. Ace costs 4.\n\nCards normally cannot attack on the turn they enter the field.\n\nAttacking rests a card. It cannot attack again until it readies on your next turn.\n\nYou may attack a rested enemy field card, a Wall, or your opponent directly if they have no Walls. A ready Guard may intercept the attack.\n\nCard power is shown in the Card List and the illustrated card rules below. Act-only cards (Ace and Nine) do not battle. Joker defeats every other rank except 3 and Jack.\n\nThe higher battle power wins; destroy the losing card. Equal power destroys both. Card-specific victory effects take priority."
     },
     {
       "id": "walls",
@@ -35,12 +35,12 @@
     {
       "id": "cards",
       "title": "07  Card Effects",
-      "body": "<b>Ace</b>\nDestroy 1 enemy field card, then discard this Ace.\n\n<b>2</b>\nGuard. Cannot attack. Ignores Nine's rest effect.\n\n<b>3</b>\nGuard. Cannot attack. Defeats Joker in battle.\n\n<b>4</b>\nGuard. May also attack normally.\n\n<b>5</b>\nOn play: move 1 card from your deck to your resources.\n\n<b>6</b>\nOn play: draw 1 card.\n\n<b>7</b>\nSwift.\n\n<b>8</b>\nGuard. Cannot attack.\n\n<b>9</b>\nRest all enemy field cards except Twos, then discard this Nine.\n\n<b>10</b>\nOn play: your opponent discards 1 random hand card.\n\n<b>Jack</b>\nGuard. Beats Queen, King and Joker. Loses to 7, 8 and 10.\n\n<b>Queen</b>\nMonarch.\n\n<b>King</b>\nMonarch. On play: add 1 Wall from your deck.\n\n<b>Joker</b>\nGuard and Swift. Destroy all other cards on both fields.\n\nKing may add a total of 4 Walls per match. Breaking those Walls does not restore this allowance."
+      "body": "<b>Ace</b>\nDestroy 1 enemy field card, then discard this Ace.\n\n<b>2</b>\nGuard. Cannot attack. Ignores Nine's rest effect.\n\n<b>3</b>\nGuard. Cannot attack. Defeats Joker in battle.\n\n<b>4</b>\nGuard. May also attack normally.\n\n<b>5</b>\nOn play: move 1 card from your deck to your resources.\n\n<b>6</b>\nOn play: draw 1 card.\n\n<b>7</b>\nSwift.\n\n<b>8</b>\nGuard. Cannot attack.\n\n<b>9</b>\nRest all enemy field cards except Twos, then discard this Nine.\n\n<b>10</b>\nOn play: your opponent discards 1 random hand card.\n\n<b>Jack</b>\nGuard. Beats Queen, King and Joker. Loses to 7, 8 and 10.\n\n<b>Queen</b>\nMonarch.\n\n<b>King</b>\nMonarch. On normal play: add 1 Wall from your deck. Raising does not add a Wall.\n\n<b>Joker</b>\nDefeats every other rank except 3 and Jack. Guard and Swift. Destroy all other cards on both fields.\n\nKing may add a total of 4 Walls per match. Breaking those Walls does not restore this allowance."
     },
     {
       "id": "raise",
       "title": "08  Raise King",
-      "body": "Discard your own field card of rank 7, 8 or 10, then pay the cost difference to play a King from your hand.\n\nYou may Raise twice per match.\n\nThe King adds 1 Wall on play, subject to the Wall limits. A raised King gains Swift and may attack that turn."
+      "body": "Choose your own field card of rank 7, 8 or 10, then pay the cost difference to play a King from your hand on top of it. The base card remains underneath the King; it is not discarded when you Raise.\n\nYou may Raise twice per match.\n\nA raised King keeps Monarch and gains Swift, so it may attack that turn. Raising does not add a Wall or consume the King Wall-addition allowance."
     },
     {
       "id": "modes",

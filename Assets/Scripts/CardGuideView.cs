@@ -67,7 +67,7 @@ public sealed class CardGuideView : MonoBehaviour
   if(expanded)return ExpandedCard(entry,y,parent??content,mode??Regular);
   var panel=Surface(content,0,y,248,100,new Color(1,1,1,.045f));panel.name="Card reference / "+entry.id;
   var artwork=FindCard(entry.rank);if(artwork!=null){var image=Rect("Rank artwork",panel.transform,10,10,27,40).gameObject.AddComponent<Image>();image.sprite=artwork.artwork;image.raycastTarget=false;image.preserveAspect=true;}else Label(panel.transform,entry.rank,10,14,38,38,20,gold);
-  Label(panel.transform,Data.Text("card."+entry.id+".title"),48,9,188,23,16,ink);Label(panel.transform,entry.id=="raisedKing"?Data.Text("guide.raiseCost"):Data.Format("guide.cost",artwork!=null?artwork.cost:entry.cost),48,33,188,19,11,gold);
+  Label(panel.transform,Data.Text("card."+entry.id+".title"),48,9,188,23,16,ink);Label(panel.transform,Data.Stats(entry,artwork!=null?artwork.cost:entry.cost),48,33,188,19,11,gold);
   float top=58,x=10;
   foreach(var icon in entry.icons){var k=Data.Keyword(icon);var text=Data.Text("keyword."+icon+".title");float width=BadgeWidth(text,9,29);var b=Button(panel.transform,x,top,width,20,()=>OpenKeyword(icon));b.GetComponentInChildren<Text>().text="";Icon(k,b.transform,1,0,20);Label(b.transform,text,22,3,width-23,15,9,muted);x+=width+4;}
   if(entry.icons.Length>0)top+=25;
@@ -78,7 +78,7 @@ public sealed class CardGuideView : MonoBehaviour
   var panel=Surface(parent,0,y,248,160,new Color(1,1,1,.055f));panel.name="Card reference / "+entry.id;
   var artwork=FindCard(entry.rank);if(artwork!=null){var image=Rect("Rank artwork",panel.transform,12,12,42,62).gameObject.AddComponent<Image>();image.sprite=artwork.artwork;image.raycastTarget=false;image.preserveAspect=true;}else Label(panel.transform,entry.rank,12,15,42,42,24,gold);
   Label(panel.transform,Data.Text("card."+entry.id+".title"),68,14,168,28,19,ink);
-  Label(panel.transform,entry.id=="raisedKing"?Data.Text("guide.raiseCost"):Data.Format("guide.cost",artwork!=null?artwork.cost:entry.cost),68,47,168,23,12,gold);
+  Label(panel.transform,Data.Stats(entry,artwork!=null?artwork.cost:entry.cost),68,47,168,23,12,gold);
   float top=86,x=12;
   foreach(var icon in entry.icons){var k=Data.Keyword(icon);var text=Data.Text("keyword."+icon+".title");float width=BadgeWidth(text,10,36);if(x+width>236){x=12;top+=30;}var chip=Button(panel.transform,x,top,width,28,()=>OpenKeyword(icon));chip.GetComponentInChildren<Text>().text="";Icon(k,chip.transform,2,2,24);Label(chip.transform,text,29,6,width-30,18,10,muted);x+=width+5;}
   if(entry.icons.Length>0)top+=32;
