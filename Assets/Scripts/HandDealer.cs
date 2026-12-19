@@ -1677,11 +1677,6 @@ public void DamageEnemyWall(
         if(targetWall == null)
             yield break;
 
-        enemyHandCards.Add(brokenCard);
-        enemyHandCount = enemyHandCards.Count;
-        RefreshEnemyHandVisual();
-        UpdateEnemyHandCountText();
-
         if(cg == null)
         {
             cg =
@@ -1699,6 +1694,18 @@ public void DamageEnemyWall(
             "敵ウォール残り：" +
             enemyWallAliveCount
         );
+
+        // Reverse cards are played immediately when a wall breaks. If a creature
+        // cannot fit on the field, retain it in hand just like the player does.
+        if (CanPlayEnemyReverse(brokenCard))
+            yield return PlayEnemyReverse(brokenCard);
+        else
+        {
+            enemyHandCards.Add(brokenCard);
+            enemyHandCount = enemyHandCards.Count;
+            RefreshEnemyHandVisual();
+            UpdateEnemyHandCountText();
+        }
 
         if(enemyWallAliveCount <= 0 && enableClimaxBgm)
         {
@@ -1728,6 +1735,51 @@ public void DamageEnemyWall(
             // BGM変更
             ChangeDangerBGM();
         }
+    }
+
+    bool CanPlayEnemyReverse(CardData card)
+    {
+        return card != null && card.effectTypes != null &&
+            System.Array.IndexOf(card.effectTypes, EffectType.ShieldTrigger) >= 0 &&
+            turnManager != null && turnManager.enemyBattleArea != null && cardPrefab != null &&
+            (BattleAreaLayout.IsSpell(card) || BattleAreaLayout.CanAccept(turnManager.enemyBattleArea));
+    }
+
+    IEnumerator PlayEnemyReverse(CardData data)
+    {
+        if (turnManager == null || turnManager.IsBattleEnded) yield break;
+        Transform area = turnManager.enemyBattleArea;
+        if (ReverseChoiceManager.I != null)
+            yield return ReverseChoiceManager.I.PlayCue(data, 0, 1, area.GetComponentInParent<Canvas>());
+        if (turnManager.IsBattleEnded) yield break;
+        GameObject obj = Instantiate(cardPrefab, area);
+        SetupCardSize(obj, handCardSize);
+        obj.name = "Reverse_Enemy_" + data.cardName;
+        CardController card = obj.GetComponent<CardController>();
+        if (card == null) { Destroy(obj); yield break; }
+        card.SetData(data);
+        card.MarkPlayedFromReverse();
+        card.SetAttackable(false);
+        bool spell = BattleAreaLayout.IsSpell(data);
+        if (spell) ActCardPresentation.HideOnField(card);
+        if (obj.GetComponent<EnemyBattleCardTargetClick>() == null)
+            obj.AddComponent<EnemyBattleCardTargetClick>();
+        var layout = area.GetComponent<BattleAreaLayout>();
+        if (layout != null) { layout.Refresh(); if (!spell) layout.PlaceImmediately(card); }
+        Debug.Log("CPU リバース使用：" + data.cardName);
+        if (CardEffectManager.I != null)
+        {
+            CardEffectManager.I.ActivateOnSummon(card, true, true);
+            while (CardEffectManager.I != null && (CardEffectManager.I.IsResolvingNine ||
+                   CardEffectManager.I.IsResolvingSummon || PresentationSequenceLock.IsLocked ||
+                   turnManager.IsSelectingDestroyTarget()) && !turnManager.IsBattleEnded)
+                yield return null;
+        }
+        // The normal enemy 9 path leaves shield-trigger cleanup to the caller.
+        bool tapSpell = data.effectTypes != null &&
+            System.Array.IndexOf(data.effectTypes, EffectType.TapAllEnemyBattle) >= 0;
+        if (tapSpell && card != null && card.transform.IsChildOf(area))
+            turnManager.SendCardToOwnGraveyard(card);
     }
     public bool SuppressAttackWallSlash {get;set;}
     public IEnumerator PlayWallSlash(

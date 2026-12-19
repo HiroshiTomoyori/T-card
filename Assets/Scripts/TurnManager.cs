@@ -2020,7 +2020,10 @@ IEnumerator EnemyBattlePhase()
             continue;
         }
 
-        CardController restedTarget = GetEnemyRestedAttackTarget(attacker);
+        bool winningWallAttack = enemyAIBrain != null && enemyAIBrain.HasWinningWallAttack(
+            attacker, GetAlivePlayerWallCount(), TCardAIUnityBridge.GetCards(enemyBattleArea),
+            TCardAIUnityBridge.GetCards(playerBattleArea));
+        CardController restedTarget = winningWallAttack ? null : GetEnemyRestedAttackTarget(attacker);
         if (restedTarget != null)
         {
             yield return EnemyAttackRestedCardRoutine(attacker, restedTarget);

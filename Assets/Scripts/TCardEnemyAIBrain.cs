@@ -2,9 +2,21 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
+public enum TCardCpuStrategy { Aggressive, Cautious, Balanced }
+
 public class TCardEnemyAIBrain : MonoBehaviour
 {
     public static TCardEnemyAIBrain I { get; private set; }
+
+    [Header("CPU strategy")]
+    public TCardCpuStrategy cpuStrategy = TCardCpuStrategy.Balanced;
+
+    float OffenseWeight => cpuStrategy == TCardCpuStrategy.Aggressive ? 2.5f :
+        cpuStrategy == TCardCpuStrategy.Cautious ? 0.6f : 1f;
+    float DefenseWeight => cpuStrategy == TCardCpuStrategy.Cautious ? 2.5f :
+        cpuStrategy == TCardCpuStrategy.Aggressive ? 0.55f : 1f;
+    float MaterialWeight => cpuStrategy == TCardCpuStrategy.Cautious ? 1.5f :
+        cpuStrategy == TCardCpuStrategy.Aggressive ? 0.8f : 1f;
 
     [Header("Debug")]
     public bool showDecisionLog = true;
@@ -502,10 +514,23 @@ public class TCardEnemyAIBrain : MonoBehaviour
         if(index >= 0 && ScoreAttack(immediate, index, (1 << immediate.attackers.Count) - 1,
             (1 << immediate.blockers.Count) - 1, playerWallCount) >= 900000f) return true;
         PrepareBattleDecisions(allies, playerField, DefensiveWallCount, playerWallCount);
-        bool attack = lastAttackScores.TryGetValue(attacker, out float score) && score > lastStopScore + 5f;
+        float attackPreference = cpuStrategy == TCardCpuStrategy.Aggressive ? 1100f :
+            cpuStrategy == TCardCpuStrategy.Cautious ? -550f : 0f;
+        bool attack = lastAttackScores.TryGetValue(attacker, out float score) &&
+            score + attackPreference > lastStopScore + 5f;
         if(showDecisionLog) Debug.Log("[AI Counterplay] " + attacker.data.cardName +
             " attack=" + score + " hold=" + lastStopScore);
         return attack;
+    }
+
+    public bool HasWinningWallAttack(CardController attacker, int playerWallCount,
+        IReadOnlyList<CardController> ownField, IReadOnlyList<CardController> opponentField)
+    {
+        if (!IsReadyAttacker(attacker)) return false;
+        var plan = BuildAttackPlan(ownField, opponentField);
+        int index = plan.attackers.IndexOf(attacker);
+        return index >= 0 && ScoreAttack(plan, index, (1 << plan.attackers.Count) - 1,
+            (1 << plan.blockers.Count) - 1, playerWallCount) >= 900000f;
     }
     public int DefensiveWallCount { get; set; } = 5;
 
@@ -1378,19 +1403,19 @@ bool CanSpecialBreak(
         float future = Pressure(state.own, state.foe, state.foeWalls, context, true);
         if(state.extraTurn && future >= 900000f)
             return 10000000f + future + state.effectValue;
-        float score = offense * 1.3f + Mathf.Min(future, 16000f) * 0.45f;
-        score -= danger >= 900000f ? (state.extraTurn ? 12000f : 2000000f) : danger * 0.9f;
+        float score = offense * 1.3f * OffenseWeight + Mathf.Min(future, 16000f) * 0.45f * OffenseWeight;
+        score -= danger >= 900000f ? (state.extraTurn ? 12000f : 2000000f) : danger * 0.9f * DefenseWeight;
         if(state.extraTurn)
             score += 2500f + Mathf.Min(future, 20000f) * 0.9f;
         foreach(var unit in state.own)
         {
-            score += GetCardValue(unit.data) * 0.6f;
-            if(CanAttack(unit.data)) score += 600f;
-            if(HasEffect(unit.data, EffectType.BlockOnly)) score += 250f;
+            score += GetCardValue(unit.data) * 0.6f * MaterialWeight;
+            if(CanAttack(unit.data)) score += 600f * OffenseWeight;
+            if(HasEffect(unit.data, EffectType.BlockOnly)) score += 250f * DefenseWeight;
         }
-        foreach(var unit in state.foe) score -= GetCardValue(unit.data) * 0.65f;
-        score += GuardCoverage(state.own, state.foe) - GuardCoverage(state.foe, state.own) * 0.7f;
-        score += state.ownWalls * 700f + state.effectValue + state.handValue;
+        foreach(var unit in state.foe) score -= GetCardValue(unit.data) * 0.65f * MaterialWeight;
+        score += (GuardCoverage(state.own, state.foe) - GuardCoverage(state.foe, state.own) * 0.7f) * DefenseWeight;
+        score += state.ownWalls * 700f * DefenseWeight + state.effectValue + state.handValue;
         return score;
     }
 
@@ -1647,6 +1672,15 @@ bool CanSpecialBreak(
             // Give each root choice the same search budget.
             var search = new DefenseForecast();
             float score = ForecastDefense(ResolveIncoming(state, attack, guard), search, 6);
+            if (Mathf.Abs(score) < 1000000f && Mathf.Abs(best) < 1000000f)
+            {
+                score += cpuStrategy == TCardCpuStrategy.Cautious ? 700f :
+                    cpuStrategy == TCardCpuStrategy.Aggressive ? -350f : 0f;
+                if (cpuStrategy == TCardCpuStrategy.Cautious &&
+                    (ownWalls <= 3 || HasEffect(attacker.data, EffectType.DoubleWallBreak)) &&
+                    GetCardValue(blocker.data) < (ownWalls <= 2 ? 5000f : 2600f))
+                    score += 1500f;
+            }
             defenses.Add(blocker); defenseScores.Add(score);
             if(score > best + 1f) { best = score; chosen = blocker; }
         }
@@ -1696,7 +1730,7 @@ bool CanSpecialBreak(
         foreach(var unit in counter.own) { unit.tapped = false; unit.sick = false; }
         float pressure = Pressure(counter.own, counter.foe, counter.foeWalls, search.pressure, false);
         bool winningCounter = pressure >= 900000f;
-        float value = counter.ownWalls * 1100f + Mathf.Min(pressure, 12000f) * 0.8f;
+        float value = counter.ownWalls * 1100f * DefenseWeight + Mathf.Min(pressure, 12000f) * 0.8f * OffenseWeight;
         foreach(var unit in counter.own) value += GetCardValue(unit.data);
         foreach(var unit in counter.foe) value -= GetCardValue(unit.data) * 0.9f;
         return value + (winningCounter ? 3000000f : 0f);
@@ -1759,7 +1793,9 @@ bool CanSpecialBreak(
             guards++;
 
         }
-        float score = (9 - state.foeWalls) * 1600f + state.ownWalls * 900f;
+        // Reward wall pressure while retaining the existing lethal and defense checks.
+        float aggression = Config != null ? Mathf.Clamp(Config.aggressionBonus, 0f, 800f) : 300f;
+        float score = (9 - state.foeWalls) * (1600f + aggression) * OffenseWeight + state.ownWalls * 900f * DefenseWeight;
         foreach(var unit in state.own)
             score += GetCardValue(unit.data) * 0.7f + (CanAttack(unit.data) ? 500f : 0f);
         foreach(var unit in state.foe) score -= GetCardValue(unit.data) * 0.75f;
@@ -1798,14 +1834,14 @@ bool CanSpecialBreak(
         float reply = Pressure(state.foe, state.own, state.ownWalls, forecast.position, true);
         float future = Pressure(state.own, state.foe, state.foeWalls, forecast.position, true);
         if(state.extraTurn && future >= 900000f) return 11000000f;
-        float score = (9 - state.foeWalls) * 1600f + state.ownWalls * 900f;
-        score -= reply >= 900000f ? (state.extraTurn ? 18000f : 2000000f) : reply * 1.1f;
-        score += Mathf.Min(future, 12000f) * (state.extraTurn ? 0.7f : 0.12f);
+        float score = (9 - state.foeWalls) * 1600f * OffenseWeight + state.ownWalls * 900f * DefenseWeight;
+        score -= reply >= 900000f ? (state.extraTurn ? 18000f : 2000000f) : reply * 1.1f * DefenseWeight;
+        score += Mathf.Min(future, 12000f) * (state.extraTurn ? 0.7f : 0.12f) * OffenseWeight;
         if(state.extraTurn) score += 2500f;
         foreach(var unit in state.own)
-            score += GetCardValue(unit.data) * 0.7f + (CanAttack(unit.data) ? 500f : 0f);
-        foreach(var unit in state.foe) score -= GetCardValue(unit.data) * 0.75f;
-        score += GuardCoverage(state.own, state.foe) - GuardCoverage(state.foe, state.own) * 0.7f;
+            score += GetCardValue(unit.data) * 0.7f * MaterialWeight + (CanAttack(unit.data) ? 500f * OffenseWeight : 0f);
+        foreach(var unit in state.foe) score -= GetCardValue(unit.data) * 0.75f * MaterialWeight;
+        score += (GuardCoverage(state.own, state.foe) - GuardCoverage(state.foe, state.own) * 0.7f) * DefenseWeight;
         if(forecast.useReserve) score += reserveDevelopment[Mathf.Max(0, Mathf.Min(6, state.slots - state.own.Count))];
         return score;
     }
@@ -1898,7 +1934,7 @@ bool CanSpecialBreak(
         IReadOnlyList<CardController> foe, int ownWalls, int foeWalls)
     {
         var state = ReadStrategicState(new List<CardData>(), 0, ownWalls, foeWalls, foe, own);
-        string key = PositionKey(state);
+        string key = cpuStrategy + ":" + PositionKey(state);
         foreach(var unit in state.own)
             key += ":" + (unit.source != null ? unit.source.GetHashCode().ToString() : "-");
         if(key == lastBattleKey && lastAttackScores.Count > 0) return;
