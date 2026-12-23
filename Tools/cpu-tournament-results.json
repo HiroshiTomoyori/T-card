@@ -1,0 +1,80 @@
+{
+  "model": "Approximate headless advanced-rules simulation; not the Unity CPU search",
+  "gamesPerPair": 100,
+  "results": [
+    {
+      "matchup": [
+        "Aggressive",
+        "Cautious"
+      ],
+      "wins": [
+        52,
+        48
+      ],
+      "draws": 0,
+      "firstWins": [
+        27,
+        25
+      ]
+    },
+    {
+      "matchup": [
+        "Aggressive",
+        "Balanced"
+      ],
+      "wins": [
+        52,
+        48
+      ],
+      "draws": 0,
+      "firstWins": [
+        25,
+        23
+      ]
+    },
+    {
+      "matchup": [
+        "Cautious",
+        "Balanced"
+      ],
+      "wins": [
+        47,
+        53
+      ],
+      "draws": 0,
+      "firstWins": [
+        21,
+        24
+      ]
+    }
+  ],
+  "totals": {
+    "Aggressive": {
+      "games": 200,
+      "turns": 2362,
+      "summons": 1067,
+      "wallAttacks": 1047,
+      "unitAttacks": 142,
+      "blocks": 151,
+      "reverses": 365
+    },
+    "Cautious": {
+      "games": 200,
+      "turns": 2363,
+      "summons": 1056,
+      "wallAttacks": 987,
+      "unitAttacks": 233,
+      "blocks": 206,
+      "reverses": 369
+    },
+    "Balanced": {
+      "games": 200,
+      "turns": 2346,
+      "summons": 1021,
+      "wallAttacks": 1079,
+      "unitAttacks": 148,
+      "blocks": 112,
+      "reverses": 359
+    }
+  }
+}

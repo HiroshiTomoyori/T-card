@@ -134,6 +134,7 @@ public partial class CardEffectManager :
             switch (effect)
             {
                 case EffectType.None:
+                case EffectType.ShieldTrigger:
                     break;
 
                 case EffectType.ChargeTopDeck:
