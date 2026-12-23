@@ -26,7 +26,8 @@ Shader "T-card/Liquid Resource"
    #include "UnityCG.cginc"
    float4 _RectSize,_Panel,_Motion,_Waves,_DryColor,_LiquidColor,_DepthColor,_WaveColor,_BeamColor,_Wave2Color,_GlowColor,_Light;
    sampler2D _SuitTex;float4 _Suits,_SuitLight,_SuitColor;
-   float _PaletteGradient;
+   float _PaletteGradient;float4 _SurfaceImpact;
+   float _BottomGradient;float4 _BottomColor;
    struct a2v{float4 vertex:POSITION;float2 uv:TEXCOORD0;float4 color:COLOR;};
    struct v2f{float4 pos:SV_POSITION;float2 uv:TEXCOORD0;float4 color:COLOR;};
    v2f vert(a2v v){v2f o;o.pos=UnityObjectToClipPos(v.vertex);o.uv=v.uv;o.color=v.color;return o;}
@@ -74,10 +75,20 @@ Shader "T-card/Liquid Resource"
     aura=max(0,aura+grain)*edgeFade;
     float2 uv=p/size+.5;
     float ripple=_Motion.z;
-    float amp=(_Waves.x+_Waves.z*ripple)/size.y;
+    float amp=_Waves.x/size.y;
     float phase=time*_Waves.y;
     float wave=.06+.85*saturate(_Motion.y)+amp*(sin(uv.x*6.283+phase*1.4)*.65+sin(uv.x*10.2-phase*.92)*.35);
-    wave+=ripple*.035*sin(uv.x*18-phase*7)*exp(-abs(uv.x-.5)*1.7);
+    // A central impact sends a rounded crest toward both walls. The weaker
+    // returning crest and low-frequency slosh settle independently of idle time.
+    float impactAge=max(0,_SurfaceImpact.x),duration=max(.1,_SurfaceImpact.z);
+    float waterTime=impactAge*(1.2/duration),distance=abs(uv.x-.5);
+    float front=waterTime*.86;
+    float outgoing=exp(-pow((distance-front)/.115,2))-.62*exp(-pow((distance-front+.155)/.145,2));
+    float returning=exp(-pow((distance-(1-front))/.15,2))-.50*exp(-pow((distance-(1-front)+.17)/.18,2));
+    float settle=exp(-2.5*waterTime)*smoothstep(0,.045,waterTime)*(1-smoothstep(1.4,2.2,waterTime));
+    float slosh=cos(uv.x*6.283)*sin(waterTime*7.4)*.24;
+    float displacement=(outgoing+returning*.34*smoothstep(.35,.55,waterTime)+slosh)*settle;
+    wave+=(_Waves.z/size.y)*_SurfaceImpact.y*displacement;
     float fill=1-smoothstep(wave-.004,wave+.004,uv.y);
     float depth=saturate((wave-uv.y)*1.8);
     float flickerTime=time*_Light.z;
@@ -92,8 +103,14 @@ Shader "T-card/Liquid Resource"
     radiance=saturate(radiance);
     float3 pastel=lerp(_LiquidColor.rgb,_DryColor.rgb,smoothstep(.08,.92,uv.y));
     liquid=lerp(liquid,pastel,_PaletteGradient);
-    liquid=lerp(liquid,lerp(_LiquidColor.rgb,float3(1,1,1),.56),(.025+.55*radiance)*_Light.x);
-    liquid+=_LiquidColor.rgb*radiance*.22*_Light.x;
+    // Anchor lavender to the upper vessel: it emerges as the liquid approaches full.
+    float bottom=.88*pow(smoothstep(.50,.94,uv.y),1.8);
+    // Blend only the two palette colors, without a white or pink intermediate.
+    float3 custard=lerp(_LiquidColor.rgb,_BottomColor.rgb,bottom);
+    liquid=lerp(liquid,custard,_BottomGradient);
+    float3 lightColor=lerp(_LiquidColor.rgb,liquid,_BottomGradient);
+    liquid=lerp(liquid,lerp(lightColor,float3(1,1,1),.56),(.025+.55*radiance)*_Light.x);
+    liquid+=lightColor*radiance*.22*_Light.x;
     liquid*=1-(.07+.27*(1-noise(flickerTime*.60,32)))*depth*saturate(_Light.y);
     float vesselGradient=saturate(uv.y*.72+(1-uv.x)*.28);
     float grey=dot(_DryColor.rgb,float3(.2126,.7152,.0722));

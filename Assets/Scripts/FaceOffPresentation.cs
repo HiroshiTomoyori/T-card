@@ -11,6 +11,12 @@ public sealed class FaceOffPresentation:MonoBehaviour
     RawImage atmosphere;
     Material atmosphereMaterial;
     TMP_FontAsset font;
+    static TMP_FontAsset sharedFont;
+    public static void PrewarmFont(){
+        if(sharedFont!=null)return;
+        sharedFont=TMP_FontAsset.CreateFontAsset(Resources.Load<Font>("TCardResource/Lora-Regular"),160,24,UnityEngine.TextCore.LowLevel.GlyphRenderMode.SDFAA,2048,2048);
+        sharedFont.hideFlags=HideFlags.HideAndDontSave;sharedFont.TryAddCharacters("FACE OFF EXTRA TURN VICTORY DEFEAT");
+    }
     TextMeshProUGUI face,off;
     Material faceMaterial,offMaterial;
     float opticalBalance;
@@ -34,9 +40,7 @@ public sealed class FaceOffPresentation:MonoBehaviour
         else fx.atmosphere.enabled=false;
         var comp=new GameObject("Split arrival / optical expansion",typeof(RectTransform));comp.layer=go.layer;comp.transform.SetParent(root,false);
         fx.composition=(RectTransform)comp.transform;fx.composition.sizeDelta=new Vector2(1800,500);
-        var source=Resources.Load<Font>("TCardResource/Lora-Regular");
-        fx.font=TMP_FontAsset.CreateFontAsset(source,160,24,UnityEngine.TextCore.LowLevel.GlyphRenderMode.SDFAA,2048,2048);
-        fx.font.hideFlags=HideFlags.HideAndDontSave;fx.font.TryAddCharacters("FACE OFF EXTRA TURN VICTORY DEFEAT");
+        PrewarmFont();fx.font=sharedFont;
         fx.face=fx.Word(!string.IsNullOrEmpty(owner.headline)?owner.headline:owner.isExtraTurn?"EXTRA":"FACE",true,out fx.faceMaterial);fx.off=fx.Word(owner.isExtraTurn?"TURN":"OFF",false,out fx.offMaterial);
         fx.opticalBalance=(fx.face.preferredWidth-fx.off.preferredWidth)*.5f;
         fx.Show(0,owner.Duration);return fx;
@@ -83,6 +87,6 @@ public sealed class FaceOffPresentation:MonoBehaviour
     void OnDestroy()
     {
         if(faceMaterial!=null)Destroy(faceMaterial);if(offMaterial!=null)Destroy(offMaterial);if(atmosphereMaterial!=null)Destroy(atmosphereMaterial);
-        if(font!=null){foreach(var atlas in font.atlasTextures)if(atlas!=null)Destroy(atlas);if(font.material!=null)Destroy(font.material);Destroy(font);}
+        // Shared lettering atlas is retained for subsequent turn and result titles.
     }
 }

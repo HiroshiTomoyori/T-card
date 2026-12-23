@@ -1,0 +1,32 @@
+{
+  "version": "king-2026.12-selfplay-v2",
+  "depth": 6,
+  "beamWidth": 32,
+  "summonNodes": 3072,
+  "summonMilliseconds": 140,
+  "attack": 0.333,
+  "risk": 0.844,
+  "walls": 0.909,
+  "guard": 0.868,
+  "material": 1.382,
+  "handDiscount": 0.5,
+  "initiative": 0,
+  "wallGift": 0,
+  "triggerCaution": 0,
+  "rankMultipliers": [
+    1.648,
+    1.33,
+    1.881,
+    1.352,
+    1.405,
+    1.502,
+    0.937,
+    1.014,
+    1.393,
+    0.746,
+    0.71,
+    0.917,
+    1.103,
+    0.903
+  ]
+}

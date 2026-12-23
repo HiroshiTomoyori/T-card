@@ -29,8 +29,10 @@ public sealed class CardPlayPresentation : MonoBehaviour
     {
         var s=CardPlaySettings.Load();if(!s.enabledEffect||data==null||data.artwork==null||area==null)yield break;
         Canvas owner=area.GetComponentInParent<Canvas>();if(owner==null)yield break;owner=owner.rootCanvas;
-        var reverseSettings=isReverse?ReversePlaySettings.Load():null;
-        if(isReverse)s=reverseSettings.MakePlaySettings(s);
+        bool isRaise=!isReverse&&replaced!=null&&data.power==13;
+        var reverseSettings=isReverse||isRaise?ReversePlaySettings.Load():null;
+        if(isReverse||isRaise)s=reverseSettings.MakePlaySettings(s);
+        if(isRaise){s.highlightColor=s.enemyHighlightColor=new Color(.77f,.47f,1);s.auraColor=s.enemyAuraColor=new Color(.65f,.27f,1);}
         var root=Rect(owner.transform,"Card play presentation");root.anchorMin=Vector2.zero;root.anchorMax=Vector2.one;root.offsetMin=root.offsetMax=Vector2.zero;
         var layer=root.gameObject.AddComponent<Canvas>();layer.overrideSorting=true;layer.sortingLayerID=owner.sortingLayerID;int order=owner.sortingOrder;
         foreach(var c in owner.GetComponentsInChildren<Canvas>(true))if(c!=layer&&c.sortingLayerID==layer.sortingLayerID)order=Mathf.Max(order,c.sortingOrder);
@@ -48,37 +50,43 @@ public sealed class CardPlayPresentation : MonoBehaviour
         bool deferredJoker = data.effectTypes != null && System.Array.IndexOf(data.effectTypes, EffectType.JokerClearBattleArea) >= 0;
         if(isAct || deferredJoker){target=center;finalSize=reveal;}
         var shadow=Graphic<TurnDrawFieldShadowGraphic>(root,"Play field shadow");shadow.maskable=false;
-        var atmosphere=Graphic<CardPlayAtmosphereGraphic>(root,"Play atmosphere and circular ripple");atmosphere.rectTransform.anchoredPosition=center;atmosphere.maskable=false;fx.Atmosphere=atmosphere;
+        var atmosphere=Graphic<CardPlayAtmosphereGraphic>(root,"Play atmosphere and circular ripple");atmosphere.rectTransform.anchoredPosition=center;atmosphere.maskable=false;fx.Atmosphere=atmosphere;atmosphere.UseLegacyRipple=!isReverse;atmosphere.Autonomous=true;
         var holder=Rect(root,"Play card");var halo=Graphic<TurnDrawHighlightGraphic>(holder,"Play edge glow");halo.surface=false;halo.maskable=false;
         fx.Artwork=Graphic<Image>(holder,"Play artwork");fx.Artwork.maskable=false;
         var surface=Graphic<TurnDrawHighlightGraphic>(holder,"Play surface highlight");surface.surface=true;surface.maskable=false;
         foreach(var graphic in new Graphic[]{halo,fx.Artwork,surface}){var r=graphic.rectTransform;r.anchorMin=Vector2.zero;r.anchorMax=Vector2.one;r.offsetMin=r.offsetMax=Vector2.zero;}
         var dealer=Object.FindFirstObjectByType<HandDealer>();Sprite back=dealer!=null?dealer.cardBackSprite:null;if(back==null)back=data.artwork;
         var reverseClip=isReverse?ReversePlayClip.Create(root,holder,reveal,center,reverseSettings):null;
+        var royal=isRaise?RoyalRaiseVisual.Create(root,holder,reveal,center,target,finalSize):null;
+        if(royal!=null)royal.ConfigureRippleTimeline(reverseSettings.FaceRevealTime,reverseSettings.Duration,false);
         float elapsed=0;
         try
         {
-            while(elapsed<(isReverse?reverseSettings.Duration:s.TotalTime))
+            while(elapsed<(isReverse||isRaise?reverseSettings.Duration:s.TotalTime))
             {
-                float clock=isReverse?reverseSettings.NativeTime(elapsed,s):elapsed;
+                float clock=isReverse||isRaise?reverseSettings.NativeTime(elapsed,s):elapsed;
                 fx.Elapsed=clock;fx.PresentationElapsed=elapsed;float rotate=s.RotateTime,arrival=rotate+s.HoldTime,total=s.TotalTime;
                 float u=Mathf.Clamp01(clock/rotate),zoom=Mathf.Lerp(s.initialSizeRatio,1,Ease(u))+s.zoomOvershoot*Mathf.Sin(Mathf.PI*u),yaw=Mathf.PI*(1-Smooth(0,1,u));
                 float travel=Smooth(arrival,total,clock),fade=1-travel;
-                holder.anchoredPosition=Vector2.Lerp(center,target,travel);holder.sizeDelta=Vector2.Lerp(reveal*zoom,finalSize,travel);
+                var revealOffset=reverseSettings!=null?reverseSettings.RevealOffset(elapsed)*fit:Vector2.zero;
+                holder.anchoredPosition=Vector2.Lerp(center+revealOffset,target,travel);holder.sizeDelta=Vector2.Lerp(reveal*zoom,finalSize,travel);
                 holder.localScale=new Vector3(clock<rotate?Mathf.Max(.018f,Mathf.Abs(Mathf.Cos(yaw))):1,1,1);holder.localRotation=Quaternion.Euler(0,0,clock<rotate?s.initialTilt*(1-Ease(u)):0);
                 fx.Artwork.color=new Color(1,1,1,(isAct || deferredJoker)?fade:1);
                 fx.Artwork.sprite=clock<rotate&&Mathf.Cos(yaw)<0?back:data.artwork;
                 float light=s.highlightStrength*Smooth(rotate*.08f,rotate*.84f,clock)*fade,sweep=Mathf.InverseLerp(rotate*.64f,rotate*1.34f,clock);
                 halo.Configure(light*s.outerGlowStrength,s.glowSpread*fit,sweep,s.Highlight(isEnemy));surface.Configure(light,0,sweep,s.Highlight(isEnemy));
-                atmosphere.Configure(s,reveal,clock,fit,isEnemy);
+                if(isReverse)atmosphere.RippleElapsed=elapsed-reverseSettings.RippleStartTime;
+                atmosphere.enabled=!isRaise;if(!isRaise)atmosphere.Configure(s,reveal,clock,fit,isEnemy);
+                if(royal!=null)royal.Sample(elapsed);
                 Color dim=s.Backdrop(isEnemy);dim.r=dim.g=dim.b=0f;dim.a*=s.backdropOpacity*Smooth(0,rotate*.32f,clock)*fade;backdrop.color=dim;
                 Vector2 footprint=holder.sizeDelta*new Vector2(Mathf.Max(.2f,holder.localScale.x)*.94f,.9f);shadow.rectTransform.sizeDelta=footprint+Vector2.one*s.shadowBlur*fit*5;shadow.rectTransform.anchoredPosition=holder.anchoredPosition+s.shadowOffset*fit;
                 shadow.SetArtworkCutout(fx.Artwork);
                 shadow.Configure(footprint,Mathf.Max(1,s.shadowBlur)*fit,s.shadowStrength*Smooth(0,rotate*.46f,clock)*fade,s.Shadow(isEnemy));
                 if(reverseClip!=null)reverseClip.Sample(elapsed);
-                yield return null;elapsed+=Time.unscaledDeltaTime*Mathf.Max(.05f,s.speed)*(isReverse?Mathf.Max(.05f,reverseSettings.speed):1);
+                yield return null;elapsed+=Time.unscaledDeltaTime*Mathf.Max(.05f,s.speed)*(isReverse||isRaise?Mathf.Max(.05f,reverseSettings.speed):1);
             }
+            if(isRaise&&area!=null)RoyalRaiseVisual.Land(area,landing,localSize);
         }
-        finally{if(root!=null){root.gameObject.SetActive(false);Object.Destroy(root.gameObject);}if(isReverse&&s!=null)Object.Destroy(s);}
+        finally{if(root!=null){root.gameObject.SetActive(false);Object.Destroy(root.gameObject);}if((isReverse||isRaise)&&s!=null)Object.Destroy(s);}
     }
 }

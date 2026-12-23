@@ -31,27 +31,39 @@ Shader "T-card/Resource Charge Effects"
  float4 ShadeResource(v2f i) {
   if(_Panel.w>.5){
    float2 p=(i.uv-.5)*_RectSize.xy;float d=rounded(p,_Panel.xy,min(_Panel.z,min(_Panel.x,_Panel.y)*.45));
-   float entry=smoothstep(0,.08,_Motion.z),period=max(.15,_Target.x),ripple=0;
+   float entry=smoothstep(0,.08,_Motion.z),period=max(.15,_Target.x),ripple=0,rippleCore=0;
    float pulse=lerp(saturate(_TargetPulse.y),1,.5+.5*sin(_Motion.z*6.283185/max(.2,_TargetPulse.x)));
    float flash=pow(saturate(1-_Motion.z/max(.05,_TargetPulse.w)),2)*max(0,_TargetPulse.z);
-   float gain=max(0,_TargetGlow)*pulse+flash;
+   float gain=max(0,_TargetGlow)*pulse*2.1+flash;
    [unroll]for(int n=0;n<3;n++){
     if(n>=_TargetCount)continue;
-    float phase=frac(_Motion.z/period+n/max(1,_TargetCount)),spread=(3+phase*_Target.w);
+    float phase=frac(_Motion.z/period+n/max(1,_TargetCount));
+    // Expand promptly, then visibly ease into the fading outer ring.
+    float travel=1-pow(1-phase,2.6);
+    float spread=3+travel*_Target.w;
     float radius=length(_Panel.xy*.5)-_Panel.z*.3+spread;
     float rd=length(p)-radius;
     float env=pow(max(0,sin(phase*3.14159265)),1.25)*(1-phase);
     float direction=.75+.25*saturate(.5+(p.x-p.y)/max(1,_Panel.x));
-    ripple+=exp(-abs(rd)/max(.1,_Target.z))*env*_Target.y*direction;
+    float width=max(.1,_Target.z),weight=env*_Target.y*direction;
+    // A fine white crest sits inside a continuous, wider colored diffusion.
+    float core=exp(-pow(rd/max(.55,width*.36),2));
+    rippleCore+=core*weight;
+    ripple+=(exp(-abs(rd)/width)+.28*exp(-abs(rd)/(width*2.2)))*weight;
    }
    float inside=1-smoothstep(-1.5,1.5,d);
    float border=exp(-abs(d)/max(.5,_Target.z))*(.8+.4*gain);
    float softEdge=exp(-abs(d)/max(4,_Target.z*4))*.28*gain;
-   float glow=exp(-max(0,d)/15)*gain*.38*(1-inside);
+   // A luminous inner shoulder dissolves into a wider, softer outer halo.
+   float innerGlow=exp(-pow(max(0,-d)/28,2))*inside*gain;
+   float glow=exp(-pow(max(0,d)/40,2))*gain*.70*(1-inside);
    float fill=inside*gain*saturate(_TargetFill);
-   float alpha=saturate((border+ripple+softEdge+glow+fill)*entry);
+   float alpha=saturate((border+ripple+rippleCore*.6+softEdge+innerGlow+glow+fill)*entry);
    float2 edge=(.5-abs(i.uv-.5))*_RectSize.xy;alpha*=smoothstep(0,8,min(edge.x,edge.y));
    float3 tint=lerp(_TargetColor.rgb,_WaveColor.rgb,saturate((ripple+border)*.55+flash*.35));
+   tint=lerp(tint,lerp(_WaveColor.rgb,float3(1,1,1),.45),saturate(innerGlow*.65));
+   float whiteCrest=saturate(1.65*rippleCore/max(.0001,ripple));
+   tint=lerp(tint,float3(1,1,1),whiteCrest);
    return float4(tint,alpha*_TargetColor.a)*i.color;
   }
   // y=0 is the water surface. A shallow horizontal glow covers the base.

@@ -114,8 +114,9 @@ public sealed class LiquidResourceView : MonoBehaviour
         panel.sizeDelta=Settings.panelSize;
         panel.anchoredPosition=initialPosition+Settings.offset;
         var sr=surface.rectTransform;sr.sizeDelta=Settings.panelSize+Vector2.one*Settings.auraPadding*2;
-        float impulse=Mathf.Exp(-4*rippleAge/Mathf.Max(.1f,Settings.rippleDuration));
-        surface.Draw(Settings,clock,level,impulse,beamAge,false);
+        float chargeKick=Mathf.Exp(-3.2f*beamAge/Mathf.Max(.1f,Settings.beamDuration));
+        float impulse=Mathf.Exp(-4*rippleAge/Mathf.Max(.1f,Settings.rippleDuration))*(1+chargeKick*1.2f);
+        surface.Draw(Settings,clock,level,impulse,beamAge,false,rippleAge,1+.35f*chargeKick);
         // A square bounds the full circular ripple, including the panel corners.
         float targetDiameter=Settings.panelSize.magnitude+Mathf.Max(0,Settings.targetRippleSpread)*2+24;
         targetFx.rectTransform.sizeDelta=Vector2.one*targetDiameter;

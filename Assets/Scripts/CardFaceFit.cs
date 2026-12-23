@@ -24,7 +24,7 @@ public sealed class CardFaceFit : BaseMeshEffect
     }
     public static Vector4 ArtworkUV(Sprite sprite)
     {
-        if(sprite.texture.name=="EmeraldGem")return new Vector4(24f/1004f,23f/1567f,980f/1004f,1540f/1567f);
+        if(sprite.texture.name=="EmeraldGem")return new Vector4(19f/1004f,23f/1567f,985f/1004f,1546f/1567f);
         return DataUtility.GetOuterUV(sprite);
     }
     public static void Ensure(Image image)

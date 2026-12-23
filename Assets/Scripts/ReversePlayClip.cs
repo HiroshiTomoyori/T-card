@@ -31,14 +31,15 @@ public sealed class ReversePlayClip:MonoBehaviour
         var clip=parent.gameObject.AddComponent<ReversePlayClip>();clip.settings=settings;
         float scale=reveal.x/345f*settings.effectScale;var size=new Vector2(900,1200)*scale;center+=settings.effectOffset*scale;
         clip.back=Image(parent,"Reverse AE / gears behind artwork",size,center);clip.back.transform.SetSiblingIndex(card.GetSiblingIndex());
-        clip.front=Image(parent,"Reverse AE / icon and plain butterflies",size,center);clip.front.transform.SetAsLastSibling();clip.Sample(0);return clip;
+        clip.front=Image(parent,"Reverse AE / icon and plain butterflies",size,center+settings.foregroundOffset*scale);clip.front.transform.SetAsLastSibling();clip.Sample(0);return clip;
     }
     public void Sample(float displayTime)
     {
         float age=settings.ClipTime(displayTime);bool visible=displayTime>=0&&age<Frames/60f;
         back.enabled=front.enabled=visible;if(!visible)return;
-        int frame=Mathf.Clamp(Mathf.FloorToInt(age*60),0,Frames-1),cell=frame%Cells,page=frame/Cells;
         for(int layer=0;layer<2;layer++){
+            float layerAge=layer==0?age:settings.ForegroundClipTime(displayTime);
+            int frame=Mathf.Clamp(Mathf.FloorToInt(layerAge*60),0,Frames-1),cell=frame%Cells,page=frame/Cells;
             var raw=layer==0?back:front;var texture=Page(layer,page);raw.texture=texture;raw.enabled=texture!=null;if(texture==null)continue;
             raw.uvRect=new Rect((cell%Columns*PitchX+2f)/texture.width,((Rows-1-cell/Columns)*PitchY+2f)/texture.height,(float)TileWidth/texture.width,(float)TileHeight/texture.height);
             var tint=settings.tint;tint.a*=settings.opacity;raw.color=tint;

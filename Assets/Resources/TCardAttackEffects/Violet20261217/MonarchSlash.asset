@@ -17,6 +17,10 @@ MonoBehaviour:
   contactTime: 0.22222224
   frameCount: 36
   fullColor: 1
+  centralGlowReduction: 0
+  contrastStrength: 0.72
+  contrastRadius: 18
+  emissionSharpness: 1
   playbackDuration: 0.8
   passes:
   - frames:

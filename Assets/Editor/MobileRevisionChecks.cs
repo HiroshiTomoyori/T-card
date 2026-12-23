@@ -33,7 +33,7 @@ public static class MobileRevisionChecks
   Check(drawer.IsOpen&&drawer.IsPromptSuspended&&drawer.tablePanel.GetComponent<CanvasGroup>().alpha==0,"Open drawer hidden while decision pending");
   typeof(TurnManager).GetField("pendingPlayerDecision",BindingFlags.Instance|BindingFlags.NonPublic).SetValue(fake,null);yield return null;yield return null;
   Check(!drawer.IsPromptSuspended&&drawer.tablePanel.GetComponent<CanvasGroup>().alpha==1,"Drawer restored after decision");field.SetValue(drawer,original);Object.Destroy(fake.gameObject);drawer.Close();
-  var cardGo=new GameObject("Rest-color QA",typeof(RectTransform),typeof(Image));var card=cardGo.AddComponent<CardController>();card.artworkImage=cardGo.GetComponent<Image>();card.artworkImage.color=Color.white;card.Tap();Check(card.isTapped&&card.UnrestedArtworkColor==Color.white&&card.artworkImage.color.r<1,"Rest tint remains logical while clean artwork color is retained for battle");Object.Destroy(cardGo);
+  var cardGo=new GameObject("Rest-color QA",typeof(RectTransform),typeof(Image));var card=cardGo.AddComponent<CardController>();card.artworkImage=cardGo.GetComponent<Image>();card.artworkImage.color=Color.white;card.Tap();card.TickRestVisual(CardReadinessSettings.Load().restFadeDuration);Check(card.isTapped&&card.UnrestedArtworkColor==Color.white&&card.artworkImage.color.r<1,"Rest tint remains logical while clean artwork color is retained for battle");Object.Destroy(cardGo);
   File.WriteAllText(Root+"result.txt","PASS: opening, HD background, music, prompt suspension and rest visual.");
  }
 }

@@ -20,7 +20,7 @@ public sealed class MenuScreenNavigation : MonoBehaviour
     readonly List<bool> mainActive=new List<bool>();
     readonly List<Button> originalButtons=new List<Button>();
     readonly List<Button.ButtonClickedEvent> originalEvents=new List<Button.ButtonClickedEvent>();
-    Button temporaryPlay,regularPlay;
+
     RectTransform transitionRoot;
     Image transitionShade;
     RectTransform transitionMatte;
@@ -114,13 +114,9 @@ public sealed class MenuScreenNavigation : MonoBehaviour
         backButtons.Add(page,CreateButton(rect,"Back",Back));
         if(page==Page.ModeSelect)
         {
-            temporaryPlay=CreateButton(rect,"Casual",StartTemporaryMatch); regularPlay=CreateButton(rect,"Regular",()=>StartMatch(true)); regularPlay.GetComponent<Image>().color=new Color(.21f,.13f,.25f,.96f); regularPlay.GetComponentInChildren<Text>().resizeTextMaxSize=60;
-            temporaryPlay.GetComponent<Image>().color=new Color(.94f,.90f,.82f,.98f);
-            var playText=temporaryPlay.GetComponentInChildren<Text>();
-            playText.color=new Color(.12f,.09f,.065f,1);playText.fontStyle=FontStyle.Bold;
-            playText.resizeTextMinSize=24;playText.resizeTextMaxSize=60;
-            var shadow=temporaryPlay.gameObject.AddComponent<Shadow>();
-            shadow.effectColor=new Color(0,0,0,.45f);shadow.effectDistance=new Vector2(0,-5);
+            var selection=root.AddComponent<CpuModeSelectView>();
+            selection.Initialize(font,(cpu,regular)=>StartMatch(cpu,regular));
+
         }
         if(page==Page.Customize){backButtons[page].gameObject.SetActive(false);CustomizeScreen.Create(rect,Back);}
         if(page==Page.Options){var library=root.AddComponent<OptionsLibraryView>();library.Initialize(font);backButtons[page].onClick.RemoveAllListeners();backButtons[page].onClick.AddListener(()=>{if(!library.ReturnToIndex())Back();});}
@@ -284,8 +280,6 @@ public sealed class MenuScreenNavigation : MonoBehaviour
                 background.uvRect=imageAspect>screenAspect?new Rect((1-screenAspect/imageAspect)*.5f,0,screenAspect/imageAspect,1):new Rect(0,(1-imageAspect/screenAspect)*.5f,1,imageAspect/screenAspect);
             }
         }
-        if(regularPlay!=null)Place((RectTransform)regularPlay.transform,new Vector2(safe.center.x,safe.yMin+safe.height*.60f),new Vector2(200,70)*scale);
-        if(temporaryPlay!=null)Place((RectTransform)temporaryPlay.transform,new Vector2(safe.center.x,safe.yMin+safe.height*.73f),new Vector2(200,70)*scale);
     }
     void Place(RectTransform rect,Vector2 center,Vector2 size)
     {
@@ -294,12 +288,15 @@ public sealed class MenuScreenNavigation : MonoBehaviour
         RectTransformUtility.ScreenPointToLocalPointInRectangle(parent,center+size*.5f,camera,out var high);
         rect.anchorMin=rect.anchorMax=rect.pivot=Vector2.one*.5f;rect.anchoredPosition=(low+high)*.5f;rect.sizeDelta=high-low;
     }
-    public void StartTemporaryMatch(){StartMatch(false);} public void StartMatch(bool advanced)
+    public void StartTemporaryMatch(){StartMatch(false);} public void StartMatch(bool advanced)=>StartMatch(CpuOpponentSettings.Selected,advanced);
+    public void StartMatch(CpuDifficulty cpu,bool advanced)
     {
         if(!MenuAvailable||startingMatch||transitioning||CurrentPage!=Page.ModeSelect)return;
+        if(!CpuOpponentSettings.Allows(cpu,advanced))return;
+        CpuOpponentSettings.Selected=cpu;
         startingMatch=true;TCardFramePacing.SetMenuActive(false);foreach(var page in pages.Values)page.gameObject.SetActive(false);
         TitleManager.isAdvancedRule=advanced;GameSettings.IsAdvancedRule=advanced;
-        foreach(var flow in title.gameScreen.GetComponentsInChildren<GameFlowManager>(true))flow.selectedDifficulty=GameFlowManager.Difficulty.Normal;
+        CpuOpponentSettings.ConfigureMatch(title.gameScreen,cpu);
         title.SelectDifficulty();
     }
     void OnDestroy()

@@ -89,8 +89,7 @@ public sealed class AttackMotionPresentation : MonoBehaviour
         float maxTravel = float.PositiveInfinity)
     {
         if (distance <= 0f) return 0f;
-        float minimum = Mathf.Clamp01(1 - Mathf.Max(0, combinedHalfWidth - 1) / distance);
-        return Mathf.Min(Mathf.Max(Mathf.Clamp01(requested), minimum), Mathf.Clamp01(maxTravel / distance));
+        return Mathf.Min(Mathf.Clamp01(requested), Mathf.Clamp01(maxTravel / distance));
     }
 
     static float SlotSpacing(RectTransform root, CardController card, float fallback)
@@ -237,7 +236,7 @@ public sealed class AttackMotionPresentation : MonoBehaviour
                 float contactWidth = (moving.size.x * ap.y + defending.size.x * bp.y) * .5f;
                 float slotSpacing = Mathf.Min(SlotSpacing(root, moving.card, contactWidth), SlotSpacing(root, defending.card, contactWidth));
                 float lateral = BattleLateralFactor(Mathf.Abs(moving.center.x - defending.center.x), contactWidth,
-                    ae.battleLateralMotion, slotSpacing);
+                    ae.battleLateralMotion, slotSpacing*.35f);
                 attackerCorrection.x*=lateral;defenderCorrection.x*=lateral;
             }
             screenShake = new AttackScreenShake((RectTransform)source.transform);

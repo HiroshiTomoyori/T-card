@@ -16,6 +16,8 @@ public class CardController : MonoBehaviour
     [SerializeField, HideInInspector] Image restArtwork;
     [SerializeField, HideInInspector] Color artworkColorBeforeRest = Color.white;
     [SerializeField, HideInInspector] bool artworkIsDimmed;
+    float restBlend,restBlendStart,restBlendTarget,restBlendElapsed;
+    public float RestVisualBlend=>restBlend;
     public TextMeshProUGUI costText;
     public TextMeshProUGUI attackText;
     public TextMeshProUGUI hpText;
@@ -269,10 +271,10 @@ public class CardController : MonoBehaviour
             suppressRest|=king.AttackPresentationActive;
         }
         // Tint the sprite itself so its alpha, rounded edges and position stay exact.
-        if (artworkIsDimmed && (restArtwork != artworkImage || !visuallyRested || suppressRest))
+        if (artworkIsDimmed && restArtwork != artworkImage)
         {
             if (restArtwork != null) restArtwork.color = artworkColorBeforeRest;
-            artworkIsDimmed = false;
+            artworkIsDimmed = false;restBlend=restBlendTarget=0;
         }
         if (visuallyRested && !suppressRest && artworkImage != null)
         {
@@ -282,13 +284,34 @@ public class CardController : MonoBehaviour
                 artworkColorBeforeRest = artworkImage.color;
                 artworkIsDimmed = true;
             }
-            float brightness = 1f - Mathf.Clamp01(CardReadinessSettings.Load().restDarkness);
-            Color original = artworkColorBeforeRest;
-            artworkImage.color = new Color(original.r * brightness, original.g * brightness,
-                original.b * brightness, original.a);
         }
+        float next=visuallyRested&&!suppressRest?1:0;
+        if(!Mathf.Approximately(next,restBlendTarget)){restBlendStart=restBlend;restBlendTarget=next;restBlendElapsed=0;}
+        // Attack artwork is clean immediately; logical rest/ready changes use the fade below.
+        if(suppressRest||!Application.isPlaying||!gameObject.activeInHierarchy)restBlend=restBlendTarget;
+        ApplyRestBlend();
         if(TryGetComponent<StackedCard>(out var stack)&&stack.baseCard!=null&&stack.baseCard.TryGetComponent<CardController>(out var basis))
             basis.RefreshStateVisuals();
+    }
+
+    public void TickRestVisual(float deltaTime)
+    {
+        if(!artworkIsDimmed||restArtwork==null)return;
+        var settings=CardReadinessSettings.Load();
+        float duration=restBlendTarget>restBlend?settings.restFadeDuration:settings.readyFadeDuration;
+        if(!Mathf.Approximately(restBlend,restBlendTarget)){
+            restBlendElapsed+=Mathf.Max(0,deltaTime);
+            restBlend=Mathf.Lerp(restBlendStart,restBlendTarget,duration<=0?1:Mathf.SmoothStep(0,1,Mathf.Clamp01(restBlendElapsed/duration)));
+        }
+        ApplyRestBlend();
+    }
+    void ApplyRestBlend()
+    {
+        if(!artworkIsDimmed||restArtwork==null)return;
+        float brightness=1f-Mathf.Clamp01(CardReadinessSettings.Load().restDarkness)*restBlend;
+        var original=artworkColorBeforeRest;
+        restArtwork.color=new Color(original.r*brightness,original.g*brightness,original.b*brightness,original.a);
+        if(restBlendTarget==0&&restBlend<=.00001f){restArtwork.color=original;artworkIsDimmed=false;}
     }
 
     void RemoveLegacyRestOverlay()

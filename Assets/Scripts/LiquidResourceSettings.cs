@@ -26,6 +26,8 @@ public sealed class LiquidResourceSettings : ScriptableObject
     public Color dryColor = new Color(.07f,.06f,.13f,1);
     public Color liquidColor = new Color(1f,.945f,.416f,1);
     [HideInInspector] public bool paletteGradient;
+    [HideInInspector] public bool bottomGradient;
+    public Color bottomColor=new Color(.695f,.491f,1,1);
     public Color depthColor = new Color(.80f,.71f,.96f,1);
     public Color wave2Color = Color.white;
     public Color glowColor = new Color(.56f,.34f,.88f,1);
@@ -79,14 +81,14 @@ public sealed class LiquidResourceSettings : ScriptableObject
     [Min(0)] public float targetRippleStrength=2.8f;
     [Min(.1f)] public float targetRippleWidth=2.6f;
     [Min(0)] public float targetRippleSpread=48;
-    [Range(0,1)] public float targetGlowStrength=.85f;
+    [Range(0,1)] public float targetGlowStrength=.3f;
     [Header("Target Accent / 判定内の強調")]
     public Color targetHighlightColor=new Color(.83f,.69f,1f,1f);
     [Min(.2f)] public float targetPulsePeriod=.85f;
     [Range(0,1)] public float targetMinimumGlow=.65f;
-    [Min(0)] public float targetEnterFlashStrength=.7f;
+    [Min(0)] public float targetEnterFlashStrength=.2f;
     [Min(.05f)] public float targetEnterFlashDuration=.32f;
-    [Range(0,1)] public float targetFillStrength=.12f;
+    [Range(0,1)] public float targetFillStrength=.025f;
     [Header("Liquid Suits / 白いスートの光")]
     public Texture2D suitAtlas;
     public Color suitColor=Color.white;

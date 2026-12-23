@@ -25,7 +25,7 @@ public static class AttackMotionDiagnostics
   Directory.CreateDirectory(Folder);var t=d.turnManager;d.turnManager=null;typeof(HandDealer).GetMethod("CompleteOpeningSelection",Flags).Invoke(d,null);d.turnManager=t;typeof(TurnManager).GetField("inactivityTimersEnabled",Flags).SetValue(t,false);yield return new WaitForSeconds(.4f);
   var s=AttackMotionSettings.Load();
   try{
-   Check(Mathf.Abs(AttackMotionPresentation.BattleLateralFactor(100,100,.8f)-.8f)<.001f,"Lateral reduction missing");Check(700*(1-AttackMotionPresentation.BattleLateralFactor(700,100,.1f))<100,"Lateral reduction prevents contact");
+   Check(Mathf.Abs(AttackMotionPresentation.BattleLateralFactor(100,100,.8f)-.8f)<.001f,"Lateral reduction missing");Check(Mathf.Abs(AttackMotionPresentation.BattleLateralFactor(700,100,.1f)-.1f)<.001f,"Distant targets override reduced lateral motion");
    Check(Mathf.Abs(700*AttackMotionPresentation.BattleLateralFactor(700,100,1,160)-160)<.01f,"Far diagonal movement exceeded a slot");
    Check(Mathf.Abs(100*AttackMotionPresentation.BattleLateralFactor(100,100,.8f,160)-80)<.01f,"One-slot movement was unnecessarily reduced");
    var ae=AEAttackSettings.Load();Check(ae!=null&&ae.straightClip.IsValid&&ae.wallCrossClip.IsValid,"AE clips/settings missing");

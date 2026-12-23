@@ -1597,7 +1597,7 @@ if (redrawButton != null)
 
 bool allowEnemyWallDamage = false;
 readonly HashSet<GameObject> resolvingEnemyWalls = new HashSet<GameObject>();
-public bool IsResolvingEnemyWallAttack => resolvingEnemyWalls.Count > 0;
+public bool IsResolvingEnemyWallAttack => resolvingEnemyReverseBatch || resolvingEnemyWalls.Count > 0;
 
 public void DamageEnemyWallFromAttack(
     GameObject targetWall
@@ -1630,105 +1630,8 @@ public void DamageEnemyWall(
     {
         return enemyWallAliveCount <= 0;
     }
-    IEnumerator DamageEnemyWallRoutine(
-        GameObject targetWall
-    )
-    {
-        if(targetWall == null || enemyWallArea == null ||
-           targetWall.transform.parent != enemyWallArea ||
-           !targetWall.activeInHierarchy || !resolvingEnemyWalls.Add(targetWall))
-            yield break;
-
-        try
-        {
-            yield return DamageEnemyWallCore(targetWall);
-        }
-        finally
-        {
-            resolvingEnemyWalls.Remove(targetWall);
-        }
-    }
-
-    IEnumerator DamageEnemyWallCore(GameObject targetWall)
-    {
-        if(targetWall == null)
-            yield break;
-
-        CardController wallCard = targetWall.GetComponent<CardController>();
-        if(wallCard == null || wallCard.data == null)
-        {
-            Debug.LogWarning("敵ウォールのカードデータがありません", targetWall);
-            yield break;
-        }
-        CardData brokenCard = wallCard.data;
-
-        CanvasGroup cg =
-            targetWall.GetComponent<CanvasGroup>();
-
-        if(cg != null && cg.alpha <= 0)
-            yield break;
-
-        // 切り裂き演出
-        yield return PlayWallSlash(
-            targetWall
-        );
-        yield return WallDestructionPresentation.Play(this,new[] { targetWall });
-
-        if(targetWall == null)
-            yield break;
-
-        enemyHandCards.Add(brokenCard);
-        enemyHandCount = enemyHandCards.Count;
-        RefreshEnemyHandVisual();
-        UpdateEnemyHandCountText();
-
-        if(cg == null)
-        {
-            cg =
-                targetWall.AddComponent
-                <CanvasGroup>();
-        }
-
-        cg.alpha = 0f;
-        cg.blocksRaycasts = false;
-        cg.interactable = false;
-
-        enemyWallAliveCount--;
-
-        Debug.Log(
-            "敵ウォール残り：" +
-            enemyWallAliveCount
-        );
-
-        if(enemyWallAliveCount <= 0 && enableClimaxBgm)
-        {
-            // 今のBGM停止
-            if(bgmSource != null)
-            {
-                bgmSource.Stop();
-            }
-
-            // 静寂
-            yield return new WaitForSeconds(0.5f);
-
-            AudioClip voice =
-                GetWarningVoiceByDifficulty();
-
-            if(seSource != null &&
-            voice != null)
-            {
-                seSource.PlayOneShot(
-                    voice
-                );
-            }
-
-            // 待機
-            yield return new WaitForSeconds(1f);
-
-            // BGM変更
-            ChangeDangerBGM();
-        }
-    }
+    IEnumerator DamageEnemyWallRoutine(GameObject wall)
+    {yield return DamageEnemyWallsAndWait(new[]{wall});}
     public bool SuppressAttackWallSlash {get;set;}
     public IEnumerator PlayWallSlash(
     GameObject targetWall

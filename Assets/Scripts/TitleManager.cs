@@ -150,8 +150,7 @@ public class TitleManager : MonoBehaviour
         yield return null;
         GameSettings.IsAdvancedRule = rematchAdvancedRule;
         isAdvancedRule = rematchTitleRule;
-        foreach (GameFlowManager flow in FindObjectsByType<GameFlowManager>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-            if (flow.gameObject.scene == gameObject.scene) flow.selectedDifficulty = rematchDifficulty;
+        CpuOpponentSettings.ConfigureMatch(gameScreen,CpuOpponentSettings.FromLegacy(rematchDifficulty));
         if (bgmSource != null) bgmSource.Stop();
         if (difficultyBGM != null) difficultyBGM.Stop();
         if (titleScreen != null) titleScreen.SetActive(false);

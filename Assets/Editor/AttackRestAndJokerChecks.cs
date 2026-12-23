@@ -41,11 +41,11 @@ using Object=UnityEngine.Object;
   var king=Card(tm.playerBattleArea,"Spade_K");var defender=Card(tm.enemyBattleArea,"Heart_7");
   var basis=Card(king.transform,"Spade_7");king.gameObject.AddComponent<StackedCard>().baseCard=basis.gameObject;
   try{
-   king.Tap();basis.Tap();defender.Tap();Check(basis.artworkImage.color.r<.99f,"Raised base did not start rested");
+   king.Tap();basis.Tap();defender.Tap();king.TickRestVisual(1);basis.TickRestVisual(1);defender.TickRestVisual(1);Check(basis.artworkImage.color.r<.99f,"Raised base did not start rested");
    var outer=king.HoldAttackPresentation();var inner=king.HoldAttackPresentation();
    king.SetAttackPresentationActive(true);king.SetAttackPresentationActive(false);inner.Dispose();
    Bright(king,"Overlapping presentation released King suppression");Bright(basis,"Raised base remained dim during attack");
-   outer.Dispose();Check(king.artworkImage.color.r<.99f&&basis.artworkImage.color.r<.99f,"Rest tint was not restored");
+   outer.Dispose();king.TickRestVisual(1);basis.TickRestVisual(1);Check(king.artworkImage.color.r<.99f&&basis.artworkImage.color.r<.99f,"Rest tint was not restored");
   }catch(Exception ex){error=ex.ToString();}
   var motion=ownerGo.AddComponent<AttackMotionPresentation>();
   foreach(bool enemy in new[]{false,true}){
@@ -59,7 +59,7 @@ using Object=UnityEngine.Object;
     king.SetAttackPresentationActive(false);Bright(king,"Defense sync overrode attack hold");
    }catch(Exception ex){error=ex.ToString();}
    if(error==null){yield return null;try{king.RefreshStateVisuals();basis.RefreshStateVisuals();defender.RefreshStateVisuals();Bright(king,"Late refresh dimmed attacker");Bright(basis,"Late refresh dimmed raised base");Bright(defender,"Late refresh dimmed defender");}catch(Exception ex){error=ex.ToString();}}
-   (sequence as IDisposable)?.Dispose();
+   (sequence as IDisposable)?.Dispose();king.TickRestVisual(1);basis.TickRestVisual(1);defender.TickRestVisual(1);
    if(error==null)try{Check(!king.AttackPresentationActive&&!defender.AttackPresentationActive&&!AttackMotionPresentation.IsPlaying,"Aborted attack leaked suppression");Check(king.artworkImage.color.r<.99f&&basis.artworkImage.color.r<.99f&&defender.artworkImage.color.r<.99f,"Rest tint did not return after attack");}catch(Exception ex){error=ex.ToString();}
   }
   if(error==null)try{VerifyJoker(tm,Card(tm.playerBattleArea,"Joker_1"));}catch(Exception ex){error=ex.ToString();}

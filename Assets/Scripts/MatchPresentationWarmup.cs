@@ -36,6 +36,9 @@ public sealed class MatchPresentationWarmup : MonoBehaviour
         yield return SwiftPlayPresentation.LoadPages();
         yield return GuardInterceptPresentation.LoadPages();
         yield return PetalDestructionPresentation.LoadPages();
+        yield return ReversePlayClip.Warmup();
+        yield return AceAfterglowClip.Warmup();
+        FaceOffPresentation.PrewarmFont();
         yield return null;
         Ready = true;
         Destroy(gameObject);

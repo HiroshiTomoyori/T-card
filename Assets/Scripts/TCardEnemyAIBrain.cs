@@ -2,19 +2,32 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class TCardEnemyAIBrain : MonoBehaviour
+public partial class TCardEnemyAIBrain : MonoBehaviour
 {
     public static TCardEnemyAIBrain I { get; private set; }
 
     [Header("Debug")]
     public bool showDecisionLog = true;
     [Header("Decision variety")]
-    public bool varyCloseDecisions = true;
+    public bool varyCloseDecisions = false;
     [Tooltip("評価が最善手からこの範囲以内の行動を重み付き抽選します。0で最善手を固定します。")]
     [Min(0f)] public float actionVarietyWindow = 350f;
     [Min(0f)] public float drawVarietyWindow = 450f;
     [Tooltip("出したばかりのバニラ7を直ちにレイズ素材へ消費する手順の減点。勝ち筋や緊急防御は評価上優先できます。")]
     [Min(0f)] public float freshVanillaRaisePenalty = 3000f;
+
+    public CpuDifficulty Difficulty { get; private set; } = CpuDifficulty.King;
+    CpuThinkingProfile profile;
+    public int SearchDepth => Mathf.Min(profile.Depth, Config != null ? Mathf.Clamp(Config.lookaheadDepth,1,6) : 6);
+    public void ApplyDifficulty(CpuDifficulty difficulty)
+    {
+        Difficulty=(CpuDifficulty)Mathf.Clamp((int)difficulty,0,2);
+        profile=CpuOpponentSettings.Profile(Difficulty);
+        MaximumResourceForAI=-1;BeginEvaluation();
+        varyCloseDecisions=Difficulty!=CpuDifficulty.King;
+        actionVarietyWindow=profile.ActionVariety;drawVarietyWindow=profile.DrawVariety;
+        lastBattleKey=null;lastAttackScores.Clear();lastRestedTargets.Clear();plannedJokerCard=null;plannedJokerClear=null;
+    }
 
     int ChooseVariedScore(List<float> scores, float window, float winningThreshold = 10000000f)
     {
@@ -36,13 +49,16 @@ public class TCardEnemyAIBrain : MonoBehaviour
     void Awake()
     {
         I = this;
+        ApplyDifficulty(Difficulty);
     }
 
     public int SelectAssistedDrawIndex(List<CardData> deck, List<CardData> hand,
         int resource, int ownWalls, int foeWalls, IReadOnlyList<CardController> playerField,
         IReadOnlyList<CardController> enemyField, IReadOnlyList<int> candidates, int availableResource = -1)
     {
+        BeginEvaluation();
         if(deck == null || candidates == null) return -1;
+        MaximumResourceForAI=Mathf.Max(0,resource);
         var state = ReadStrategicState(hand ?? new List<CardData>(), availableResource >= 0 ? availableResource : resource,
             ownWalls, foeWalls, playerField, enemyField);
         var search = new StrategicSearch();
@@ -125,7 +141,7 @@ public class TCardEnemyAIBrain : MonoBehaviour
             else joker.extraTurn = true;
             return score + DrawTacticalGain(joker, state, search, offense, danger);
         }
-        if(!raised && HasEffect(card, EffectType.RecoverWall) && state.ownWalls < 5 && KingRecoveriesAvailable > 0)
+        if(!raised && HasEffect(card, EffectType.RecoverWall) && state.ownWalls < WallAreaLayout.MaximumWalls && KingRecoveriesAvailable > 0)
             score += 800f;
         if(!affordable || (state.own.Count >= state.slots && !raised)) return score;
         var developed = state.Copy();
@@ -141,7 +157,7 @@ public class TCardEnemyAIBrain : MonoBehaviour
         }
         developed.own.Add(new StrategicUnit { data = card,
             sick = !raised && !HasEffect(card, EffectType.NoSummonSickness) });
-        if(!raised && HasEffect(card, EffectType.RecoverWall) && developed.ownWalls < 9 && KingRecoveriesAvailable > 0)
+        if(!raised && HasEffect(card, EffectType.RecoverWall) && developed.ownWalls < WallAreaLayout.MaximumWalls && KingRecoveriesAvailable > 0)
             developed.ownWalls++;
         return score + DrawTacticalGain(developed, state, search, offense, danger);
     }
@@ -153,8 +169,8 @@ public class TCardEnemyAIBrain : MonoBehaviour
         if(attack >= 900000f && offense < 900000f) return 20000000f;
         float defense = Pressure(next.foe, next.own, next.ownWalls, search, true);
         if(danger >= 900000f && defense < 900000f) return 10000000f;
-        return Mathf.Min(12000f, Mathf.Max(0f, attack - offense)) * 1.2f +
-            Mathf.Min(12000f, Mathf.Max(0f, danger - defense)) * 0.8f;
+        return Mathf.Min(12000f, Mathf.Max(0f, attack - offense)) * 1.2f * profile.Attack +
+            Mathf.Min(12000f, Mathf.Max(0f, danger - defense)) * 0.8f * profile.Risk;
     }
     public CardData SelectResourceCard(
         List<CardData> hand,
@@ -168,6 +184,7 @@ public class TCardEnemyAIBrain : MonoBehaviour
     {
         if(hand == null || hand.Count == 0)
             return null;
+        MaximumResourceForAI=Mathf.Max(0,maxResource);BeginEvaluation();
 
         CardData best = null;
         float bestScore = float.MinValue;
@@ -246,16 +263,8 @@ public class TCardEnemyAIBrain : MonoBehaviour
             }
         }
 
-        // Never destroy an already available winning line just to gain one resource.
-        if(retainedPlan >= 10000000f && bestChargePlan < 10000000f) return null;
-        if(retainedPlan > -1000000f && bestChargePlan <= -1000000f) return null;
-        if(maxResource >= 6 && hand.Count <= 2 && bestChargePlan < retainedPlan - 1600f) return null;
-        // More than 13 mana can fund multiple summons; stop only when charging gains nothing.
-        if(maxResource >= 13 && bestChargePlan <= retainedPlan + 50f)
-            return null;
-
-        int variedCharge = ChooseVariedScore(chargeScores, actionVarietyWindow);
-        return variedCharge >= 0 ? chargeCards[variedCharge] : best;
+        if(chargeCards.Count>0){int choice=ChooseVariedScore(chargeScores,actionVarietyWindow);if(choice>=0)return chargeCards[choice];}
+        return null;
     }
 
     public CardData SelectSummonCard(
@@ -268,6 +277,7 @@ public class TCardEnemyAIBrain : MonoBehaviour
         int fieldSlots = 6
     )
     {
+        BeginEvaluation();
         if(summonable == null || summonable.Count == 0)
             return null;
 
@@ -447,11 +457,9 @@ public class TCardEnemyAIBrain : MonoBehaviour
 
     float ScoreAttack(AttackPlan plan, int index, int remaining, int blockers, int walls)
     {
-        // TurnManager resolves a direct attack immediately when no walls remain.
-        if(walls == 0) return 1000000f;
         int next = remaining & ~(1 << index);
         int broken = Mathf.Min(walls, plan.breaks[index]);
-        float worst = broken * (walls <= 2 ? 1400f : 1000f) +
+        float worst = walls == 0 ? 1000000f : broken * (walls <= 2 ? 1400f : 1000f) +
             SearchAttacks(plan, next, blockers, walls - broken);
         // The player may pass or use any available blocker; assume the best response.
         for(int i = 0; i < plan.blockData.Count; i++)
@@ -469,6 +477,7 @@ public class TCardEnemyAIBrain : MonoBehaviour
         int playerWallCount, IReadOnlyList<CardController> playerField = null, int enemyWallCount = 5,
         IReadOnlyList<CardController> enemyField = null)
     {
+        BeginEvaluation();
         DefensiveWallCount = enemyWallCount;
         PrepareBattleDecisions(enemyField ?? attackers, playerField, enemyWallCount, playerWallCount);
         var ordered = new List<CardController>();
@@ -493,6 +502,7 @@ public class TCardEnemyAIBrain : MonoBehaviour
     public bool ShouldAttack(CardController attacker, int playerWallCount,
         IReadOnlyList<CardController> playerField, IReadOnlyList<CardController> enemyField)
     {
+        BeginEvaluation();
         if(!IsReadyAttacker(attacker)) return false;
         var allies = enemyField != null ? new List<CardController>(enemyField) : new List<CardController>();
         if(!allies.Contains(attacker)) allies.Add(attacker);
@@ -512,6 +522,7 @@ public class TCardEnemyAIBrain : MonoBehaviour
     public CardController SelectDestroyTarget(IReadOnlyList<CardController> playerField,
         IReadOnlyList<CardController> enemyField, int playerWalls, int enemyWalls)
     {
+        BeginEvaluation();
         if(playerField == null) return null;
         CardController best = null;
         float bestScore = float.MinValue;
@@ -544,9 +555,11 @@ public CardController SelectBestBlocker(
     int enemyWallCount,
     IReadOnlyList<CardController> playerField = null,
     IReadOnlyList<CardController> enemyField = null,
-    int playerWallCount = 5
+    int playerWallCount = 5,
+    CardController protectedTarget = null
 )
 {
+    BeginEvaluation();
     if(attacker == null ||
        attacker.data == null)
     {
@@ -559,7 +572,7 @@ public CardController SelectBestBlocker(
         return null;
     }
 
-    if (enemyWallCount <= 0)
+    if (enemyWallCount <= 0 && (playerField==null||enemyField==null))
     {
         CardController emergency = null;
         float bestEmergency = float.MinValue;
@@ -574,7 +587,7 @@ public CardController SelectBestBlocker(
 
     if(playerField != null && enemyField != null)
         return SelectPlannedDefense(attacker, blockers, enemyWallCount, playerWallCount,
-            playerField, enemyField);
+            playerField, enemyField, protectedTarget);
     CardController bestBlocker = null;
     float bestScore = float.MinValue;
 
@@ -839,14 +852,17 @@ bool CanSpecialBreak(
     return false;
 }
 
+    CardData plannedJokerCard;bool? plannedJokerClear;
     public bool ChooseJokerClear(
         IReadOnlyList<CardController> playerField,
         IReadOnlyList<CardController> enemyField,
         int playerWallCount = 5, int enemyWallCount = 5, CardController source=null
     )
     {
+        BeginEvaluation();
         var state = ReadStrategicState(new List<CardData>(), 0, enemyWallCount,
             playerWallCount, playerField, enemyField);
+        if(source!=null&&source.data==plannedJokerCard&&plannedJokerClear.HasValue){bool choice=plannedJokerClear.Value;plannedJokerCard=null;plannedJokerClear=null;return choice;}
         // Clear consumes both fields except its source; extra turn consumes only its source.
         return ChooseProjectedJokerClear(state,source!=null?source.data:null,source);
     }
@@ -946,7 +962,7 @@ bool CanSpecialBreak(
         }
 
         if(HasEffect(card, EffectType.RecoverWall) &&
-           enemyWallCount < 5)
+           enemyWallCount < WallAreaLayout.MaximumWalls)
         {
             score -= 130f;
         }
@@ -974,6 +990,8 @@ bool CanSpecialBreak(
         if(HasEffect(card, EffectType.TapAllEnemyBattle))
         {
             var plan = BuildAttackPlan(enemyField, playerField);
+            if(Difficulty==CpuDifficulty.King&&playerField!=null)
+                foreach(var target in playerField)if(target!=null&&target.data!=null&&!target.isTapped&&!target.data.IgnoresNine&&HasEffect(target.data,EffectType.BlockOnly))return true;
             if(plan.attackers.Count == 0 || plan.blockers.Count == 0) return false;
             // Tapping non-blockers expires at the next player turn and opens no attack lane.
             int attackers = (1 << plan.attackers.Count) - 1;
@@ -1024,7 +1042,7 @@ bool CanSpecialBreak(
 
         if(HasEffect(card, EffectType.RecoverWall))
         {
-            int recovery = enemyWallCount < 9 ? 1 : 0;
+            int recovery = enemyWallCount < WallAreaLayout.MaximumWalls ? 1 : 0;
 
             score += recovery * 850f;
         }
@@ -1091,11 +1109,14 @@ bool CanSpecialBreak(
         return score;
     }
 
+    readonly Dictionary<CardData,float> materialValues=new Dictionary<CardData,float>();
+    void BeginEvaluation(){materialValues.Clear();}
     public float GetCardValue(CardData card)
     {
         if(card == null)
             return 0f;
 
+        if(Difficulty==CpuDifficulty.King&&materialValues.TryGetValue(card,out float cachedValue))return cachedValue;
         TCardAIRankWeight weight =
             GetWeight(GetRank(card));
 
@@ -1119,6 +1140,7 @@ bool CanSpecialBreak(
         if(HasEffect(card, EffectType.JokerExtraTurn))
             value += 700f;
 
+        if(Difficulty==CpuDifficulty.King){value*=KingCpuPolicy.RankMultiplier(GetRank(card));if(weight!=null)materialValues[card]=value;}
         return value;
     }
 
@@ -1266,6 +1288,7 @@ bool CanSpecialBreak(
     }
     public int KingRecoveriesAvailable { get; set; } = 4;
     public int RaisesAvailable { get; set; } = HandDealer.RaiseLimit;
+    public int MaximumResourceForAI {get;set;}=-1;
 
     sealed class StrategicUnit
     {
@@ -1280,11 +1303,14 @@ bool CanSpecialBreak(
         public List<StrategicUnit> own = new List<StrategicUnit>();
         public List<StrategicUnit> foe = new List<StrategicUnit>();
         public bool[] used;
+        public float[] retainedValues;
+        public int ownReveals,foeReveals;
         public int mana, ownWalls, foeWalls, first = -1, slots = 6, kingRecoveries, raisesRemaining;
         public CardController firstBase;
         public CardController firstTarget;
         public float effectValue, handValue;
-        public bool extraTurn;
+        public bool extraTurn, ownLost;
+        public bool? firstJokerClear;
         public StrategicState Copy()
         {
             var result = (StrategicState)MemberwiseClone();
@@ -1373,27 +1399,48 @@ bool CanSpecialBreak(
     float EvaluateStrategicState(StrategicState state, StrategicSearch context)
     {
         float offense = Pressure(state.own, state.foe, state.foeWalls, context);
-        if(offense >= 900000f) return 10000000f + offense + state.effectValue;
+        if(offense >= 900000f && (Difficulty!=CpuDifficulty.King||KingCpuPolicy.TriggerCaution==0||state.foeWalls==0)) return 10000000f + offense + state.effectValue;
         float danger = Pressure(state.foe, state.own, state.ownWalls, context, true);
         float future = Pressure(state.own, state.foe, state.foeWalls, context, true);
-        if(state.extraTurn && future >= 900000f)
+        if(state.extraTurn && future >= 900000f && (Difficulty!=CpuDifficulty.King||KingCpuPolicy.TriggerCaution==0||state.foeWalls==0))
             return 10000000f + future + state.effectValue;
-        float score = offense * 1.3f + Mathf.Min(future, 16000f) * 0.45f;
-        score -= danger >= 900000f ? (state.extraTurn ? 12000f : 2000000f) : danger * 0.9f;
+        if(Difficulty==CpuDifficulty.King&&KingCpuPolicy.TriggerCaution>0&&state.foeWalls>0)offense=Mathf.Min(offense,18000f);
+        float score = offense * 1.3f * profile.Attack + Mathf.Min(future, 16000f) * 0.45f * profile.Attack;
+        score -= danger >= 900000f ? (state.extraTurn ? 12000f : 2000000f) : danger * 0.9f * profile.Risk;
         if(state.extraTurn)
             score += 2500f + Mathf.Min(future, 20000f) * 0.9f;
         foreach(var unit in state.own)
         {
-            score += GetCardValue(unit.data) * 0.6f;
-            if(CanAttack(unit.data)) score += 600f;
-            if(HasEffect(unit.data, EffectType.BlockOnly)) score += 250f;
+            score += GetCardValue(unit.data) * 0.6f * profile.Material;
+            if(CanAttack(unit.data)) score += 600f * profile.Attack;
+            if(HasEffect(unit.data, EffectType.BlockOnly)) score += 250f * profile.Guard;
         }
         foreach(var unit in state.foe) score -= GetCardValue(unit.data) * 0.65f;
-        score += GuardCoverage(state.own, state.foe) - GuardCoverage(state.foe, state.own) * 0.7f;
-        score += state.ownWalls * 700f + state.effectValue + state.handValue;
-        return score;
+        score += GuardCoverage(state.own, state.foe) * profile.Guard - GuardCoverage(state.foe, state.own) * 0.7f;
+        score += state.ownWalls * 700f * profile.Walls + state.effectValue + state.handValue;
+        return score+DevelopmentScore(state);
     }
 
+    float RetentionValue(CardData card,int mana)
+    {
+        if(card==null)return 0;card.SetCostFromName();
+        float distance=Mathf.Max(0,card.cost-mana-1);
+        float discount=Difficulty==CpuDifficulty.King?KingCpuPolicy.HandDiscount:0;
+        return GetCardValue(card)*.3f/(1+distance*discount);
+    }
+    float ProjectedWinScore(StrategicState state)
+    {
+        if(Difficulty!=CpuDifficulty.King||KingCpuPolicy.TriggerCaution<=0||state.foeReveals==0)return 11000000f;
+        return 24000f/(1+state.foeReveals*.35f*KingCpuPolicy.TriggerCaution);
+    }
+    float DevelopmentScore(StrategicState state)
+    {
+        if(Difficulty!=CpuDifficulty.King)return 0;
+        float value=(state.ownReveals-state.foeReveals)*KingCpuPolicy.WallGift;
+        foreach(var unit in state.own)if(CanAttack(unit.data))
+            value+=KingCpuPolicy.Initiative*(unit.tapped?.5f:unit.sick?.7f:1);
+        return value;
+    }
     bool IsVanillaSeven(CardData card)
     {
         if (card == null) return false;
@@ -1432,23 +1479,23 @@ bool CanSpecialBreak(
             if(card.cost > state.mana) yield break;
             var next = StartSummon(state, index, card.cost, card);
             foreach(var unit in next.foe) if(!unit.data.IgnoresNine) unit.tapped = true;
-            // Preserve the no-empty-cast rule, including inside combo searches.
-            if(Pressure(next.own, next.foe, next.foeWalls, context) >
-               Pressure(state.own, state.foe, state.foeWalls, context)) yield return next;
+            // A later Swift/raise can exploit the opening even when no attacker is ready yet.
+            bool changed=state.foe.Exists(u=>!u.tapped&&!u.data.IgnoresNine);
+            if(changed)yield return next;
             yield break;
         }
         if(HasEffect(card, EffectType.JokerClearBattleArea))
         {
             if(card.cost > state.mana || state.own.Count >= state.slots) yield break;
-            bool clear = ChooseProjectedJokerClear(state,card);
-            var next = StartSummon(state, index, card.cost, card);
-            if(clear)
+            // Compare both legal effects together with all follow-up summons.
+            for(int effect=0;effect<(GameSettings.IsAdvancedRule?2:1);effect++)
             {
-                next.foe.Clear();next.own.Clear();
-                next.own.Add(new StrategicUnit { data = card, sick = false });
+                bool clear=effect==0;var next=StartSummon(state,index,card.cost,card);
+                if(state.first<0)next.firstJokerClear=clear;
+                if(clear){next.foe.Clear();next.own.Clear();next.own.Add(new StrategicUnit{data=card,sick=false});}
+                else next.extraTurn=true;
+                yield return next;
             }
-            else next.extraTurn = true;
-            yield return next;
             yield break;
         }
         // Normal summon and every legal King base are separate tactical actions.
@@ -1471,7 +1518,7 @@ bool CanSpecialBreak(
             if(HasEffect(card, EffectType.Draw1)) next.effectValue += 650f;
             if(HasEffect(card, EffectType.ChargeTopDeck)) { next.mana++; next.effectValue += 900f; }
             if(HasEffect(card, EffectType.DiscardEnemyHand)) next.effectValue += 500f;
-            if(basis < 0 && HasEffect(card, EffectType.RecoverWall) && next.ownWalls < 9 && next.kingRecoveries > 0)
+            if(basis < 0 && HasEffect(card, EffectType.RecoverWall) && next.ownWalls < WallAreaLayout.MaximumWalls && next.kingRecoveries > 0)
             { next.ownWalls++; next.kingRecoveries--; }
             yield return next;
         }
@@ -1481,7 +1528,7 @@ bool CanSpecialBreak(
     {
         var next = state.Copy();
         next.used[index] = true;
-        next.handValue -= GetCardValue(card) * 0.3f;
+        next.handValue -= state.retainedValues[index];
         next.mana -= cost;
         if(next.first < 0) next.first = index;
         return next;
@@ -1498,6 +1545,7 @@ bool CanSpecialBreak(
 
     void SearchSummons(StrategicState state, List<CardData> hand, StrategicSearch context, int depth)
     {
+        depth=Mathf.Min(depth,SearchDepth);
         ConsiderSummon(state, EvaluateStrategicState(state, context), context);
         var frontier = new List<StrategicState> {state};
         var visited = new HashSet<string>();
@@ -1508,7 +1556,7 @@ bool CanSpecialBreak(
             {
                 for(int index = 0; index < hand.Count; index++)
                 {
-                    if(level > 0 && (context.nodes >= 2048 || context.clock.ElapsedMilliseconds > 300)) break;
+                    if(level > 0 && (context.nodes >= profile.SummonNodes || context.clock.ElapsedMilliseconds > profile.SummonMilliseconds)) break;
                     foreach(var next in SummonSuccessors(parent, hand, index, context))
                     {
                         if(!visited.Add(PositionKey(next, true))) continue;
@@ -1526,16 +1574,16 @@ bool CanSpecialBreak(
             var selected = new HashSet<StrategicState>();
             foreach(var candidate in candidates)
             {
-                if(frontier.Count >= 24) break;
+                if(frontier.Count >= profile.BeamWidth) break;
                 if(candidate.Item1 >= 10000000f || !openings.Add(candidate.Item2.first)) continue;
                 frontier.Add(candidate.Item2); selected.Add(candidate.Item2);
             }
             foreach(var candidate in candidates)
             {
-                if(frontier.Count >= 24) break;
+                if(frontier.Count >= profile.BeamWidth) break;
                 if(candidate.Item1 < 10000000f && selected.Add(candidate.Item2)) frontier.Add(candidate.Item2);
             }
-            if(context.best > 10000000f || context.nodes >= 2048 || context.clock.ElapsedMilliseconds > 300) break;
+            if(context.best > 10000000f || context.nodes >= profile.SummonNodes || context.clock.ElapsedMilliseconds > profile.SummonMilliseconds) break;
         }
     }
     float QuickStateValue(StrategicState state)
@@ -1551,22 +1599,23 @@ bool CanSpecialBreak(
         int foeWalls, IReadOnlyList<CardController> playerField,
         IReadOnlyList<CardController> enemyField, int slots = 6)
     {
-        float reserve = 0f;
-        foreach(var card in hand) if(card != null) reserve += GetCardValue(card) * 0.3f;
+        float reserve = 0f;var retained=new float[hand.Count];
+        for(int i=0;i<hand.Count;i++){retained[i]=RetentionValue(hand[i],Mathf.Max(mana,MaximumResourceForAI));reserve+=retained[i];}
         return new StrategicState { handValue = reserve, own = ReadUnits(enemyField), foe = ReadUnits(playerField),
-            used = new bool[hand.Count], mana = mana, ownWalls = ownWalls, foeWalls = foeWalls,
+            used = new bool[hand.Count],retainedValues=retained, mana = mana, ownWalls = ownWalls, foeWalls = foeWalls,
             slots = slots, kingRecoveries = KingRecoveriesAvailable, raisesRemaining = RaisesAvailable };
     }
 
     CardData SelectStrategicSummon(List<CardData> hand, int mana, int ownWalls, int foeWalls,
         IReadOnlyList<CardController> playerField, IReadOnlyList<CardController> enemyField, int slots)
     {
+        plannedJokerCard=null;plannedJokerClear=null;
         PlannedKingBase = null;
         PlannedDestroyTarget = null;
         PlannedWinningLine = false;
         var state = ReadStrategicState(hand, mana, ownWalls, foeWalls, playerField, enemyField, slots);
         var context = new StrategicSearch();
-        int depth = Config != null ? Mathf.Max(1, Mathf.Min(6, Config.lookaheadDepth)) : 6;
+        int depth = SearchDepth;
         SearchSummons(state, hand, context, depth);
         if(context.best < 10000000f)
         {
@@ -1577,7 +1626,7 @@ bool CanSpecialBreak(
             StrategicState battleChoice = state;
             var choices = new List<StrategicState> { state };
             var scores = new List<float> { bestBattle };
-            for(int i = 0; i < Mathf.Min(6, forecasts.Count); i++)
+            for(int i = 0; i < Mathf.Min(Difficulty==CpuDifficulty.King?12:6, forecasts.Count); i++)
             {
                 var candidate = forecasts[i].Item2;
                 var forecast = new BattleForecast();
@@ -1594,6 +1643,7 @@ bool CanSpecialBreak(
         PlannedKingBase = context.choice.firstBase;
         PlannedDestroyTarget = context.choice.firstTarget;
         CardData selected = hand[context.choice.first];
+        if(context.choice.firstJokerClear.HasValue){plannedJokerCard=selected;plannedJokerClear=context.choice.firstJokerClear;}
         if(showDecisionLog) Debug.Log("[AI Main Search] " + selected.cardName +
             " score=" + context.best + " nodes=" + context.nodes);
         return selected;
@@ -1628,7 +1678,7 @@ bool CanSpecialBreak(
 
     CardController SelectPlannedDefense(CardController attacker, List<CardController> blockers,
         int ownWalls, int foeWalls, IReadOnlyList<CardController> playerField,
-        IReadOnlyList<CardController> enemyField)
+        IReadOnlyList<CardController> enemyField,CardController protectedTarget=null)
     {
         var state = ReadStrategicState(new List<CardData>(), 0, ownWalls, foeWalls, playerField, enemyField);
         int attack = state.foe.FindIndex(u => u.source == attacker);
@@ -1636,7 +1686,8 @@ bool CanSpecialBreak(
         // The attacking card may already be tapped by the live battle animation.
         state.foe[attack].tapped = true;
         var shared = new DefenseForecast();
-        float best = ForecastDefense(ResolveIncoming(state, attack, -1), shared, 6);
+        int target=protectedTarget!=null?state.own.FindIndex(u=>u.source==protectedTarget):-1;
+        float best = ForecastDefense(ResolveIncoming(state, attack, -1,target), shared, 6);
         CardController chosen = null;
         var defenses = new List<CardController> { null };
         var defenseScores = new List<float> { best };
@@ -1646,7 +1697,7 @@ bool CanSpecialBreak(
             if(guard < 0 || state.own[guard].tapped || !HasEffect(blocker.data, EffectType.BlockOnly)) continue;
             // Give each root choice the same search budget.
             var search = new DefenseForecast();
-            float score = ForecastDefense(ResolveIncoming(state, attack, guard), search, 6);
+            float score = ForecastDefense(ResolveIncoming(state, attack, guard,target), search, 6);
             defenses.Add(blocker); defenseScores.Add(score);
             if(score > best + 1f) { best = score; chosen = blocker; }
         }
@@ -1668,17 +1719,24 @@ bool CanSpecialBreak(
             int variedDefense = ChooseVariedScore(defenseScores, actionVarietyWindow);
             if (variedDefense >= 0) chosen = defenses[variedDefense];
         }
+        if(chosen==null&&ownWalls==0&&target<0)
+        {
+            float cost=float.MaxValue;foreach(var guard in blockers)
+                if(guard!=null&&guard.data!=null&&!guard.isTapped&&HasEffect(guard.data,EffectType.BlockOnly))
+                {float value=GetCardValue(guard.data)+BattleOutcome(attacker.data,guard.data)*10000f;if(value<cost){cost=value;chosen=guard;}}
+        }
         if(showDecisionLog) Debug.Log("[AI Defense plan] " + (chosen == null ? "pass" : chosen.data.cardName) + " score=" + best);
         return chosen;
     }
 
-    StrategicState ResolveIncoming(StrategicState state, int attack, int guard)
+    StrategicState ResolveIncoming(StrategicState state, int attack, int guard, int target=-1)
     {
         var next = state.Copy();
         var data = next.foe[attack].data;
         next.foe[attack].tapped = true;
+        if(guard<0&&target>=0)guard=target;
         if(guard < 0)
-            next.ownWalls = Mathf.Max(0, next.ownWalls - (HasEffect(data, EffectType.DoubleWallBreak) ? 2 : 1));
+        { next.ownLost = next.ownWalls==0;next.ownWalls = Mathf.Max(0, next.ownWalls - (HasEffect(data, EffectType.DoubleWallBreak) ? 2 : 1));next.ownReveals+=state.ownWalls-next.ownWalls; }
         else
         {
             next.own[guard].tapped = true;
@@ -1696,14 +1754,16 @@ bool CanSpecialBreak(
         foreach(var unit in counter.own) { unit.tapped = false; unit.sick = false; }
         float pressure = Pressure(counter.own, counter.foe, counter.foeWalls, search.pressure, false);
         bool winningCounter = pressure >= 900000f;
-        float value = counter.ownWalls * 1100f + Mathf.Min(pressure, 12000f) * 0.8f;
-        foreach(var unit in counter.own) value += GetCardValue(unit.data);
+        float value = counter.ownWalls * 1100f * profile.Walls + Mathf.Min(pressure, 12000f) * 0.8f * profile.Attack;
+        foreach(var unit in counter.own) value += GetCardValue(unit.data) * profile.Material;
         foreach(var unit in counter.foe) value -= GetCardValue(unit.data) * 0.9f;
-        return value + (winningCounter ? 3000000f : 0f);
+        return value + (winningCounter ? 3000000f : 0f)+DevelopmentScore(state);
     }
 
     float ForecastDefense(StrategicState state, DefenseForecast search, int depth)
     {
+        if(state.ownLost)return -11000000f-depth*10000f;
+        depth=Mathf.Min(depth,SearchDepth);
         string key = depth + ":" + PositionKey(state);
         if(search.memo.TryGetValue(key, out float cached)) return cached;
         float worst = DefenseTerminal(state, search);
@@ -1713,21 +1773,22 @@ bool CanSpecialBreak(
         {
             var attacker = state.foe[a];
             if(attacker.tapped || attacker.sick || !CanAttack(attacker.data)) continue;
-            if(state.ownWalls == 0) return -11000000f - depth * 10000f;
             if(limited)
             {
                 // At the budget boundary still prove immediate lethal instead of valuing a doomed board.
                 float danger = Pressure(state.foe, state.own, state.ownWalls, search.pressure, false);
                 return danger >= 900000f ? -11000000f - depth * 10000f : worst - Mathf.Min(danger, 12000f);
             }
-            float best = ForecastDefense(ResolveIncoming(state, a, -1), search, depth - 1);
-            for(int b = 0; b < state.own.Count; b++)
+            for(int target=-1;target<(Difficulty==CpuDifficulty.King?state.own.Count:0);target++)
             {
-                var guard = state.own[b];
-                if(guard.tapped || !HasEffect(guard.data, EffectType.BlockOnly)) continue;
-                best = Mathf.Max(best, ForecastDefense(ResolveIncoming(state, a, b), search, depth - 1));
+                if(target>=0&&!state.own[target].tapped)continue;
+                float best=ForecastDefense(ResolveIncoming(state,a,-1,target),search,depth-1);
+                for(int b=0;b<state.own.Count;b++){
+                    var guard=state.own[b];if(guard.tapped||!HasEffect(guard.data,EffectType.BlockOnly))continue;
+                    best=Mathf.Max(best,ForecastDefense(ResolveIncoming(state,a,b,target),search,depth-1));
+                }
+                worst=Mathf.Min(worst,best);
             }
-            worst = Mathf.Min(worst, best);
         }
         search.memo[key] = worst;
         return worst;
@@ -1759,35 +1820,35 @@ bool CanSpecialBreak(
             guards++;
 
         }
-        float score = (9 - state.foeWalls) * 1600f + state.ownWalls * 900f;
+        float score = (WallAreaLayout.MaximumWalls - state.foeWalls) * 1600f * profile.Attack + state.ownWalls * 900f * profile.Walls;
         foreach(var unit in state.own)
-            score += GetCardValue(unit.data) * 0.7f + (CanAttack(unit.data) ? 500f : 0f);
+            score += GetCardValue(unit.data) * 0.7f * profile.Material + (CanAttack(unit.data) ? 500f * profile.Attack : 0f);
         foreach(var unit in state.foe) score -= GetCardValue(unit.data) * 0.75f;
-        if(!state.extraTurn && attackers > 0 && state.ownWalls == 0) score -= 2000000f;
+        if(!state.extraTurn && attackers > guards && state.ownWalls == 0) score -= 2000000f;
         else if(!state.extraTurn && guards == 0 && attackers > 1 && breaks - 1 >= state.ownWalls)
             score -= 2000000f;
-        else score -= Mathf.Max(0, breaks - guards) * 700f;
+        else score -= Mathf.Max(0, breaks - guards) * 700f * profile.Risk;
         if(state.extraTurn) score += 2500f;
-        return score;
+        return score+DevelopmentScore(state);
     }
 
     string PositionKey(StrategicState state, bool includeHand = false)
     {
         var key = new System.Text.StringBuilder();
-        key.Append(state.ownWalls).Append('/').Append(state.foeWalls).Append('/').Append(state.extraTurn);
+        key.Append(state.ownWalls).Append('/').Append(state.foeWalls).Append('/').Append(state.extraTurn).Append('/').Append(state.ownLost).Append('/').Append(state.ownReveals).Append('/').Append(state.foeReveals);
         var allies = new List<string>();
         var foes = new List<string>();
         foreach(var unit in state.own)
-            allies.Add(unit.data.cardName + ':' + unit.tapped + ':' + unit.sick);
+            allies.Add(unit.data.cardName + ':' + (unit.source!=null?unit.source.GetHashCode():0) + ':' + unit.tapped + ':' + unit.sick);
         foreach(var unit in state.foe)
-            foes.Add(unit.data.cardName + ':' + unit.tapped + ':' + unit.sick);
+            foes.Add(unit.data.cardName + ':' + (unit.source!=null?unit.source.GetHashCode():0) + ':' + unit.tapped + ':' + unit.sick);
         allies.Sort(StringComparer.Ordinal); foes.Sort(StringComparer.Ordinal);
         foreach(var unit in allies) key.Append('|').Append(unit);
         key.Append('/');
         foreach(var unit in foes) key.Append('|').Append(unit);
         if(includeHand)
         {
-            key.Append('/').Append(state.mana).Append('/').Append(state.kingRecoveries).Append('/').Append(state.raisesRemaining).Append('/').Append(state.effectValue);
+            key.Append('/').Append(state.firstJokerClear).Append('/').Append(state.mana).Append('/').Append(state.kingRecoveries).Append('/').Append(state.raisesRemaining).Append('/').Append(state.effectValue);
             foreach(bool used in state.used) key.Append(used ? '1' : '0');
         }
         return key.ToString();
@@ -1797,25 +1858,27 @@ bool CanSpecialBreak(
     {
         float reply = Pressure(state.foe, state.own, state.ownWalls, forecast.position, true);
         float future = Pressure(state.own, state.foe, state.foeWalls, forecast.position, true);
-        if(state.extraTurn && future >= 900000f) return 11000000f;
-        float score = (9 - state.foeWalls) * 1600f + state.ownWalls * 900f;
-        score -= reply >= 900000f ? (state.extraTurn ? 18000f : 2000000f) : reply * 1.1f;
-        score += Mathf.Min(future, 12000f) * (state.extraTurn ? 0.7f : 0.12f);
+        if(state.extraTurn && future >= 900000f) return ProjectedWinScore(state);
+        float score = (WallAreaLayout.MaximumWalls - state.foeWalls) * 1600f * profile.Attack + state.ownWalls * 900f * profile.Walls;
+        score -= reply >= 900000f ? (state.extraTurn ? 18000f : 2000000f) : reply * 1.1f * profile.Risk;
+        score += Mathf.Min(future, 12000f) * (state.extraTurn ? 0.7f : 0.12f) * profile.Attack;
         if(state.extraTurn) score += 2500f;
         foreach(var unit in state.own)
-            score += GetCardValue(unit.data) * 0.7f + (CanAttack(unit.data) ? 500f : 0f);
+            score += GetCardValue(unit.data) * 0.7f * profile.Material + (CanAttack(unit.data) ? 500f * profile.Attack : 0f);
         foreach(var unit in state.foe) score -= GetCardValue(unit.data) * 0.75f;
-        score += GuardCoverage(state.own, state.foe) - GuardCoverage(state.foe, state.own) * 0.7f;
+        score += GuardCoverage(state.own, state.foe) * profile.Guard - GuardCoverage(state.foe, state.own) * 0.7f;
+        score+=DevelopmentScore(state);
         if(forecast.useReserve) score += reserveDevelopment[Mathf.Max(0, Mathf.Min(6, state.slots - state.own.Count))];
         return score;
     }
 
     float ForecastAttacks(StrategicState state, BattleForecast forecast, int depth)
     {
+        depth=Mathf.Min(depth,SearchDepth);
         string key = depth + ":" + PositionKey(state);
         if(forecast.memo.TryGetValue(key, out float cached)) return cached;
         bool smallPosition = state.own.Count + state.foe.Count <= 6;
-        int nodeLimit = smallPosition ? 256 : 48;
+        int nodeLimit=Difficulty==CpuDifficulty.King?(smallPosition?512:160):(smallPosition?256:48);
         int timeLimit = smallPosition ? 100 : 50;
         if(forecast.nodes >= nodeLimit || forecast.clock.ElapsedMilliseconds > timeLimit)
         {
@@ -1837,20 +1900,21 @@ bool CanSpecialBreak(
             var unit = state.own[i];
             if(unit.tapped || unit.sick || !CanAttack(unit.data)) continue;
             best = Mathf.Max(best, ForecastAttack(state, i, forecast, depth));
+            if(Difficulty==CpuDifficulty.King)for(int t=0;t<state.foe.Count;t++)if(state.foe[t].tapped)best=Mathf.Max(best,ForecastAttack(state,i,forecast,depth,t));
         }
         forecast.memo[key] = best;
         return best;
     }
 
-    float ForecastAttack(StrategicState state, int index, BattleForecast forecast, int depth)
+    float ForecastAttack(StrategicState state, int index, BattleForecast forecast, int depth, int target=-1)
     {
-        if(state.foeWalls == 0) return 11000000f;
+        depth=Mathf.Min(depth,SearchDepth);
         CardData attack = state.own[index].data;
         var passed = state.Copy();
         passed.own[index].tapped = true;
-        passed.foeWalls = Mathf.Max(0, passed.foeWalls -
-            (HasEffect(attack, EffectType.DoubleWallBreak) ? 2 : 1));
-        float worst = ForecastAttacks(passed, forecast, depth - 1);
+        if(target>=0){int outcome=BattleOutcome(attack,passed.foe[target].data);if(outcome>=0)passed.foe.RemoveAt(target);if(outcome<=0)passed.own.RemoveAt(index);}
+        else {passed.foeWalls=Mathf.Max(0,passed.foeWalls-(HasEffect(attack,EffectType.DoubleWallBreak)?2:1));passed.foeReveals+=state.foeWalls-passed.foeWalls;}
+        float worst=target<0&&state.foeWalls==0?ProjectedWinScore(state):ForecastAttacks(passed,forecast,depth-1);
         for(int i = 0; i < state.foe.Count; i++)
         {
             var blocker = state.foe[i];
@@ -1870,6 +1934,7 @@ bool CanSpecialBreak(
     readonly float[] reserveDevelopment = new float[7];
     public void ConfigureBattleReserve(List<CardData> hand, int nextTurnMana)
     {
+        BeginEvaluation();
         Array.Clear(reserveDevelopment, 0, reserveDevelopment.Length);
         int budget = Mathf.Max(0, Mathf.Min(128, nextTurnMana));
         var values = new float[7, budget + 1];
@@ -1891,6 +1956,7 @@ bool CanSpecialBreak(
         lastBattleKey = null;
     }
     string lastBattleKey;
+    readonly Dictionary<CardController,CardController> lastRestedTargets=new Dictionary<CardController,CardController>();
     readonly Dictionary<CardController, float> lastAttackScores = new Dictionary<CardController, float>();
     float lastStopScore;
 
@@ -1903,7 +1969,7 @@ bool CanSpecialBreak(
             key += ":" + (unit.source != null ? unit.source.GetHashCode().ToString() : "-");
         if(key == lastBattleKey && lastAttackScores.Count > 0) return;
         lastBattleKey = key;
-        lastAttackScores.Clear();
+        lastAttackScores.Clear();lastRestedTargets.Clear();
         var baseline = new BattleForecast { useReserve = true };
         lastStopScore = ScoreAfterBattle(state, baseline);
         for(int i = 0; i < state.own.Count; i++)
@@ -1912,15 +1978,23 @@ bool CanSpecialBreak(
             if(unit.source == null || unit.tapped || unit.sick || !CanAttack(unit.data)) continue;
             // Each first attack gets a fresh budget, so list order cannot starve a winning move.
             var forecast = new BattleForecast(baseline.position) { useReserve = true };
-            lastAttackScores[unit.source] = ForecastAttack(state, i, forecast, 6);
+            float best=ForecastAttack(state,i,forecast,6);CardController target=null;
+            if(Difficulty==CpuDifficulty.King)for(int t=0;t<state.foe.Count;t++){
+                if(!state.foe[t].tapped||state.foe[t].source==null)continue;
+                var branch=new BattleForecast(baseline.position){useReserve=true};float score=ForecastAttack(state,i,branch,6,t);
+                if(score>best+5){best=score;target=state.foe[t].source;}
+            }
+            lastAttackScores[unit.source]=best;lastRestedTargets[unit.source]=target;
         }
     }
 
+    public CardController SelectRestedAttackTarget(CardController attacker,IReadOnlyList<CardController> own,IReadOnlyList<CardController> foe,int ownWalls,int foeWalls)
+    {BeginEvaluation();PrepareBattleDecisions(own,foe,ownWalls,foeWalls);return lastAttackScores.TryGetValue(attacker,out float score)&&score>lastStopScore+5&&lastRestedTargets.TryGetValue(attacker,out var target)?target:null;}
     void ConsiderSummon(StrategicState state, float value, StrategicSearch context)
     {
         if(value > context.best) { context.best = value; context.choice = state; }
         if(state.first < 0) return;
-        string action = state.first + ":" + (state.firstBase != null ? state.firstBase.data.cardName : "") +
+        string action = state.first + ":" + state.firstJokerClear + ":" + (state.firstBase != null ? state.firstBase.data.cardName : "") +
             ":" + (state.firstTarget != null ? state.firstTarget.data.cardName : "");
         if(!context.finalists.TryGetValue(action, out var old) || value > old.Item1)
             context.finalists[action] = Tuple.Create(value, state);

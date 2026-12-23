@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: CardReadinessSettings
   m_EditorClassIdentifier: 
   restDarkness: 0.28
+  restFadeDuration: 0.2
+  readyFadeDuration: 0.16
   rearOffset: 16
   preparingScale: 0.97
   iconSize: 30

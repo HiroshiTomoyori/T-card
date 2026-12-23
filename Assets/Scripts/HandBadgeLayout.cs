@@ -4,7 +4,7 @@ using UnityEngine;
 internal static class HandBadgeLayout
 {
     internal const float Scale = .8f;
-    internal const float GuardGlowSpread = .85f;
+    internal const float GuardGlowSpread = .60f;
     internal enum Kind { Swift, Act }
 
     internal static Vector2 Offset(CardData data, Kind kind, float cardWidth, CardActionGlowSettings settings)

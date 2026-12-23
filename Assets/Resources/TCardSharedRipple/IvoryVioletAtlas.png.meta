@@ -1,0 +1,1248 @@
+fileFormatVersion: 2
+guid: 2efb4884c41354244b1b13946756ca0d
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -5413400043379821939
+    second: IvoryVioletAtlas_0
+  - first:
+      213: 8746264911242570917
+    second: IvoryVioletAtlas_1
+  - first:
+      213: 485985430983449088
+    second: IvoryVioletAtlas_2
+  - first:
+      213: 6224111936653353841
+    second: IvoryVioletAtlas_3
+  - first:
+      213: 2495792647920784226
+    second: IvoryVioletAtlas_4
+  - first:
+      213: 3174259684190420184
+    second: IvoryVioletAtlas_5
+  - first:
+      213: 2825816425767022202
+    second: IvoryVioletAtlas_6
+  - first:
+      213: -340039659915794417
+    second: IvoryVioletAtlas_7
+  - first:
+      213: 5885615160060801373
+    second: IvoryVioletAtlas_8
+  - first:
+      213: 315215980879771906
+    second: IvoryVioletAtlas_9
+  - first:
+      213: -2729764195665593738
+    second: IvoryVioletAtlas_10
+  - first:
+      213: -7721458102386047907
+    second: IvoryVioletAtlas_11
+  - first:
+      213: 1848642111187463275
+    second: IvoryVioletAtlas_12
+  - first:
+      213: -8368667991448462615
+    second: IvoryVioletAtlas_13
+  - first:
+      213: 1699175778907590914
+    second: IvoryVioletAtlas_14
+  - first:
+      213: -3698572722099964048
+    second: IvoryVioletAtlas_15
+  - first:
+      213: -6405240627535411078
+    second: IvoryVioletAtlas_16
+  - first:
+      213: -6386461568487409906
+    second: IvoryVioletAtlas_17
+  - first:
+      213: -8483145753814629336
+    second: IvoryVioletAtlas_18
+  - first:
+      213: 8026947502358275181
+    second: IvoryVioletAtlas_19
+  - first:
+      213: 4666395195066453250
+    second: IvoryVioletAtlas_20
+  - first:
+      213: 6852996069250567742
+    second: IvoryVioletAtlas_21
+  - first:
+      213: 2650749449876207212
+    second: IvoryVioletAtlas_22
+  - first:
+      213: 9183161283997104541
+    second: IvoryVioletAtlas_23
+  - first:
+      213: -386745827990576033
+    second: IvoryVioletAtlas_24
+  - first:
+      213: 9087016413453955127
+    second: IvoryVioletAtlas_25
+  - first:
+      213: -7171677087413493895
+    second: IvoryVioletAtlas_26
+  - first:
+      213: 3435282351280410663
+    second: IvoryVioletAtlas_27
+  - first:
+      213: 1631661617016724790
+    second: IvoryVioletAtlas_28
+  - first:
+      213: 3866900277637933878
+    second: IvoryVioletAtlas_29
+  - first:
+      213: 5852874041848849877
+    second: IvoryVioletAtlas_30
+  - first:
+      213: 6445373793404173862
+    second: IvoryVioletAtlas_31
+  - first:
+      213: 2793772496325661638
+    second: IvoryVioletAtlas_32
+  - first:
+      213: -7274877714721642030
+    second: IvoryVioletAtlas_33
+  - first:
+      213: -2625950515668415411
+    second: IvoryVioletAtlas_34
+  - first:
+      213: -4686497879389508073
+    second: IvoryVioletAtlas_35
+  - first:
+      213: -6392563796137008684
+    second: IvoryVioletAtlas_36
+  - first:
+      213: -8762631527812796380
+    second: IvoryVioletAtlas_37
+  - first:
+      213: -5420314853889651178
+    second: IvoryVioletAtlas_38
+  - first:
+      213: 3317661798622599015
+    second: IvoryVioletAtlas_39
+  - first:
+      213: -8572909353976612698
+    second: IvoryVioletAtlas_40
+  - first:
+      213: -241757972366743966
+    second: IvoryVioletAtlas_41
+  - first:
+      213: 7529379215806962905
+    second: IvoryVioletAtlas_42
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 0
+  spriteTessellationDetail: -1
+  textureType: 0
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: 50
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 1
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: IvoryVioletAtlas_0
+      rect:
+        serializedVersion: 2
+        x: 205
+        y: 3277
+        width: 102
+        height: 102
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d82f24b875dbfd4b0800000000000000
+      internalID: -5413400043379821939
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IvoryVioletAtlas_1
+      rect:
+        serializedVersion: 2
+        x: 710
+        y: 3270
+        width: 116
+        height: 116
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5aca31ad899f06970800000000000000
+      internalID: 8746264911242570917
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IvoryVioletAtlas_2
+      rect:
+        serializedVersion: 2
+        x: 1217
+        y: 3265
+        width: 126
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 00a98c3bc219eb600800000000000000
+      internalID: 485985430983449088
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IvoryVioletAtlas_3
+      rect:
+        serializedVersion: 2
+        x: 1725
+        y: 3261
+        width: 134
+        height: 134
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 173ed7264dc706650800000000000000
+      internalID: 6224111936653353841
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IvoryVioletAtlas_4
+      rect:
+        serializedVersion: 2
+        x: 2232
+        y: 3256
+        width: 144
+        height: 144
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2639954a036d2a220800000000000000
+      internalID: 2495792647920784226
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IvoryVioletAtlas_5
+      rect:
+        serializedVersion: 2
+        x: 2739
+        y: 3251
+        width: 154
+        height: 154
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8dc73056d5c3d0c20800000000000000
+      internalID: 3174259684190420184
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IvoryVioletAtlas_6
+      rect:
+        serializedVersion: 2
+        x: 3247
+        y: 3247
+        width: 162
+        height: 162
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a7eae424111573720800000000000000
+      internalID: 2825816425767022202
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IvoryVioletAtlas_7
+      rect:
+        serializedVersion: 2
+        x: 3754
+        y: 3242
+        width: 172
+        height: 172
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f08ac2d1bbfe74bf0800000000000000
+      internalID: -340039659915794417
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IvoryVioletAtlas_8
+      rect:
+        serializedVersion: 2
+        x: 166
+        y: 2726
+        width: 180
+        height: 180
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d51f3140ec7eda150800000000000000
+      internalID: 5885615160060801373
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IvoryVioletAtlas_9
+      rect:
+        serializedVersion: 2
+        x: 674
+        y: 2722
+        width: 188
+        height: 188
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2097dd7b34fdf5400800000000000000
+      internalID: 315215980879771906
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IvoryVioletAtlas_10
+      rect:
+        serializedVersion: 2
+        x: 1178
+        y: 2714
+        width: 204
+        height: 204
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 67ab5cc4deded1ad0800000000000000
+      internalID: -2729764195665593738
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IvoryVioletAtlas_11
+      rect:
+        serializedVersion: 2
+        x: 1681
+        y: 2704
+        width: 222
+        height: 224
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d54c73314ced7d490800000000000000
+      internalID: -7721458102386047907
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IvoryVioletAtlas_12
+      rect:
+        serializedVersion: 2
+        x: 2183
+        y: 2695
+        width: 242
+        height: 242
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b6c2822a432b7a910800000000000000
+      internalID: 1848642111187463275
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IvoryVioletAtlas_13
+      rect:
+        serializedVersion: 2
+        x: 2685
+        y: 2685
+        width: 262
+        height: 262
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9ea58860dc48cdb80800000000000000
+      internalID: -8368667991448462615
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IvoryVioletAtlas_14
+      rect:
+        serializedVersion: 2
+        x: 3187
+        y: 2675
+        width: 282
+        height: 282
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2011cb84e5fa49710800000000000000
+      internalID: 1699175778907590914
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IvoryVioletAtlas_15
+      rect:
+        serializedVersion: 2
+        x: 3691
+        y: 2667
+        width: 298
+        height: 298
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 077384384b70cacc0800000000000000
+      internalID: -3698572722099964048
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IvoryVioletAtlas_16
+      rect:
+        serializedVersion: 2
+        x: 99
+        y: 2147
+        width: 314
+        height: 314
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a780adee5930c17a0800000000000000
+      internalID: -6405240627535411078
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IvoryVioletAtlas_17
+      rect:
+        serializedVersion: 2
+        x: 605
+        y: 2141
+        width: 326
+        height: 326
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e07bf965a0bbe57a0800000000000000
+      internalID: -6386461568487409906
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IvoryVioletAtlas_18
+      rect:
+        serializedVersion: 2
+        x: 1111
+        y: 2135
+        width: 338
+        height: 338
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 824040ee1efc54a80800000000000000
+      internalID: -8483145753814629336
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IvoryVioletAtlas_19
+      rect:
+        serializedVersion: 2
+        x: 1620
+        y: 2132
+        width: 344
+        height: 344
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d6426cc8932756f60800000000000000
+      internalID: 8026947502358275181
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IvoryVioletAtlas_20
+      rect:
+        serializedVersion: 2
+        x: 2129
+        y: 2129
+        width: 350
+        height: 350
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 20d868fc4bd52c040800000000000000
+      internalID: 4666395195066453250
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IvoryVioletAtlas_21
+      rect:
+        serializedVersion: 2
+        x: 2638
+        y: 2126
+        width: 356
+        height: 356
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e3e04d2cd9bba1f50800000000000000
+      internalID: 6852996069250567742
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IvoryVioletAtlas_22
+      rect:
+        serializedVersion: 2
+        x: 3148
+        y: 2124
+        width: 360
+        height: 360
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c66fe64949a59c420800000000000000
+      internalID: 2650749449876207212
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IvoryVioletAtlas_23
+      rect:
+        serializedVersion: 2
+        x: 3658
+        y: 2122
+        width: 364
+        height: 364
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d9974c78884217f70800000000000000
+      internalID: 9183161283997104541
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IvoryVioletAtlas_24
+      rect:
+        serializedVersion: 2
+        x: 73
+        y: 1609
+        width: 366
+        height: 366
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f54e140f7b002aaf0800000000000000
+      internalID: -386745827990576033
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IvoryVioletAtlas_25
+      rect:
+        serializedVersion: 2
+        x: 583
+        y: 1607
+        width: 370
+        height: 370
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 730311078419b1e70800000000000000
+      internalID: 9087016413453955127
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IvoryVioletAtlas_26
+      rect:
+        serializedVersion: 2
+        x: 1095
+        y: 1607
+        width: 370
+        height: 370
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 97f19e8afa5197c90800000000000000
+      internalID: -7171677087413493895
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IvoryVioletAtlas_27
+      rect:
+        serializedVersion: 2
+        x: 1606
+        y: 1606
+        width: 372
+        height: 372
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 720dc3bf8139caf20800000000000000
+      internalID: 3435282351280410663
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IvoryVioletAtlas_28
+      rect:
+        serializedVersion: 2
+        x: 2117
+        y: 1605
+        width: 374
+        height: 374
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 63ddbe38893d4a610800000000000000
+      internalID: 1631661617016724790
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IvoryVioletAtlas_29
+      rect:
+        serializedVersion: 2
+        x: 2628
+        y: 1604
+        width: 376
+        height: 376
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 63be776905df9a530800000000000000
+      internalID: 3866900277637933878
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IvoryVioletAtlas_30
+      rect:
+        serializedVersion: 2
+        x: 3139
+        y: 1603
+        width: 378
+        height: 378
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5d561836ee5993150800000000000000
+      internalID: 5852874041848849877
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IvoryVioletAtlas_31
+      rect:
+        serializedVersion: 2
+        x: 3651
+        y: 1603
+        width: 378
+        height: 378
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 62eb778e051927950800000000000000
+      internalID: 6445373793404173862
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IvoryVioletAtlas_32
+      rect:
+        serializedVersion: 2
+        x: 66
+        y: 1090
+        width: 380
+        height: 380
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6c35fba884975c620800000000000000
+      internalID: 2793772496325661638
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IvoryVioletAtlas_33
+      rect:
+        serializedVersion: 2
+        x: 578
+        y: 1090
+        width: 380
+        height: 380
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2d96c9d23417a0b90800000000000000
+      internalID: -7274877714721642030
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IvoryVioletAtlas_34
+      rect:
+        serializedVersion: 2
+        x: 1090
+        y: 1090
+        width: 380
+        height: 380
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d4c84db3befbe8bd0800000000000000
+      internalID: -2625950515668415411
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IvoryVioletAtlas_35
+      rect:
+        serializedVersion: 2
+        x: 1602
+        y: 1090
+        width: 380
+        height: 380
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 71eed52420736feb0800000000000000
+      internalID: -4686497879389508073
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IvoryVioletAtlas_36
+      rect:
+        serializedVersion: 2
+        x: 2113
+        y: 1089
+        width: 382
+        height: 382
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4d12b3fb81d0947a0800000000000000
+      internalID: -6392563796137008684
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IvoryVioletAtlas_37
+      rect:
+        serializedVersion: 2
+        x: 2626
+        y: 1090
+        width: 380
+        height: 380
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 42074174d01e46680800000000000000
+      internalID: -8762631527812796380
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IvoryVioletAtlas_38
+      rect:
+        serializedVersion: 2
+        x: 3138
+        y: 1090
+        width: 380
+        height: 380
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 61e4223cb5c27c4b0800000000000000
+      internalID: -5420314853889651178
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IvoryVioletAtlas_39
+      rect:
+        serializedVersion: 2
+        x: 3652
+        y: 1092
+        width: 376
+        height: 376
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 76798cff3d3ba0e20800000000000000
+      internalID: 3317661798622599015
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IvoryVioletAtlas_40
+      rect:
+        serializedVersion: 2
+        x: 70
+        y: 582
+        width: 372
+        height: 372
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6a8b9902d58e60980800000000000000
+      internalID: -8572909353976612698
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IvoryVioletAtlas_41
+      rect:
+        serializedVersion: 2
+        x: 584
+        y: 584
+        width: 368
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 266267fa76a15acf0800000000000000
+      internalID: -241757972366743966
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IvoryVioletAtlas_42
+      rect:
+        serializedVersion: 2
+        x: 1098
+        y: 586
+        width: 364
+        height: 364
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9dc1261218abd7860800000000000000
+      internalID: 7529379215806962905
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      IvoryVioletAtlas_0: -5413400043379821939
+      IvoryVioletAtlas_1: 8746264911242570917
+      IvoryVioletAtlas_10: -2729764195665593738
+      IvoryVioletAtlas_11: -7721458102386047907
+      IvoryVioletAtlas_12: 1848642111187463275
+      IvoryVioletAtlas_13: -8368667991448462615
+      IvoryVioletAtlas_14: 1699175778907590914
+      IvoryVioletAtlas_15: -3698572722099964048
+      IvoryVioletAtlas_16: -6405240627535411078
+      IvoryVioletAtlas_17: -6386461568487409906
+      IvoryVioletAtlas_18: -8483145753814629336
+      IvoryVioletAtlas_19: 8026947502358275181
+      IvoryVioletAtlas_2: 485985430983449088
+      IvoryVioletAtlas_20: 4666395195066453250
+      IvoryVioletAtlas_21: 6852996069250567742
+      IvoryVioletAtlas_22: 2650749449876207212
+      IvoryVioletAtlas_23: 9183161283997104541
+      IvoryVioletAtlas_24: -386745827990576033
+      IvoryVioletAtlas_25: 9087016413453955127
+      IvoryVioletAtlas_26: -7171677087413493895
+      IvoryVioletAtlas_27: 3435282351280410663
+      IvoryVioletAtlas_28: 1631661617016724790
+      IvoryVioletAtlas_29: 3866900277637933878
+      IvoryVioletAtlas_3: 6224111936653353841
+      IvoryVioletAtlas_30: 5852874041848849877
+      IvoryVioletAtlas_31: 6445373793404173862
+      IvoryVioletAtlas_32: 2793772496325661638
+      IvoryVioletAtlas_33: -7274877714721642030
+      IvoryVioletAtlas_34: -2625950515668415411
+      IvoryVioletAtlas_35: -4686497879389508073
+      IvoryVioletAtlas_36: -6392563796137008684
+      IvoryVioletAtlas_37: -8762631527812796380
+      IvoryVioletAtlas_38: -5420314853889651178
+      IvoryVioletAtlas_39: 3317661798622599015
+      IvoryVioletAtlas_4: 2495792647920784226
+      IvoryVioletAtlas_40: -8572909353976612698
+      IvoryVioletAtlas_41: -241757972366743966
+      IvoryVioletAtlas_42: 7529379215806962905
+      IvoryVioletAtlas_5: 3174259684190420184
+      IvoryVioletAtlas_6: 2825816425767022202
+      IvoryVioletAtlas_7: -340039659915794417
+      IvoryVioletAtlas_8: 5885615160060801373
+      IvoryVioletAtlas_9: 315215980879771906
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

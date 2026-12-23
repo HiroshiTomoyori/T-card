@@ -1,0 +1,6 @@
+Royal Raise VFX — approved preview proportions
+
+Editable AE source: C:/Users/misak/Documents/Codex/after-effects-work/raise-royal-fidelity-v2/Royal-Raise-Final-Smooth.aep
+MonarchPreviewAE.png: original approved preview silhouette and lavender gradient; layered violet bloom and restrained luminous core. Visible crest footprint: 720 x 605 within 1024 x 1024 RGBA export.
+Unity compensates the export padding, matching the approved 350 x 294 design footprint, 0.72–1.30 expansion, subtle breath, and 0.52-second pulse. The gallery and real player/opponent playback share the same effect.
+RipplePreviewAE.png: AE-rendered soft lavender ripple shared by reveal and landing. Card artwork remains dynamic.

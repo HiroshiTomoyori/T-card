@@ -103,7 +103,7 @@ public partial class TurnManager
         if(RequestAttackConfirmation(kind,label,()=>CommitSelectedWallAttack(walls),walls.ToArray()))return;
         var attacker=currentAttacker.GetComponent<CardController>();var blocker=SelectEnemyBlocker(attacker);
         StartPlayerBattlePhase();NotifyPlayerActionCommitted();CancelAttackSelection();
-        attacker.Tap();attacker.SetAttackable(false);
+        attacker.SetAttackable(false);
         StartCoroutine(PlayerWallAttackMotion(attacker,walls,blocker));
     }
     void SyncAttackSelectionPresentation()

@@ -26,6 +26,10 @@ public partial class TurnManager
     }
     IEnumerator PlayerWallAttackMotion(CardController attacker,List<GameObject> walls,CardController guard)
     {
+        if(attacker==null)yield break;
+        using(attacker.HoldAttackPresentation())
+        {
+        attacker.Tap();attacker.SetAttackable(false);
         resolvingPlayerCardAttack=true;
         try{
             if(guard!=null){yield return PlayAttackBattleMotion(attacker,guard,true);if(!IsBattleEnded&&attacker!=null&&guard!=null)ResolveCardBattle(attacker,guard);yield break;}
@@ -33,12 +37,17 @@ public partial class TurnManager
             yield return PlayAttackMotion(attacker,targets,targets,handDealer.enemyWallArea,true);
             if(IsBattleEnded||attacker==null)yield break;
             handDealer.SuppressAttackWallSlash=true;
-            try{foreach(var wall in walls)if(wall!=null)handDealer.DamageEnemyWallFromAttack(wall);while(handDealer.IsResolvingEnemyWallAttack)yield return null;}
+            try{yield return handDealer.DamageEnemyWallsAndWait(walls);}
             finally{handDealer.SuppressAttackWallSlash=false;}
         }finally{if(attackMotion!=null)attackMotion.ClearWallDestructionFocus();resolvingPlayerCardAttack=false;}
+        }
     }
     IEnumerator EnemyWallAttackMotion(CardController attacker,List<GameObject> walls)
     {
+        if(attacker==null)yield break;
+        using(attacker.HoldAttackPresentation())
+        {
+        attacker.Tap();
         var targets=new List<CardController>();foreach(var wall in walls)if(wall!=null)targets.Add(wall.GetComponent<CardController>());
         try
         {
@@ -48,5 +57,6 @@ public partial class TurnManager
             try{yield return handDealer.DamagePlayerWallsAndWait(walls);}finally{handDealer.SuppressAttackWallSlash=false;}
         }
         finally{if(attackMotion!=null)attackMotion.ClearWallDestructionFocus();}
+        }
     }
 }

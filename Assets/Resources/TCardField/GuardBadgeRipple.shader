@@ -19,6 +19,7 @@ Shader "T-card/UI/Guard Badge Ripple"
             #pragma vertex vert
             #pragma fragment frag
             #include "UnityCG.cginc"
+            #include "../TCardSharedRipple/Sample.cginc"
 
             struct Input { float4 vertex:POSITION; float4 color:COLOR; float2 uv:TEXCOORD0; };
             struct Output { float4 vertex:SV_POSITION; float4 color:COLOR; float2 uv:TEXCOORD0; };
@@ -135,16 +136,15 @@ Shader "T-card/UI/Guard Badge Ripple"
                 }
                 else
                 {
-                    float2 ellipse = p * float2(1, 1.097);
-                    float distance = length(ellipse);
-                    float angle = atan2(ellipse.y, ellipse.x);
-                    float2 light = (_Strength / 1.8) * (
-                        Wave(distance, angle, _Ripple.x, 0, 1, aa)
-                        + Wave(distance, angle, _Ripple.x, .18, .66, aa)
-                        + Wave(distance, angle, _Ripple.x, .42, .34, aa));
-                    if (_Ripple.w > 0) light += _Ripple.w * Sparkles(p, _Ripple.x, aa);
-                    core = light.x;
-                    bloom = light.y;
+                    float4 wave=IvoryRipple(input.uv,_Ripple.x)*(_Strength/1.8);
+                    wave.rgb*=_RippleColor.rgb;
+                    float2 sparkle=_Ripple.w>0?_Ripple.w*Sparkles(p,_Ripple.x,aa):float2(0,0);
+                    float alpha=input.color.a*_RippleColor.a;
+                    float sparkCore=saturate(sparkle.x),sparkBloom=saturate(sparkle.y)*(1-sparkCore);
+                    float sparkAlpha=sparkCore+sparkBloom;
+                    float3 sparkColor=lerp(_RippleColor.rgb,1,.83)*sparkCore+_RippleColor.rgb*sparkBloom;
+                    return float4((wave.rgb*(1-sparkAlpha)+sparkColor)*input.color.rgb*alpha,
+                        saturate(sparkAlpha+wave.a*(1-sparkAlpha))*alpha);
                 }
 
                 core = saturate(core);

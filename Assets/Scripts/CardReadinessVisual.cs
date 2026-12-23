@@ -47,7 +47,7 @@ public sealed class CardReadinessVisual:MonoBehaviour
         var settings=CardReadinessSettings.Load();float scale=width/110f;var rt=icon.rectTransform;rt.anchorMin=rt.anchorMax=rt.pivot=new Vector2(.5f,.5f);rt.localRotation=Quaternion.identity;rt.localScale=Vector3.one;rt.sizeDelta=Vector2.one*settings.iconSize*scale;rt.localPosition=topRight+(Vector3)(settings.iconOffset*scale);rt.SetAsLastSibling();
         icon.Configure(settings,PreparationBlend);icon.gameObject.SetActive(true);
     }
-    void LateUpdate(){RefreshVisual();}
+    void LateUpdate(){RefreshVisual();if(card!=null)card.TickRestVisual(Time.unscaledDeltaTime);}
     void Hide(){if(icon!=null)icon.gameObject.SetActive(false);}
     void OnDisable(){ClearPreparationTransition();}
     void OnDestroy(){ReleasePreparationLock();if(icon!=null)Destroy(icon.gameObject);}

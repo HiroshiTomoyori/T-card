@@ -39,15 +39,22 @@ static class TCardFramePacing
 
     static void Apply()
     {
-        QualitySettings.vSyncCount = 0;
+        OnDemandRendering.renderFrameInterval = 1;
         if (!Application.isMobilePlatform)
         {
-            Application.targetFrameRate = 60;
+            // Present on display refresh boundaries. A free-running 60 fps cap
+            // produces uneven cadence on 75/144/165 Hz desktop displays.
+            double hz=Screen.currentResolution.refreshRateRatio.value;
+            QualitySettings.vSyncCount=DesktopSyncInterval(hz);
+            // Editor Game views may ignore vSync; keep their preview capped too.
+            Application.targetFrameRate=Application.isEditor?Mathf.RoundToInt((float)(hz>0?hz:60)/QualitySettings.vSyncCount):-1;
             return;
         }
+        QualitySettings.vSyncCount = 0;
         QualitySettings.globalTextureMipmapLimit = 0;
         QualitySettings.resolutionScalingFixedDPIFactor = 1;
         OnDemandRendering.renderFrameInterval = 1;
         Application.targetFrameRate = MobileTarget(Screen.currentResolution.refreshRateRatio.value, menuActive);
     }
+    public static int DesktopSyncInterval(double refreshRate)=>Mathf.Clamp(Mathf.CeilToInt((float)(refreshRate>0?refreshRate:60)/120f),1,4);
 }

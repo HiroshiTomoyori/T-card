@@ -7,15 +7,16 @@ using UnityEngine.UI;
 
 public class WallAreaLayout : MonoBehaviour
 {
+    public const int MaximumWalls = 6;
     [SerializeField] float maxWidth = 500f;
     [SerializeField] float overlapLimit = 60f;
     [Header("Wall slots / CCP")]
-    [SerializeField, Range(1, 9)] int slotCount = 9;
+    [SerializeField, Range(1, MaximumWalls)] int slotCount = MaximumWalls;
     [Tooltip("Card width (X) and height (Y) in UI units. Each side can be configured independently.")]
     [SerializeField] Vector2 cardSize = new Vector2(70f, 105f);
     [SerializeField] Vector2 layoutCenter;
     [Header("Wall gaps by count")]
-    [Tooltip("Element 0 = 1 wall, Element 8 = 9 walls. Gap is the space between card edges; negative values overlap.")]
+    [Tooltip("Element 0 = 1 wall, Element 5 = 6 walls. Gap is the space between card edges; negative values overlap.")]
     [SerializeField] float[] gapsByCount = { -10f, -10f, -10f, -10f, -10f, -10f, -10f, -10f, -10f };
     [SerializeField, Min(0f)] float placementInterval = 0.06f;
     [Header("Opening dealer spread")]
@@ -59,7 +60,7 @@ public class WallAreaLayout : MonoBehaviour
         if(count>1)spacing=Mathf.Min(spacing,Mathf.Max(1,maxWidth-CardSize.x)/(count-1));
         return CardSize.x+(count-1)*spacing;
     }
-    public int Capacity => Mathf.Clamp(slotCount, 1, 9);
+    public int Capacity => Mathf.Clamp(slotCount, 1, MaximumWalls);
 
     void Awake() { Prepare(); }
     void Prepare()
@@ -370,7 +371,7 @@ public class WallAreaLayout : MonoBehaviour
     {
         cardSize = CardSize;
         maxWidth = Mathf.Max(1f, maxWidth);
-        slotCount = Mathf.Clamp(slotCount, 1, 9);
+        slotCount = Mathf.Clamp(slotCount, 1, MaximumWalls);
         if(gapsByCount == null) gapsByCount = new float[9];
         if(gapsByCount.Length != 9) Array.Resize(ref gapsByCount, 9);
     }

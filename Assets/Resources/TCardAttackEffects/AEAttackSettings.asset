@@ -40,7 +40,7 @@ MonoBehaviour:
   battleStartAtContactFrame: 0
   alignBattleContact: 1
   attackerContactShare: 0.8
-  battleLateralMotion: 0.204
+  battleLateralMotion: 0.1
   contactGap: 0
   straightClip: {fileID: 11400000, guid: 9e4020c60d33485d8b8b5292d4bf6138, type: 2}
   wallCrossClip: {fileID: 11400000, guid: 09c193ff34454edb9e8e69044fb26d4b, type: 2}

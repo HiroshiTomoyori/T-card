@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using UnityEngine.Video;
@@ -20,12 +20,13 @@ public sealed class LoopingGameBackground : MonoBehaviour
     Vector2 lastSize = new Vector2(-1, -1);
     bool frameVisible;
     bool useCosmeticStill;
-    public void SetCosmetic(Sprite sprite,bool animated)
+    public void SetCosmetic(Sprite sprite,bool animated,VideoClip clip=null)
     {
         if(fallback==null)fallback=GetComponent<Image>();
-        if(useCosmeticStill==!animated&&fallback.sprite==sprite)return;
+        var next=animated?(clip!=null?clip:Resources.Load<VideoClip>("TCardBackground/GothicCrimsonCityLoopHD60")):null;
+        if(useCosmeticStill==!animated&&fallback.sprite==sprite&&(!animated||(videoClip==next&&player!=null)))return;
         if(!animated){ReleaseVideo();useCosmeticStill=true;if(sprite!=null)fallback.sprite=sprite;fallback.color=Color.white;fallback.enabled=true;}
-        else {useCosmeticStill=false;if(sprite!=null)fallback.sprite=sprite;fallback.enabled=true;PrepareVideo();}
+        else {useCosmeticStill=false;videoClip=next;visibleUV=new Rect(0,0,1,1);if(sprite!=null)fallback.sprite=sprite;fallback.enabled=true;PrepareVideo();}
         MatchWindowPalette.Bind(this);
     }
     bool fallbackWasEnabled;

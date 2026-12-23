@@ -40,7 +40,8 @@ public sealed class EffectGalleryWindow:EditorWindow
   Texture chosen=texture;
   if(preset>=1&&preset<=4)chosen=MatchCosmetics.BackgroundSprite(preset-1)?.texture;
   if(preset==5)chosen=Resources.Load<Texture2D>("TCardMenu/VictorianLibraryBackground");
-  stage.SetBackground(preset==0?null:chosen,preset==7?clip:null,solid,fill);
+  if(preset==8)chosen=MatchCosmetics.BackgroundSprite(4)?.texture;
+  stage.SetBackground(preset==0?null:chosen,preset==8?MatchCosmetics.BackgroundVideo(4):preset==7?clip:null,solid,fill);
  }
  void OnGUI()
  {
@@ -54,7 +55,7 @@ public sealed class EffectGalleryWindow:EditorWindow
    if(stage.Error!=null)EditorGUILayout.HelpBox(stage.Error,MessageType.Error);
   }
   GUILayout.Space(8);GUILayout.Label("Background",EditorStyles.boldLabel);EditorGUI.BeginChangeCheck();
-  preset=EditorGUILayout.Popup("Preset",preset,new[]{"Solid Color","Crimson City","Mist Labyrinth","Field Original","Pastel Beach","Main Menu Library","Custom Image","Custom Video"});
+  preset=EditorGUILayout.Popup("Preset",preset,new[]{"Solid Color","Crimson City","Mist Labyrinth","Field Original","Pastel Beach","Main Menu Library","Custom Image","Custom Video","Pastel Rain"});
   if(preset==0)solid=EditorGUILayout.ColorField("Color",solid);
   if(preset==6)texture=(Texture)EditorGUILayout.ObjectField("Image",texture,typeof(Texture),false);
   if(preset==7)clip=(VideoClip)EditorGUILayout.ObjectField("Video",clip,typeof(VideoClip),false);

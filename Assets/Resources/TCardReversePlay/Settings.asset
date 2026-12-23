@@ -16,8 +16,12 @@ MonoBehaviour:
   revealDuration: 0.72
   holdDuration: 0.72
   travelDuration: 0.28
+  revealRise: 28
   effectScale: 1
   effectOffset: {x: 0, y: 0}
+  foregroundOffset: {x: 0, y: -40}
   tint: {r: 1, g: 1, b: 1, a: 1}
   opacity: 1
   galleryArtwork: {fileID: -7742564447628603722, guid: ec5388233ab1a1844a66c01bb23ef878, type: 3}
+
+  iconDisplayDuration: 0.52

@@ -3,32 +3,36 @@ using UnityEngine.UI;
 // A soft annulus and sparse drifting lights, with no texture or input handlers.
 public sealed class CardPlayAtmosphereGraphic : MaskableGraphic
 {
+    public bool UseLegacyRipple=true;
+    SharedIvoryRipple sharedRipple;public bool Autonomous;bool waveStarted;public float? RippleElapsed;
+    static Material lightMaterial;
+    protected override void Awake(){base.Awake();if(lightMaterial==null)lightMaterial=new Material(Resources.Load<Shader>("TCardField/PlayAtmosphereLight")){hideFlags=HideFlags.HideAndDontSave};material=lightMaterial;if(canvas!=null)canvas.additionalShaderChannels|=AdditionalCanvasShaderChannels.TexCoord1;}
     CardPlaySettings settings;Vector2 cardSize;float elapsed,scale;bool isEnemy;
     public float RippleAlpha {get;private set;}
     public void Configure(CardPlaySettings value,Vector2 size,float time,float factor,bool enemy=false)
-    {settings=value;isEnemy=enemy;cardSize=size;elapsed=time;scale=factor;SetVerticesDirty();}
+    {settings=value;isEnemy=enemy;cardSize=size;elapsed=time;scale=factor;
+     if(UseLegacyRipple){SetVerticesDirty();return;}
+     if(sharedRipple==null)sharedRipple=SharedIvoryRipple.Create(transform);
+     float waveAge=RippleElapsed??(time-value.RotateTime*.08f);float p=SharedIvoryRipple.ImmediateProgress(waveAge);
+     float radius=size.magnitude*.5f+(11+value.rippleExpansion)*factor;
+     if(Autonomous){if(!waveStarted&&p>=0){waveStarted=true;SharedIvoryRipple.PlayOnce(transform,Vector2.one*radius*2,value.rippleStrength,value.Ripple(enemy));}}else sharedRipple.Sample(p,Vector2.one*radius*2,value.rippleStrength,value.Ripple(enemy));SetVerticesDirty();}
     float Smooth(float a,float b,float t)=>Mathf.SmoothStep(0,1,Mathf.InverseLerp(a,b,t));
-    void Vertex(VertexHelper vh,Vector2 p,Color c,float alpha)
-    {var v=UIVertex.simpleVert;v.position=p;v.color=new Color(c.r,c.g,c.b,Mathf.Clamp01(c.a*alpha));vh.AddVert(v);}
-    void Band(VertexHelper vh,float inner,float outer,Color color,float a,float b)
-    {
-        const int n=112;int start=vh.currentVertCount;
-        for(int i=0;i<=n;i++){float angle=i*Mathf.PI*2/n;Vector2 d=new Vector2(Mathf.Cos(angle),Mathf.Sin(angle));Vertex(vh,d*inner,color,a);Vertex(vh,d*outer,color,b);}
-        for(int i=0;i<n;i++){int v=start+i*2;vh.AddTriangle(v,v+2,v+1);vh.AddTriangle(v+1,v+2,v+3);}
+    void Quad(VertexHelper vh,Vector2 center,float radius,Color tint,float alpha,Vector4 shape){
+        int start=vh.currentVertCount;var v=UIVertex.simpleVert;v.color=new Color(tint.r,tint.g,tint.b,Mathf.Clamp01(tint.a*alpha));v.uv1=shape;
+        v.position=center+new Vector2(-radius,-radius);v.uv0=new Vector2(-1,-1);vh.AddVert(v);
+        v.position=center+new Vector2(-radius,radius);v.uv0=new Vector2(-1,1);vh.AddVert(v);
+        v.position=center+new Vector2(radius,radius);v.uv0=new Vector2(1,1);vh.AddVert(v);
+        v.position=center+new Vector2(radius,-radius);v.uv0=new Vector2(1,-1);vh.AddVert(v);
+        vh.AddTriangle(start,start+1,start+2);vh.AddTriangle(start,start+2,start+3);
     }
-    void Spot(VertexHelper vh,Vector2 center,float radius,Color color,float alpha)
-    {
-        const int n=16;int start=vh.currentVertCount;Vertex(vh,center,color,alpha);
-        for(int i=0;i<=n;i++){float angle=i*Mathf.PI*2/n;Vertex(vh,center+new Vector2(Mathf.Cos(angle),Mathf.Sin(angle))*radius,color,0);}
-        for(int i=0;i<n;i++)vh.AddTriangle(start,start+i+1,start+i+2);
-    }
+    void Spot(VertexHelper vh,Vector2 center,float radius,Color tint,float alpha)=>Quad(vh,center,radius,tint,alpha,new Vector4(2,0,0,0));
     protected override void OnPopulateMesh(VertexHelper vh)
     {
         vh.Clear();RippleAlpha=0;if(settings==null)return;
         float turn=settings.RotateTime,arrival=turn+settings.HoldTime,total=settings.TotalTime;
         float strength=Smooth(turn*.08f,turn*.84f,elapsed)*(1-Smooth(arrival,total,elapsed));
-        const int bands=28;float radius=285*scale;
-        for(int i=0;i<bands;i++){float p=i/(float)bands,q=(i+1)/(float)bands;Band(vh,p*radius,q*radius,settings.Aura(isEnemy),strength*settings.auraStrength*Mathf.Pow(1-p,2),strength*settings.auraStrength*Mathf.Pow(1-q,2));}
+        float radius=285*scale;
+        Quad(vh,Vector2.zero,radius,settings.Aura(isEnemy),strength*settings.auraStrength,new Vector4(1,0,0,0));
         for(int i=0;i<Mathf.Clamp(settings.particleCount,0,60);i++)
         {
             float u=Mathf.Repeat(i*.618f+elapsed*.13f,1),theta=i*2.399f+elapsed*.07f,r=(145+u*110)*scale;
@@ -38,13 +42,10 @@ public sealed class CardPlayAtmosphereGraphic : MaskableGraphic
         }
         float duration=Mathf.Max(.01f,settings.rippleDuration),progress=Mathf.Clamp01((elapsed-turn)/duration);
         RippleAlpha=elapsed<turn||elapsed>=turn+duration?0:settings.rippleStrength*Smooth(turn,turn+Mathf.Min(.03f,duration*.2f),elapsed)*Mathf.Pow(1-progress,1.5f);
-        if(RippleAlpha<=0)return;
+        if(RippleAlpha<=0||!UseLegacyRipple)return;
         float ring=cardSize.magnitude*.5f+(11+settings.rippleExpansion*(1-Mathf.Pow(1-progress,3)))*scale;
         float softness=Mathf.Max(1,settings.rippleSoftness)*scale;
-        for(int i=0;i<20;i++)
-        {
-            float a=-3+6*i/20f,b=-3+6*(i+1)/20f;
-            Band(vh,ring+a*softness,ring+b*softness,settings.Ripple(isEnemy),RippleAlpha*.48f*Mathf.Exp(-a*a*.8f),RippleAlpha*.48f*Mathf.Exp(-b*b*.8f));
-        }
+        float outer=ring+3*softness;
+        Quad(vh,Vector2.zero,outer,settings.Ripple(isEnemy),RippleAlpha*.48f,new Vector4(3,ring/outer,softness/outer,0));
     }
 }

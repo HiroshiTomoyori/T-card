@@ -33,6 +33,8 @@ public static class ResourceColorPalette
   Colors(source,index,reverse,out var vessel,out var liquid);
   target.dryColor=vessel;target.liquidColor=liquid;
   target.paletteGradient=index==9;
+  target.bottomGradient=index==0;
+  target.bottomColor=source.bottomColor;
   // Keep the original Default water appearance, while effects always follow the liquid.
   target.depthColor=index==0&&!reverse?source.depthColor:Color.Lerp(liquid,Color.black,.16f);
   target.waveColor=index==0&&!reverse?source.waveColor:Color.Lerp(liquid,Color.white,.22f);

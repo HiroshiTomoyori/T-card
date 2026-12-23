@@ -9050,7 +9050,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   showDecisionLog: 1
-  varyCloseDecisions: 1
+  varyCloseDecisions: 0
   actionVarietyWindow: 350
   drawVarietyWindow: 450
   freshVanillaRaisePenalty: 3000
@@ -10103,7 +10103,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   maxWidth: 850
   overlapLimit: 90
-  slotCount: 9
+  slotCount: 6
   cardSize: {x: 62.813995, y: 96.387}
   layoutCenter: {x: 0, y: 0}
   gapsByCount:

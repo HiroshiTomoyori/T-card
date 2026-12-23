@@ -38,7 +38,7 @@ public bool CanDragPlayerHand
             resourcePhaseManager != null &&
             resourcePhaseManager.IsRunning();
 
-        return !ZoneInspection.IsOpen && !PresentationSequenceLock.IsLocked && !CardPlayPresentation.IsPlaying && !AttackMotionPresentation.IsPlaying && !IsChoosingEnemyHand && !IsPlayerDecisionOpen && (CardEffectManager.I == null || !CardEffectManager.I.IsResolvingNine && !CardEffectManager.I.IsResolvingSummon) && (handDealer == null || (!handDealer.IsHandLimitSelecting && !handDealer.IsTurnDrawAnimating && !handDealer.IsWallPlacementRunning && !handDealer.IsResolvingWallAttack)) && isPlayerTurnActive &&
+        return !ZoneInspection.IsOpen && !PresentationSequenceLock.IsLocked && !CardPlayPresentation.IsPlaying && !AttackMotionPresentation.IsPlaying && !IsChoosingEnemyHand && !IsPlayerDecisionOpen && (CardEffectManager.I == null || !CardEffectManager.I.IsResolvingNine && !CardEffectManager.I.IsResolvingSummon) && (handDealer == null || (!handDealer.IsHandLimitSelecting && !handDealer.IsTurnDrawAnimating && !handDealer.IsWallPlacementRunning && !handDealer.IsResolvingWallAttack && !handDealer.IsResolvingEnemyWallAttack)) && isPlayerTurnActive &&
                !isEndingTurn &&
                !isBattlePhase &&
                !HandDealer.IsRedrawSelecting &&
@@ -408,6 +408,11 @@ CardController SelectEnemyBlocker(
             blockers.Add(card);
         }
     }
+
+    if(enemyAIBrain!=null&&enemyAIBrain.Difficulty==CpuDifficulty.King)
+        return enemyAIBrain.SelectBestBlocker(attacker,blockers,enemyWallCount,
+            TCardAIUnityBridge.GetCards(playerBattleArea),TCardAIUnityBridge.GetCards(enemyBattleArea),
+            GetAlivePlayerWallCount(),protectedTarget);
 
     if (protectedTarget != null)
     {
@@ -1132,8 +1137,6 @@ void SetEnemyWallClickable(bool value)
                 yield return handDealer.DrawEnemyTurnStartCard();
             }
 
-            UntapEnemyBattleCards();
-
             yield return StartCoroutine(
                 EnemyResourcePhase()
             );
@@ -1187,6 +1190,7 @@ CardData SelectEnemyResourceChargeCard()
             ? playerBattleArea.childCount
             : 0;
 
+        enemyAIBrain.MaximumResourceForAI = enemyResourceManager != null ? enemyResourceManager.maxResource : 0;
         enemyAIBrain.KingRecoveriesAvailable = handDealer.EnemyKingRecoveryRemaining;
         enemyAIBrain.RaisesAvailable = handDealer.EnemyRaisesRemaining;
         CardData aiSelectedCard =
@@ -1676,6 +1680,7 @@ CardData SelectEnemySummonCard(
         int enemyWallCount =
             GetAliveEnemyWallCount();
 
+        enemyAIBrain.MaximumResourceForAI = enemyResourceManager != null ? enemyResourceManager.maxResource : 0;
         enemyAIBrain.KingRecoveriesAvailable = handDealer.EnemyKingRecoveryRemaining;
         CardData aiSelectedCard =
             enemyAIBrain.SelectSummonCard(
@@ -2203,7 +2208,6 @@ IEnumerator EnemyBattlePhase()
         if (handDealer != null && pendingEnemyTargetWall != null)
         {
             var wallTargets = IncomingWallTargets();
-            attacker.Tap();
             yield return EnemyWallAttackMotion(attacker,wallTargets);
         }
         // Shield Triggerなどで攻撃カードが
@@ -2460,6 +2464,8 @@ void ShowEnemyAttackArrow(GameObject attacker, GameObject target)
         bool opponent = false, bool extra = false
     )
     {
+        // Refresh the field as the turn begins, before its logo and draw animation.
+        if(opponent)UntapEnemyBattleCards();else if(playerBattleArea!=null)UntapPlayerBattleCards();
         if(extra){yield return ExtraTurnPresentation.Play(this,opponent,se);yield break;}
         var signalSettings = TurnSignalSettings.Load();
         if (signalSettings != null && !signalSettings.enabledEffect)
@@ -4680,6 +4686,8 @@ public partial class TurnManager
 
     CardController GetEnemyRestedAttackTarget(CardController attacker)
     {
+        if(enemyAIBrain!=null&&enemyAIBrain.Difficulty==CpuDifficulty.King)
+            return enemyAIBrain.SelectRestedAttackTarget(attacker,TCardAIUnityBridge.GetCards(enemyBattleArea),TCardAIUnityBridge.GetCards(playerBattleArea),GetAliveEnemyWallCount(),GetAlivePlayerWallCount());
         // Keep an available direct finishing attack; otherwise consider a rested unit.
         if (playerBattleArea == null || GetAlivePlayerWallCount() == 0) return null;
         CardController best = null;

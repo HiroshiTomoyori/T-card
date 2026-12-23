@@ -9,16 +9,19 @@ public sealed class TurnDrawHighlightGraphic : MaskableGraphic
     public float edgeBrightness = 1f;
     float amount,spread,sweep;Color tint;
     Material surfaceMaterial;
+    static CardShadowSettings shadowSettings;
+    static readonly Vector2[] corners=BuildCorners();
+    static Vector2[] BuildCorners(){var result=new Vector2[32];for(int i=0;i<32;i++){float a=(-90+i*90f/8)*Mathf.Deg2Rad;result[i]=new Vector2(Mathf.Cos(a),Mathf.Sin(a));}return result;}
     public void Configure(float strength,float width,float progress,Color value){amount=Mathf.Max(0,strength);spread=Mathf.Max(0,width);sweep=progress;tint=value;
         if(surface&&surfaceMaterial==null){var shader=Resources.Load<Shader>("TCardCards/CardSurfaceLight");if(shader!=null){surfaceMaterial=new Material(shader){hideFlags=HideFlags.HideAndDontSave};material=surfaceMaterial;}}
-        if(surfaceMaterial!=null){var r=rectTransform.rect;var s=Resources.Load<CardShadowSettings>("TCardCards/CardShadowSettings");surfaceMaterial.SetVector("_CardRect",new Vector4(r.center.x,r.center.y,r.width,r.height));surfaceMaterial.SetFloat("_Radius",r.width*(s!=null?s.cornerRadiusRatio:.08f));}
+        if(surfaceMaterial!=null){var r=rectTransform.rect;var s=shadowSettings!=null?shadowSettings:(shadowSettings=Resources.Load<CardShadowSettings>("TCardCards/CardShadowSettings"));surfaceMaterial.SetVector("_CardRect",new Vector4(r.center.x,r.center.y,r.width,r.height));surfaceMaterial.SetFloat("_Radius",r.width*(s!=null?s.cornerRadiusRatio:.08f));}
         SetVerticesDirty();}
     protected override void OnDestroy(){if(surfaceMaterial!=null){if(Application.isPlaying)Destroy(surfaceMaterial);else DestroyImmediate(surfaceMaterial);}base.OnDestroy();}
     Vector2 Corner(int index,Vector2 half,float radius)
     {
         const int per=8;int corner=index/per;float angle=(-90+corner*90+(index%per)*90f/per)*Mathf.Deg2Rad;
         Vector2 center=corner==0?new Vector2(half.x-radius,-half.y+radius):corner==1?new Vector2(half.x-radius,half.y-radius):corner==2?new Vector2(-half.x+radius,half.y-radius):new Vector2(-half.x+radius,-half.y+radius);
-        return center+new Vector2(Mathf.Cos(angle),Mathf.Sin(angle))*radius;
+        return center+corners[index]*radius;
     }
     void Vertex(VertexHelper vh,Vector2 point,float alpha){var v=UIVertex.simpleVert;v.position=point;v.color=new Color(tint.r,tint.g,tint.b,Mathf.Clamp01(alpha*tint.a));vh.AddVert(v);}
     void Ring(VertexHelper vh,Vector2 center,Vector2 half,float radius,float inner,float outer,float a,float b)

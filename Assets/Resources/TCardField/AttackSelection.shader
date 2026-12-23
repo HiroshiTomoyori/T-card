@@ -1,4 +1,4 @@
-﻿Shader "T-card/UI/Attack Selection"
+Shader "T-card/UI/Attack Selection"
 {
  Properties { [PerRendererData] _MainTex ("Texture",2D)="white" {} }
  SubShader
@@ -13,6 +13,7 @@
    #pragma fragment frag
    #pragma target 3.0
    #include "UnityCG.cginc"
+   #include "../TCardSharedRipple/Sample.cginc"
    #include "CardActionGlowProfile.cginc"
    struct appdata{float4 vertex:POSITION;float2 uv:TEXCOORD0;};
    struct v2f{float4 vertex:SV_POSITION;float2 uv:TEXCOORD0;};
@@ -70,8 +71,10 @@
 
     float aa = .67/height;
     float angle = atan2(offset.y,offset.x);
-    float2 light = incomingWave(radius,angle,age,1.08,.235*spread,1,aa)
-        + incomingWave(radius,angle,age-.18,.96,.204*spread,.55,aa);
+    float4 wave=IvoryRipple(offset/(1.65*max(.5,spread))+.5,age/.85);
+    wave+=IvoryRipple(offset/(1.65*max(.5,spread))+.5,(age-.18)/.85)*.55;
+    wave.rgb*=_IncomingRippleColor.rgb;
+    float2 light=0;
     light.y += incomingMotes(offset,age,aa);
 
     float cardTime = saturate(age/.68);
@@ -83,7 +86,7 @@
     float core = saturate(light.y);
     float halo = saturate(light.x)*(1-core);
     float3 color = _IncomingRippleColor.rgb*halo + lerp(_IncomingRippleColor.rgb,1,.54)*core;
-    return float4(color,core+halo);
+    return float4(color+wave.rgb*outside*_IncomingRipple.y*_IncomingRippleColor.a,saturate(core+halo+wave.a*outside*_IncomingRipple.y*_IncomingRippleColor.a));
    }
    float4 frag(v2f i):SV_Target
    {

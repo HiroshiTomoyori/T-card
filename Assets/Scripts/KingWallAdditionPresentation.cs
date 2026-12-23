@@ -23,6 +23,7 @@ public static class KingWallAdditionPresentation
         overlay.sortingOrder = Mathf.Min(32760, Mathf.Max(canvas.sortingOrder + settings.sortingOffset, cardCanvas != null ? cardCanvas.sortingOrder + 1 : 0));
         var image = go.GetComponent<RawImage>();
         image.raycastTarget = false;
+        var wave=SharedIvoryRipple.Create(go.transform);
         var rt = (RectTransform)go.transform;
         var corners = new Vector3[4];
         float age = 0f, duration = settings.frameCount / Mathf.Max(1f, settings.frameRate);
@@ -39,6 +40,7 @@ public static class KingWallAdditionPresentation
                 rt.localRotation = Quaternion.identity;
                 rt.localScale = Vector3.one;
                 rt.sizeDelta = (Vector2)settings.frameSize * (width / 130f) * settings.effectScale;
+                wave.Sample(age/SharedIvoryRipple.Duration,Vector2.one*(310f*width/130f)*settings.effectScale,1,new Color(1,.98f,.86f));
                 image.color = new Color(settings.tint.r * settings.brightness, settings.tint.g * settings.brightness, settings.tint.b * settings.brightness, settings.tint.a);
                 int frame = Mathf.Min(settings.frameCount - 1, Mathf.FloorToInt(age * settings.frameRate));
                 if (frame != previous)

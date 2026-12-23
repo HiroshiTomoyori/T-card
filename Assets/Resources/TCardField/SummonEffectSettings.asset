@@ -14,10 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   speed: 1.3
   landingDelay: 0.5
-  pulseDuration: 0.38
+  pulseDuration: 0.44
   pulseColor: {r: 0.12156862, g: 0.9265342, b: 1, a: 1}
-  pulseStrength: 1
-  pulseExpansion: 1.65
+  pulseStrength: 1.35
+  pulseExpansion: 1.8
   drawTravel: 0.24
   drawFlip: 0.22
   drawHold: 0.18

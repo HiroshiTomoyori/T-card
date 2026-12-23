@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   enabledEffect: 1
   speed: 1
-  rotateZoomDuration: 0.3
-  revealHoldDuration: 0.2
-  fieldTravelDuration: 0.23
+  rotateZoomDuration: 0.38
+  revealHoldDuration: 0.24
+  fieldTravelDuration: 0.28
   revealSize: {x: 276, y: 414}
   centerOffset: {x: 0, y: 0}
   enemyCenterYOffset: 210
