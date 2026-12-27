@@ -256,7 +256,7 @@ public sealed class ZoneInspection : MonoBehaviour
     static RectTransform Rect(Transform parent,string name){var go=new GameObject(name,typeof(RectTransform));go.layer=parent.gameObject.layer;go.transform.SetParent(parent,false);return (RectTransform)go.transform;}
     static void Stretch(RectTransform rect,Vector2 min,Vector2 max){rect.anchorMin=Vector2.zero;rect.anchorMax=Vector2.one;rect.offsetMin=min;rect.offsetMax=max;}
     static void Place(RectTransform rect,Vector2 position,Vector2 size){rect.anchorMin=rect.anchorMax=rect.pivot=new Vector2(.5f,.5f);rect.anchoredPosition=position;rect.sizeDelta=size;}
-    static Text Label(Transform parent,string name,string value){var text=Rect(parent,name).gameObject.AddComponent<Text>();text.font=ConfirmationWindow.WindowFont;text.text=value;text.alignment=TextAnchor.MiddleCenter;text.color=ConfirmationTheme.Load().textColor;text.raycastTarget=false;return text;}
+    static Text Label(Transform parent,string name,string value){var text=Rect(parent,name).gameObject.AddComponent<Text>();text.font=ConfirmationWindow.WindowFont;text.text=value;text.alignment=TextAnchor.MiddleCenter;text.color=ConfirmationTheme.Load().textColor;text.raycastTarget=false;UILocalization.Bind(text);return text;}
     static bool EscapePressed()
     {
 #if ENABLE_INPUT_SYSTEM

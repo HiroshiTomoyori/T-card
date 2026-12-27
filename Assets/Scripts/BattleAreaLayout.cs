@@ -427,6 +427,8 @@ public class BattleAreaLayout : MonoBehaviour, UnityEngine.EventSystems.IDropHan
                 continue;
             }
 
+            if(controller.TryGetComponent<JokerArrivalPresentation>(out var arrival)&&arrival.IsMoving)continue;
+
             var readinessVisual=controller.GetComponent<CardReadinessVisual>();
             bool preparing=controller.hasSummonSickness&&readinessVisual!=null&&readinessVisual.IsPreparationTransitioning;
             if(preparing)
@@ -474,6 +476,28 @@ public class BattleAreaLayout : MonoBehaviour, UnityEngine.EventSystems.IDropHan
         int count = fieldCards.Count + (replacementIndex < 0 ? 1 : 0);
         Slot(count, replacementIndex < 0 ? count - 1 : replacementIndex, out Vector3 local, out float width);
         position=transform.TransformPoint(local);visualSize=new Vector2(width,width*1.5f)*Mathf.Max(.01f,cardSize);
+    }
+    // Start the existing cards toward their final slots before the incoming card lands.
+    public bool PrepareIncomingSpace()
+    {
+        if(HoldDestructionLayout()||!CanAccept(transform))return false;
+        Refresh();
+        int count=fieldCards.Count+1;
+        for(int i=0;i<fieldCards.Count;i++)
+        {
+            var controller=fieldCards[i];var rect=controller.GetComponent<RectTransform>();
+            if(rect==null||IsSnapping(controller))continue;
+            var card=controller.GetComponent<CCP.Card>();if(card==null)continue;
+            Slot(count,i,out Vector3 position,out float width);
+            float scale=width/Mathf.Max(1,GetVisualWidth(card,rect))*Mathf.Max(.01f,cardSize);
+            ApplyReadiness(controller,ref position,ref scale);
+            var destination=transform.TransformPoint(position);
+            card.destinationPosition=destination;card.destinationRotation=transform.rotation;
+            rect.DOKill();rect.DOMove(destination,animationDuration).SetEase(animationEase).SetUpdate(true);
+            rect.DORotateQuaternion(transform.rotation,animationDuration).SetEase(animationEase).SetUpdate(true);
+            rect.DOScale(Vector3.one*scale,animationDuration).SetEase(animationEase).SetUpdate(true);
+        }
+        return true;
     }
     internal float CurrentSlotSpacing()
     {

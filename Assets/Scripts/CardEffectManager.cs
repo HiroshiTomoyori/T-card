@@ -6,8 +6,8 @@ public partial class CardEffectManager :
     MonoBehaviour
 {
     public static CardEffectManager I;
-    [Header("Nine meteor spell")]
-    [Min(0.5f)] public float nineEffectDuration = 1.8f;
+    [Header("Nine / Siren Mist (timing in Nine Siren Settings)")]
+    [Min(0.5f)] public float nineEffectDuration = 3.2f;
     public AudioClip nineMeteorSE;
     [Range(0f, 1f)] public float nineSEVolume = 0.55f;
     public bool IsResolvingNine { get; private set; }
@@ -55,12 +55,11 @@ public partial class CardEffectManager :
             }
             if(field != null)
             {
-                effect = new GameObject("Nine Meteor Shower", typeof(RectTransform), typeof(CanvasRenderer));
-                effect.layer = field.gameObject.layer;
-                effect.transform.SetParent(field, false);
-                effect.AddComponent<NineMeteorEffect>().Initialize(Mathf.Max(0.5f, nineEffectDuration), enemy, nineMeteorSE, nineSEVolume);
+                var canvas=field.GetComponentInParent<Canvas>().rootCanvas;
+                var target=(enemy?manager.playerBattleArea:manager.enemyBattleArea) as RectTransform;
+                effect=NineSirenEffect.Create(canvas.transform,target,enemy,sound:nineMeteorSE,volume:nineSEVolume).gameObject;
             }
-            yield return new WaitForSecondsRealtime(Mathf.Max(0.5f, nineEffectDuration));
+            yield return new WaitForSecondsRealtime(NineSirenSettings.Load().Duration);
             if(card != null) ResolveOnSummon(card, shield, enemy);
 
             if(card != null && manager != null && !enemy) manager.SendCardToOwnGraveyard(card);

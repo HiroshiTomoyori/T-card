@@ -108,12 +108,14 @@ internal sealed class ConfirmationWindow
         button.colors = colors;
         button.onClick.AddListener(click);
         var label = CreateLabel(rect, "Choice Label", caption);
+        if(primary&&caption!="Clear Field"&&caption!="Rematch"&&caption!="Let Attack Through"&&name!="Play Selected")label.GetComponent<LocalizedUILabel>().MarkConfirmation();
         var textRect = label.rectTransform;
         textRect.anchorMin = Vector2.zero;
         textRect.anchorMax = Vector2.one;
         textRect.offsetMin = new Vector2(3f, 2f);
         textRect.offsetMax = new Vector2(-3f, -2f);
         surface.ConfigureButton(primary, label, button);
+        if(caption=="Let Attack Through")rect.gameObject.AddComponent<PassAttackButtonGlow>();
         return button;
     }
 
@@ -169,7 +171,7 @@ internal sealed class ConfirmationWindow
         label.alignment = TextAnchor.MiddleCenter;
         label.raycastTarget = false;
         label.resizeTextForBestFit = true;
-        return label;
+        UILocalization.Bind(label);return label;
     }
 
     static void PlaceLabel(Text label, float y, Vector2 size, float maximumFont, Color color)

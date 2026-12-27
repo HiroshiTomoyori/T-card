@@ -34,6 +34,7 @@
     float2 q=abs(i.local)-halfSize+radius;float d=length(max(q,0))+min(max(q.x,q.y),0)-radius;
     float blur=max(1,_Shape.w),lineWidth=max(.1,_Light.y);
     float alpha=CardActionGlowAlpha(d,blur,lineWidth,_Light.x*_GlowColor.a);
+    if(_Light.z>.5){float2 margin=_PanelSize.xy*.5-abs(i.local);float edgeFade=smoothstep(0,blur,min(margin.x,margin.y));alpha=saturate((.72*exp(-d*d/(blur*blur*.25))+.28*exp(-d*d/(blur*blur*1.6)))*_Light.x*_GlowColor.a)*edgeFade;}
     return float4(_GlowColor.rgb,alpha)*i.color;
    }
    ENDCG

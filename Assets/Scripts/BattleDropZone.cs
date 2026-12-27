@@ -7,7 +7,6 @@ public class BattleDropZone :
     MonoBehaviour,
     IDropHandler
 {
-    const string RaiseConfirmation = "Raise this King?";
     public Transform battleArea;
 
     public FieldDropPresentation FieldPresentation {get;private set;}
@@ -206,7 +205,7 @@ public class BattleDropZone :
     bool RequestPlayConfirmation(TurnManager manager, CardController card, CardDrag drag, CardController basis)
     {
         bool isRaise = basis != null;
-        string message = isRaise ? RaiseConfirmation : "Play " + (card.data.cardName ?? "this card").Replace('_', ' ') + "?";
+        string message = isRaise ? "Raise onto " + (basis.data.cardName ?? "this card").Replace('_', ' ') + "?" : "Play " + (card.data.cardName ?? "this card").Replace('_', ' ') + "?";
         return manager != null && manager.RequestPlayerDecision("summon:" + card.GetInstanceID(), message,
             () =>
             {

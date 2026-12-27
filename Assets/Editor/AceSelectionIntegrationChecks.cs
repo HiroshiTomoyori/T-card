@@ -46,7 +46,8 @@ public static class AceSelectionIntegrationChecks
         bool oldSkip=(bool)skip.GetValue(null);
         try{
             yield return new WaitForSecondsRealtime(1f);nav.GoTo(MenuScreenNavigation.Page.ModeSelect);
-            yield return new WaitForSecondsRealtime(.6f);nav.StartTemporaryMatch();
+            while(nav.IsTransitioning)yield return null;
+            nav.StartMatch(CpuDifficulty.King,true);
             float deadline=Time.realtimeSinceStartup+40;HandDealer d=null;
             while(Time.realtimeSinceStartup<deadline){d=Object.FindFirstObjectByType<HandDealer>();if(d!=null&&d.IsOpeningDecisionReady)break;yield return null;}
             Check(d!=null&&d.IsOpeningDecisionReady,"Opening hand not ready");
@@ -54,6 +55,15 @@ public static class AceSelectionIntegrationChecks
             var source=Add(d,turn.playerBattleArea,"Spade_A");
             var left=Add(d,turn.enemyBattleArea,"Club_J");var target=Add(d,turn.enemyBattleArea,"Spade_7");var right=Add(d,turn.enemyBattleArea,"Heart_K");
             yield return new WaitForSecondsRealtime(.6f);Canvas.ForceUpdateCanvases();
+            var fieldLayout=turn.enemyBattleArea.GetComponent<BattleAreaLayout>();
+            fieldLayout.Refresh();yield return new WaitForSecondsRealtime(.3f);
+            var fieldCard=left.GetComponent<CCP.Card>();var originalDestination=fieldCard.destinationPosition;
+            var incoming=AssetDatabase.LoadAssetAtPath<CardData>("Assets/CardData/Heart_3.asset");
+            turn.StartCoroutine(CardPlayPresentation.Play(incoming,turn.enemyBattleArea,isEnemy:true));
+            yield return new WaitForSecondsRealtime(.77f);
+            Check(CardPlayPresentation.IsPlaying&&Vector3.Distance(originalDestination,fieldCard.destinationPosition)>1f,"Field did not make space before play completed");
+            yield return new WaitForSecondsRealtime(.45f);
+            Check(Vector3.Distance(originalDestination,fieldCard.destinationPosition)<1f,"Preview-only incoming space was not released");
             turn.StartSelectEnemyBattleToDestroy(source);
             yield return new WaitForSecondsRealtime(1f);yield return new WaitForEndOfFrame();
             var focus=Object.FindFirstObjectByType<AceSelectionEffect>();
@@ -61,6 +71,8 @@ public static class AceSelectionIntegrationChecks
             Check(target.artworkImage.rectTransform.rect.height>target.artworkImage.rectTransform.rect.width*1.3f,"Fixture must render a full card, not a flat prefab");
             var rims=focus.GetComponentsInChildren<AceSpellRing>(true);Check(rims.Length==9,"Incorrect contour count");
             foreach(var rim in rims)Check(!rim.raycastTarget&&rim.mainTexture.width==800&&rim.mainTexture.height==1160,"Missing native transparent AE texture or input blocking");
+            foreach(var rim in rims)Check(!rim.isActiveAndEnabled,"Selection still renders a contour line");
+            Check(focus.GetComponentsInChildren<CardCueGlowGraphic>().Length==3,"Selection glows missing");
             Check(focus.GetComponentsInChildren<Image>(true).Length==0,"Unexpected icons or card overlays while waiting");
             Check(!PresentationSequenceLock.IsLocked,"Selection waiting incorrectly locked input");
             Check(!turn.TrySelectDestroyTarget(source),"Own source accepted as opponent");
@@ -99,7 +111,12 @@ public static class AceSelectionIntegrationChecks
             Check(Vector3.Distance(dissolvePosition,dissolveArt.transform.position)<1f&&target.transform.IsChildOf(turn.enemyBattleArea),"Card moved during dissolve");
             var lateTint=AceAfterglowClip.CardTint(Color.white,.94f);Check(lateTint.r<.02f&&lateTint.a<.65f,"Card did not fade to black with the clip");
             var petalsTint=AceAfterglowClip.CardTint(Color.white,65f/90f);Check(petalsTint.a==0,"Card visible during petal drift");
-            yield return new WaitForSecondsRealtime(2.35f);yield return new WaitForEndOfFrame();
+            yield return new WaitForSecondsRealtime(1.05f);yield return new WaitForEndOfFrame();
+            Check(dissolveArt.color.a==0f,"Card remains visible during petal drift");
+            var dim=focus.GetComponentInChildren<AttackSelectionGraphic>();
+            Check(dim!=null&&dim.material.GetInt("_Count")==0,"Card-shaped lowlight opening remains after dissolve");
+            Capture("afterglow-petals-no-card-highlight.png");
+            yield return new WaitForSecondsRealtime(1.3f);yield return new WaitForEndOfFrame();
             Check(target.transform.IsChildOf(turn.enemyGraveyard)&&source.transform.IsChildOf(turn.playerGraveyard),"Target/source did not reach correct graveyards");
             Check(target.artworkImage.enabled,"Target artwork left hidden");
             Check(PetalDestructionPresentation.ActiveCount==0,"ACE duplicated generic destruction over native rose clip");

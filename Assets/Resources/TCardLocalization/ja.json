@@ -1,0 +1,801 @@
+{
+  "language": "ja",
+  "entries": [
+    {
+      "key": "Card List",
+      "value": "カードリスト"
+    },
+    {
+      "key": "A quick reference for every rank.",
+      "value": "各カードの効果を確認できます。"
+    },
+    {
+      "key": "Cards",
+      "value": "カード"
+    },
+    {
+      "key": "Icons",
+      "value": "アイコン"
+    },
+    {
+      "key": "Casual",
+      "value": "カジュアル"
+    },
+    {
+      "key": "Regular",
+      "value": "レギュラー"
+    },
+    {
+      "key": "Back",
+      "value": "戻る"
+    },
+    {
+      "key": "Cost {0}",
+      "value": "コスト {0}"
+    },
+    {
+      "key": "The four suits share the same rank effects.",
+      "value": "同じランクの効果は、4種類のスートで共通です。"
+    },
+    {
+      "key": "Regular: a favored suit gains +2 battle power. Spade > Heart > Club > Diamond > Spade. Joker has no suit advantage.",
+      "value": "レギュラーでは有利なスートのバトルパワーが＋2されます。スペード → ハート → クラブ → ダイヤ → スペード。ジョーカーにはスートの相性がありません。"
+    },
+    {
+      "key": "Cards: {0}",
+      "value": "対象カード：{0}"
+    },
+    {
+      "key": "Also: a raised King",
+      "value": "レイズキングも対象"
+    },
+    {
+      "key": "Ace",
+      "value": "エース"
+    },
+    {
+      "key": "Choose and destroy 1 enemy field card, then discard this Ace.",
+      "value": "相手のフィールドカード1枚を選んで破壊し、このエースをディスカードする。"
+    },
+    {
+      "key": "Two",
+      "value": "2"
+    },
+    {
+      "key": "Guard. Cannot attack. Ignores Nine's rest effect.",
+      "value": "ガード。攻撃できない。9のレスト効果を受けない。"
+    },
+    {
+      "key": "Three",
+      "value": "3"
+    },
+    {
+      "key": "Guard. Cannot attack. Defeats Joker in battle.",
+      "value": "ガード。攻撃できない。バトルでジョーカーに勝つ。"
+    },
+    {
+      "key": "Four",
+      "value": "4"
+    },
+    {
+      "key": "Guard. Can attack normally or intercept an enemy attack.",
+      "value": "ガード。通常攻撃も、相手の攻撃の妨害もできる。"
+    },
+    {
+      "key": "Five",
+      "value": "5"
+    },
+    {
+      "key": "On play: move the top card of your deck to your resources.",
+      "value": "プレイ時：自分のデッキの一番上のカードをリソースに置く。"
+    },
+    {
+      "key": "Six",
+      "value": "6"
+    },
+    {
+      "key": "On play: draw 1 card.",
+      "value": "プレイ時：カードを1枚引く。"
+    },
+    {
+      "key": "Seven",
+      "value": "7"
+    },
+    {
+      "key": "Can attack on the turn it is played.",
+      "value": "プレイしたターンから攻撃できる。"
+    },
+    {
+      "key": "Eight",
+      "value": "8"
+    },
+    {
+      "key": "Cannot attack.",
+      "value": "攻撃できない。"
+    },
+    {
+      "key": "Nine",
+      "value": "9"
+    },
+    {
+      "key": "Rest all enemy field cards except Twos, then discard this Nine.",
+      "value": "2を除く相手のフィールドカードをすべてレストし、この9をディスカードする。"
+    },
+    {
+      "key": "Ten",
+      "value": "10"
+    },
+    {
+      "key": "On play: your opponent discards 1 random hand card.",
+      "value": "プレイ時：相手は手札をランダムに1枚ディスカードする。"
+    },
+    {
+      "key": "Jack",
+      "value": "ジャック"
+    },
+    {
+      "key": "Beats Queen, King, Joker.\nLoses to 7, 8, 10.",
+      "value": "クイーン・キング・ジョーカーに勝つ。\n7・8・10に負ける。"
+    },
+    {
+      "key": "Queen",
+      "value": "クイーン"
+    },
+    {
+      "key": "Monarch. Breaks up to 2 Wall cards with one Wall attack.",
+      "value": "モナーク。1回のウォール攻撃で最大2枚を破壊する。"
+    },
+    {
+      "key": "King",
+      "value": "キング"
+    },
+    {
+      "key": "On normal play: add 1 Wall from your deck (max 6).",
+      "value": "通常プレイ時：デッキからウォールを1枚追加する（最大6枚）。"
+    },
+    {
+      "key": "Joker",
+      "value": "ジョーカー"
+    },
+    {
+      "key": "Destroy all other field cards.",
+      "value": "自分以外のフィールドカードをすべて破壊する。"
+    },
+    {
+      "key": "Choose one:\n1. Destroy all other field cards.\n2. Discard Joker for an Extra Turn.",
+      "value": "次のどちらかを選ぶ。\n・自分以外のフィールドカードをすべて破壊。\n・ジョーカーをディスカードして追加ターンを得る。"
+    },
+    {
+      "key": "Guard",
+      "value": "ガード"
+    },
+    {
+      "key": "Intercept an enemy attack while active.",
+      "value": "アクティブ時、相手の攻撃を妨害できる。"
+    },
+    {
+      "key": "Swift",
+      "value": "スウィフト"
+    },
+    {
+      "key": "Can attack on the turn it enters the field.",
+      "value": "フィールドに出たターンから攻撃できる。"
+    },
+    {
+      "key": "Act",
+      "value": "アクト"
+    },
+    {
+      "key": "Resolves an immediate effect.",
+      "value": "即座に効果を発動する。"
+    },
+    {
+      "key": "Monarch",
+      "value": "モナーク"
+    },
+    {
+      "key": "Break up to 2 Wall cards in one attack.",
+      "value": "1回の攻撃でウォールを最大2枚破壊する。"
+    },
+    {
+      "key": "Reverse",
+      "value": "リバース"
+    },
+    {
+      "key": "When revealed from a broken Wall, it may enter play without payment of its cost.",
+      "value": "破壊されたウォールから現れたとき、コストを支払わずにプレイできる。"
+    },
+    {
+      "key": "Suits",
+      "value": "スート"
+    },
+    {
+      "key": "Suit advantage",
+      "value": "スートの相性"
+    },
+    {
+      "key": "Follow the arrows: +2 battle power.\nJoker has no suit advantage.",
+      "value": "矢印の先のスートに対してバトルパワー＋2。\nジョーカーには相性がない。"
+    },
+    {
+      "key": "Jack vs. Jack: suit advantage wins; otherwise both are destroyed.",
+      "value": "ジャック同士は有利なスートが勝つ。相性がなければ相打ち。"
+    },
+    {
+      "key": "Raise King",
+      "value": "レイズキング"
+    },
+    {
+      "key": "Play King on top of your 7, 8 or 10; pay the cost difference. The base stays underneath.\nSwift. No Wall is added. Twice per match.",
+      "value": "自分の7・8・10の上に、コストの差額を払ってキングを重ねる。ベースカードは下に残る。\nスウィフト。ウォールは増えない。1マッチに2回まで。"
+    },
+    {
+      "key": "Cost difference",
+      "value": "差額コスト"
+    },
+    {
+      "key": "Power {0}",
+      "value": "パワー {0}"
+    },
+    {
+      "key": "Power: defeats every other rank except 3 and Jack.",
+      "value": "パワー：3とジャック以外のすべてのランクに勝つ。"
+    },
+    {
+      "key": "01  Victory",
+      "value": "01  勝利条件"
+    },
+    {
+      "key": "Break all of your opponent's Walls, then land a direct attack to win.",
+      "value": "相手のウォールをすべて破壊し、直接攻撃を通すと勝利。"
+    },
+    {
+      "key": "02  Setup",
+      "value": "02  ゲームの準備"
+    },
+    {
+      "key": "Each player begins with 5 cards in hand and 5 face-down Walls.\n\nA coin toss determines who goes first. You may redraw your opening hand once.\n\nThe hand limit is 10. If you exceed it, choose cards to discard until you have 10.",
+      "value": "お互いに手札5枚、裏向きのウォール5枚で開始します。\n\nコイントスで先攻を決定。初期手札は1回だけ引き直せます。\n\n手札の上限は10枚。超えた場合は、10枚になるまで選んでディスカードします。"
+    },
+    {
+      "key": "03  Your Turn",
+      "value": "03  ターンの流れ"
+    },
+    {
+      "key": "<b>Refresh → Draw → Charge → Main → Battle</b>\n\nFollow these steps in order. Once you advance, you cannot return to an earlier step.\n\n<b>1. Refresh</b>\nReady your field cards and refill your available resources.\n\n<b>2. Draw</b>\nDraw 1 card. The first player skips this draw on their first turn.\n\n<b>3. Charge</b>\nYou may place 1 card from your hand into your resources. Both maximum and available resources increase by 1. You may skip charging.\n\n<b>4. Main</b>\nSpend available resources to play cards and resolve their effects. Finish your plays before entering Battle.\n\n<b>5. Battle</b>\nAttack with eligible cards, resolving each battle in turn. You may end your turn without attacking.",
+      "value": "<b>回復 → ドロー → チャージ → メイン → バトル</b>\n\nステップは順番に進みます。一度進むと、前のステップには戻れません。\n\n<b>1. 回復</b>\n自分のフィールドカードをアクティブにし、使用可能なリソースを回復します。\n\n<b>2. ドロー</b>\nカードを1枚引きます。先攻の最初のターンは引きません。\n\n<b>3. チャージ</b>\n手札1枚をリソースに置けます。最大値と使用可能なリソースが1ずつ増えます。チャージは省略できます。\n\n<b>4. メイン</b>\nリソースを支払ってカードをプレイし、効果を解決します。プレイを終えてからバトルへ進みます。\n\n<b>5. バトル</b>\n攻撃できるカードで、1回ずつ攻撃を解決します。攻撃せずターンを終えることもできます。"
+    },
+    {
+      "key": "04  Playing & Battling",
+      "value": "04  プレイとバトル"
+    },
+    {
+      "key": "Your field holds up to 6 cards.\n\nA card's cost normally matches its rank: Jack costs 11, Queen 12, and King or Joker 13. Ace costs 4.\n\nCards normally cannot attack on the turn they enter the field.\n\nAttacking rests a card. It cannot attack again until it readies on your next turn.\n\nYou may attack a rested enemy field card, a Wall, or your opponent directly if they have no Walls. A ready Guard may intercept the attack.\n\nCard power is shown in the Card List and the illustrated card rules below. Act-only cards (Ace and Nine) do not battle. Joker defeats every other rank except 3 and Jack.\n\nThe higher battle power wins; destroy the losing card. Equal power destroys both. Card-specific victory effects take priority.",
+      "value": "フィールドには最大6枚のカードを置けます。\n\nコストは通常ランクと同じです。ジャックは11、クイーンは12、キングとジョーカーは13。エースは4です。\n\n通常、フィールドに出たターンは攻撃できません。\n\n攻撃したカードはレストし、次の自分のターンに回復するまで再び攻撃できません。\n\n相手のレスト中のカード、ウォール、ウォールがない相手への直接攻撃が可能です。アクティブなガードは攻撃を妨害できます。\n\nパワーはカードリストと以下のカード効果欄で確認できます。アクト専用のエースと9はバトルしません。ジョーカーは3とジャック以外のランクに勝ちます。\n\nパワーが高いカードが勝ち、負けたカードを破壊します。同値なら相打ち。カード固有の勝敗効果を優先します。"
+    },
+    {
+      "key": "05  Walls",
+      "value": "05  ウォール"
+    },
+    {
+      "key": "Walls protect you from direct attacks.\n\nA normal Wall attack breaks 1 Wall; Monarch can break up to 2. Each broken Wall enters its owner’s hand.\n\nA player may have up to 6 Walls. Once all of your Walls are gone, a direct attack defeats you.",
+      "value": "ウォールは直接攻撃からプレイヤーを守ります。\n\n通常の攻撃で1枚、モナークは最大2枚を破壊します。破壊されたウォールは持ち主の手札に加わります。\n\nウォールは最大6枚。すべて失った後に直接攻撃を受けると敗北します。"
+    },
+    {
+      "key": "06  Card Icons",
+      "value": "06  カードのアイコン"
+    },
+    {
+      "key": "07  Card Effects",
+      "value": "07  カードの効果"
+    },
+    {
+      "key": "<b>Ace</b>\nDestroy 1 enemy field card, then discard this Ace.\n\n<b>2</b>\nGuard. Cannot attack. Ignores Nine's rest effect.\n\n<b>3</b>\nGuard. Cannot attack. Defeats Joker in battle.\n\n<b>4</b>\nGuard. May also attack normally.\n\n<b>5</b>\nOn play: move 1 card from your deck to your resources.\n\n<b>6</b>\nOn play: draw 1 card.\n\n<b>7</b>\nSwift.\n\n<b>8</b>\nGuard. Cannot attack.\n\n<b>9</b>\nRest all enemy field cards except Twos, then discard this Nine.\n\n<b>10</b>\nOn play: your opponent discards 1 random hand card.\n\n<b>Jack</b>\nGuard. Beats Queen, King and Joker. Loses to 7, 8 and 10.\n\n<b>Queen</b>\nMonarch.\n\n<b>King</b>\nMonarch. On normal play: add 1 Wall from your deck. Raising does not add a Wall.\n\n<b>Joker</b>\nDefeats every other rank except 3 and Jack. Guard and Swift. Destroy all other cards on both fields.\n\nKing may add a total of 4 Walls per match. Breaking those Walls does not restore this allowance.",
+      "value": ""
+    },
+    {
+      "key": "08  Raise King",
+      "value": "08  レイズキング"
+    },
+    {
+      "key": "Choose your own field card of rank 7, 8 or 10, then pay the cost difference to play a King from your hand on top of it. The base card remains underneath the King; it is not discarded when you Raise.\n\nYou may Raise twice per match.\n\nA raised King keeps Monarch and gains Swift, so it may attack that turn. Raising does not add a Wall or consume the King Wall-addition allowance.",
+      "value": "自分のフィールドの7・8・10を選び、コストの差額を支払って、手札のキングをその上に重ねます。ベースカードは下に残り、レイズ時にディスカードされません。\n\nレイズは1マッチに2回まで。\n\nレイズキングはモナークを持ち、スウィフトを得て、そのターンから攻撃できます。ウォールは追加されず、キングによるウォール追加回数も消費しません。"
+    },
+    {
+      "key": "09  Casual & Regular",
+      "value": "09  カジュアルとレギュラー"
+    },
+    {
+      "key": "<b>Casual</b>\nUses the basic rules above.\n\n<b>Regular</b>\nAdds the following rules.\n\n<b>Suit advantage</b>\nSpade > Heart > Club > Diamond > Spade.\n\nThe favored suit gains +2 battle power. Joker has no suit advantage. Card-specific victory effects still take priority.\n\n<b>Jack vs. Jack</b>\nThe favored suit wins. With no suit advantage, both are destroyed.\n\n<b>Joker played from hand</b>\nChoose one: destroy all other field cards, or discard Joker to gain an Extra Turn.\n\n<b>Extra Turn</b>\nAfter your current turn ends, take another turn.\n\nA Joker used through Reverse only clears the fields; discard it after resolving its effect.",
+      "value": "<b>カジュアル</b>\n上記の基本ルールで対戦します。\n\n<b>レギュラー</b>\n以下の追加ルールを使用します。\n\n<b>スートの相性</b>\nスペード → ハート → クラブ → ダイヤ → スペード。\n有利なスートのバトルパワーが＋2。ジョーカーには相性がありません。カード固有の勝敗効果が優先されます。\n\n<b>ジャック同士のバトル</b>\n有利なスートが勝利。相性がなければ相打ち。\n\n<b>手札からのジョーカー</b>\n自分以外のフィールドカードをすべて破壊するか、ジョーカーをディスカードして追加ターンを得るかを選びます。\n\n<b>追加ターン</b>\n現在のターン終了後、もう一度自分のターンを行います。\n\nリバースで使うジョーカーはフィールドの一掃のみ。効果の解決後にディスカードします。"
+    },
+    {
+      "key": "Main Menu",
+      "value": "メインメニュー"
+    },
+    {
+      "key": "Mode Select",
+      "value": "モード選択"
+    },
+    {
+      "key": "Options",
+      "value": "オプション"
+    },
+    {
+      "key": "Shop",
+      "value": "ショップ"
+    },
+    {
+      "key": "Customize",
+      "value": "カスタマイズ"
+    },
+    {
+      "key": "Language",
+      "value": "言語"
+    },
+    {
+      "key": "Choose your language",
+      "value": "表示言語を選択"
+    },
+    {
+      "key": "English",
+      "value": "English"
+    },
+    {
+      "key": "日本語",
+      "value": "日本語"
+    },
+    {
+      "key": "Play",
+      "value": "プレイ"
+    },
+    {
+      "key": "GAME REFERENCE",
+      "value": "ゲームガイド"
+    },
+    {
+      "key": "Rulebook",
+      "value": "総合ルールブック"
+    },
+    {
+      "key": "Complete rules for Casual and Regular",
+      "value": "カジュアル・レギュラーの総合ルール"
+    },
+    {
+      "key": "Cards, effects and icons",
+      "value": "カード・効果・アイコンの説明"
+    },
+    {
+      "key": "Audio",
+      "value": "オーディオ"
+    },
+    {
+      "key": "Music and sound effect levels",
+      "value": "BGMと効果音の音量設定"
+    },
+    {
+      "key": "PERSONAL COLLECTION",
+      "value": "マイコレクション"
+    },
+    {
+      "key": "Match",
+      "value": "マッチ"
+    },
+    {
+      "key": "Menu",
+      "value": "メニュー"
+    },
+    {
+      "key": "CUSTOMIZE",
+      "value": "カスタマイズ対象"
+    },
+    {
+      "key": "OWNED DESIGNS",
+      "value": "所持デザイン"
+    },
+    {
+      "key": "PREVIEW",
+      "value": "プレビュー"
+    },
+    {
+      "key": "Card back",
+      "value": "カード背面"
+    },
+    {
+      "key": "Card face",
+      "value": "カード表面"
+    },
+    {
+      "key": "Background",
+      "value": "背景"
+    },
+    {
+      "key": "Resource",
+      "value": "リソース"
+    },
+    {
+      "key": "Effects",
+      "value": "エフェクト"
+    },
+    {
+      "key": "Music",
+      "value": "音楽"
+    },
+    {
+      "key": "No design selected",
+      "value": "デザイン未選択"
+    },
+    {
+      "key": "Your collection starts here",
+      "value": "コレクション"
+    },
+    {
+      "key": "Designs for this category will appear here when available.",
+      "value": "デザインを入手すると、ここに表示されます。"
+    },
+    {
+      "key": "Coming soon",
+      "value": "準備中"
+    },
+    {
+      "key": "This customization category is being prepared.",
+      "value": "このカスタマイズ項目は準備中です。"
+    },
+    {
+      "key": "Equipped",
+      "value": "適用中"
+    },
+    {
+      "key": "Owned",
+      "value": "所持"
+    },
+    {
+      "key": "Ready to apply",
+      "value": "適用できます"
+    },
+    {
+      "key": "APPLY",
+      "value": "適用"
+    },
+    {
+      "key": "Apply",
+      "value": "適用"
+    },
+    {
+      "key": "Reverse: On",
+      "value": "リバース：オン"
+    },
+    {
+      "key": "Crimson Diamond",
+      "value": "クリムゾンダイヤモンド"
+    },
+    {
+      "key": "Emerald Gem",
+      "value": "エメラルドジェム"
+    },
+    {
+      "key": "Crimson City",
+      "value": "深紅の街"
+    },
+    {
+      "key": "Mist Labyrinth",
+      "value": "霧の迷宮"
+    },
+    {
+      "key": "Field Original",
+      "value": "クラシックパーチメント"
+    },
+    {
+      "key": "Pastel Beach",
+      "value": "パステルビーチ"
+    },
+    {
+      "key": "Pastel Rain",
+      "value": "パステルレイン"
+    },
+    {
+      "key": "Lemon Custard",
+      "value": "レモンカスタード"
+    },
+    {
+      "key": "Mint Macaron",
+      "value": "ミントマカロン"
+    },
+    {
+      "key": "Raspberry Sorbet",
+      "value": "ラズベリーソルベ"
+    },
+    {
+      "key": "Blueberry Mint",
+      "value": "ブルーベリーミント"
+    },
+    {
+      "key": "Blackberry Bonbon",
+      "value": "ブラックベリーボンボン"
+    },
+    {
+      "key": "Cherry Truffle",
+      "value": "チェリートリュフ"
+    },
+    {
+      "key": "Sea Salt Gelato",
+      "value": "シーソルトジェラート"
+    },
+    {
+      "key": "Matcha Ganache",
+      "value": "抹茶ガナッシュ"
+    },
+    {
+      "key": "Strawberry Cacao",
+      "value": "ストロベリーカカオ"
+    },
+    {
+      "key": "Cotton Candy",
+      "value": "コットンキャンディ"
+    },
+    {
+      "key": "Cookies & Cream",
+      "value": "クッキー＆クリーム"
+    },
+    {
+      "key": "Match menu",
+      "value": "マッチメニュー"
+    },
+    {
+      "key": "UI",
+      "value": "UI設定"
+    },
+    {
+      "key": "Hand card icons",
+      "value": "手札のアイコン"
+    },
+    {
+      "key": "Deck count",
+      "value": "デッキの残り枚数"
+    },
+    {
+      "key": "Surrender",
+      "value": "降参"
+    },
+    {
+      "key": "Close",
+      "value": "閉じる"
+    },
+    {
+      "key": "Surrender this match?",
+      "value": "このマッチを降参しますか？"
+    },
+    {
+      "key": "Confirm surrender",
+      "value": "降参する"
+    },
+    {
+      "key": "Confirm",
+      "value": "確定"
+    },
+    {
+      "key": "Cancel",
+      "value": "キャンセル"
+    },
+    {
+      "key": "End Turn",
+      "value": "ターン終了"
+    },
+    {
+      "key": "Confirm Action",
+      "value": "行動の確認"
+    },
+    {
+      "key": "Confirm Attack",
+      "value": "攻撃の確認"
+    },
+    {
+      "key": "Confirm Defense",
+      "value": "防御の確認"
+    },
+    {
+      "key": "Attack",
+      "value": "攻撃"
+    },
+    {
+      "key": "Opening Hand",
+      "value": "初期手札"
+    },
+    {
+      "key": "Redraw",
+      "value": "引き直す"
+    },
+    {
+      "key": "Keep",
+      "value": "この手札で開始"
+    },
+    {
+      "key": "Keep this hand?",
+      "value": "この手札で開始しますか？"
+    },
+    {
+      "key": "End your turn?",
+      "value": "ターンを終了しますか？"
+    },
+    {
+      "key": "Raise this King?",
+      "value": "このキングをレイズしますか？"
+    },
+    {
+      "key": "Attack this card?",
+      "value": "このカードを攻撃しますか？"
+    },
+    {
+      "key": "Attack this Wall card?",
+      "value": "このウォールを攻撃しますか？"
+    },
+    {
+      "key": "Attack these 2 Wall cards?",
+      "value": "この2枚のウォールを攻撃しますか？"
+    },
+    {
+      "key": "Attack the opponent directly?",
+      "value": "相手に直接攻撃しますか？"
+    },
+    {
+      "key": "Let the attack through?",
+      "value": "攻撃を通しますか？"
+    },
+    {
+      "key": "Use Joker to clear all cards from the field?",
+      "value": "ジョーカーでフィールドを一掃しますか？"
+    },
+    {
+      "key": "Use Joker to take an extra turn?",
+      "value": "ジョーカーで追加ターンを得ますか？"
+    },
+    {
+      "key": "JOKER",
+      "value": "ジョーカー"
+    },
+    {
+      "key": "Choose one effect",
+      "value": "効果を選んでください"
+    },
+    {
+      "key": "Extra Turn",
+      "value": "追加ターン"
+    },
+    {
+      "key": "Clear Field",
+      "value": "フィールド一掃"
+    },
+    {
+      "key": "Victory",
+      "value": "勝利"
+    },
+    {
+      "key": "Defeat",
+      "value": "敗北"
+    },
+    {
+      "key": "Play another match?",
+      "value": "もう一度対戦しますか？"
+    },
+    {
+      "key": "Rematch",
+      "value": "再戦"
+    },
+    {
+      "key": "Choose a card",
+      "value": "カードを選択"
+    },
+    {
+      "key": "Opponent chooses a card",
+      "value": "相手がカードを選択中"
+    },
+    {
+      "key": "Hand Limit",
+      "value": "手札の上限"
+    },
+    {
+      "key": "Discard",
+      "value": "ディスカード"
+    },
+    {
+      "key": "Regular suit advantage",
+      "value": "レギュラーのスート相性"
+    },
+    {
+      "key": "End this match and return\nto Mode Select.",
+      "value": "マッチを終了し、\nモード選択に戻ります。"
+    },
+    {
+      "key": "Vessel / Liquid\nCharge effects follow the liquid color.",
+      "value": "容器 / 液体\nチャージ演出も液体の色に変わります。"
+    },
+    {
+      "key": "Crimson diamonds framed in antique gold.",
+      "value": "アンティークゴールドに包まれた深紅のダイヤ。"
+    },
+    {
+      "key": "Deep emerald and a geometric gold gemstone.",
+      "value": "深いエメラルドと金色の宝石。"
+    },
+    {
+      "key": "Drifting raindrops over a soft pastel sky. Animated match background.",
+      "value": "柔らかなパステルの空を流れる雨。動画背景。"
+    },
+    {
+      "key": "Soft pastel sands and sparkling turquoise water. Match background.",
+      "value": "淡い砂浜と、きらめくターコイズの海。マッチ背景。"
+    },
+    {
+      "key": "Warm ivory parchment with a softly aged texture. Match background.",
+      "value": "温かなアイボリーの羊皮紙。マッチ背景。"
+    },
+    {
+      "key": "A quiet labyrinth veiled in mist. Match background.",
+      "value": "霧に包まれた静かな迷宮。マッチ背景。"
+    },
+    {
+      "key": "Crimson moonlight above a gothic city. Animated match background.",
+      "value": "ゴシックの街を照らす深紅の月。動画背景。"
+    },
+    {
+      "key": "Card Check",
+      "value": "カード確認"
+    },
+    {
+      "key": "Play Card",
+      "value": "プレイ"
+    },
+    {
+      "key": "Play 2 Cards",
+      "value": "プレイ"
+    },
+    {
+      "key": "Take",
+      "value": "手札に加える"
+    },
+    {
+      "key": "Take Card",
+      "value": "手札に加える"
+    },
+    {
+      "key": "Take Cards",
+      "value": "手札に加える"
+    },
+    {
+      "key": "SE",
+      "value": "効果音"
+    },
+    {
+      "key": "Add to Hand",
+      "value": "手札に加える"
+    },
+    {
+      "key": "Let Attack Through",
+      "value": "攻撃を通す"
+    },
+    {
+      "key": "CLOSE",
+      "value": "閉じる"
+    },
+    {
+      "key": "No cards.",
+      "value": "カードはありません。"
+    },
+    {
+      "key": "Antique Library",
+      "value": "アンティーク・ライブラリー"
+    },
+    {
+      "key": "Celestial Reverie",
+      "value": "セレスティアル・レヴェリー"
+    },
+    {
+      "key": "Five antique library and workshop backgrounds.",
+      "value": "図書館や工房を巡る、5画面の背景セット。"
+    },
+    {
+      "key": "Five flowing skies, coordinated across every menu screen.",
+      "value": "5つの空が流れる、全メニュー共通の背景セット。"
+    }
+  ]
+}

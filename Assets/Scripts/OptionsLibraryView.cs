@@ -17,11 +17,11 @@ public sealed class OptionsLibraryView : MonoBehaviour
     public bool Regular {get;private set;}
     public Button CasualTab {get;private set;}
     public Button RegularTab {get;private set;}
-    RectTransform panel,header;Text windowTitle;GameObject index,reader,cards,modeBar,audioPage;Font font;
+    RectTransform panel,header;Text windowTitle;GameObject index,reader,cards,modeBar,audioPage,languagePage;Font font;Button englishLanguage,japaneseLanguage;
     readonly Color ink=new Color(.95f,.92f,.85f),gold=new Color(.80f,.71f,.52f);
     public void Initialize(Font typeface)
     {
-        font=Resources.Load<Font>("TCardResource/Lora-Regular")??typeface;Document=JsonUtility.FromJson<RulebookDocument>(Resources.Load<TextAsset>("TCardRulebook/rules-en").text);
+        font=Resources.Load<Font>("TCardResource/Lora-Regular")??typeface;LoadDocument();UILocalization.Scope(transform);UILocalization.Changed+=RefreshLanguage;
         header=Rect("Options page heading",transform,0,0,900,1950);header.anchorMin=header.anchorMax=header.pivot=Vector2.one*.5f;
         Label(header,"GAME REFERENCE",52,60,796,34,20,new Color(.78f,.63f,.36f));
         var pageTitle=Label(header,"Options",49,106,799,100,69,new Color(.94f,.89f,.78f));pageTitle.alignment=TextAnchor.MiddleLeft;
@@ -32,13 +32,20 @@ public sealed class OptionsLibraryView : MonoBehaviour
         Entry("Rulebook","Complete rules for Casual and Regular",28,OpenRulebook);
         Entry("Card List","Cards, effects and icons",168,OpenCardList);
         Entry("Audio","Music and sound effect levels",308,OpenAudio);
+        Entry("Language","Choose your language",448,()=>Show("Language"));
         BuildAudio();
+        languagePage=Rect("Language controls",panel,0,0,600,1180).gameObject;
+        englishLanguage=LanguageButton("English",72,"en");japaneseLanguage=LanguageButton("日本語",204,"ja");
         modeBar=Rect("Reference mode selector",panel,0,24,600,56).gameObject;CasualTab=ModeButton(36,"Casual",false);RegularTab=ModeButton(306,"Regular",true);
         cards=Rect("Separate card list",panel,0,82,300,600).gameObject;cards.transform.localScale=Vector3.one*2;
         CardList=cards.AddComponent<CardGuideView>();CardList.Initialize(FindFirstObjectByType<HandDealer>(FindObjectsInactive.Include),true);CardList.SetReferenceMode(false);CardList.SetTitleVisible(false);
         BuildRulebook();PaintModes();
         Show("Index");Fit();
     }
+    void LoadDocument(){Document=JsonUtility.FromJson<RulebookDocument>(Resources.Load<TextAsset>("TCardRulebook/rules-"+UILocalization.Code).text);}
+    Button LanguageButton(string caption,float y,string code){var rt=Rect(caption,languagePage.transform,36,y,528,100);var face=rt.gameObject.AddComponent<DrawerSurface>();face.radius=12;face.color=new Color(.24f,.21f,.16f);var button=rt.gameObject.AddComponent<Button>();button.targetGraphic=face;button.onClick.AddListener(()=>UILocalization.SetLanguage(code));var label=Label(rt,caption,20,0,488,100,32,ink);label.alignment=TextAnchor.MiddleCenter;return button;}
+    void RefreshLanguage(){if(CardList==null)return;LoadDocument();CardList.SetLanguage(UILocalization.Code);BuildRulebook();Show(CurrentView);}
+    void OnDestroy(){UILocalization.Changed-=RefreshLanguage;}
     RectTransform Rect(string name,Transform parent,float x,float y,float w,float h)
     {
         var go=new GameObject(name,typeof(RectTransform));go.layer=gameObject.layer;go.transform.SetParent(parent,false);
@@ -47,7 +54,7 @@ public sealed class OptionsLibraryView : MonoBehaviour
     Text Label(Transform parent,string text,float x,float y,float width,float height,int size,Color color)
     {
         var r=Rect(text.Length>40?"Rulebook text":text,parent,x,y,width,height);var t=r.gameObject.AddComponent<Text>();t.font=font;t.fontSize=size;t.text=text;t.color=color;
-        t.lineSpacing=1.22f;t.alignment=TextAnchor.UpperLeft;t.horizontalOverflow=HorizontalWrapMode.Wrap;t.verticalOverflow=VerticalWrapMode.Truncate;t.raycastTarget=false;return t;
+        t.lineSpacing=1.22f;t.alignment=TextAnchor.UpperLeft;t.horizontalOverflow=HorizontalWrapMode.Wrap;t.verticalOverflow=VerticalWrapMode.Truncate;t.raycastTarget=false;UILocalization.Bind(t);return t;
     }
     void Entry(string title,string description,float y,UnityEngine.Events.UnityAction action)
     {
@@ -120,7 +127,7 @@ public sealed class OptionsLibraryView : MonoBehaviour
     void PaintModes(){((DrawerSurface)CasualTab.targetGraphic).color=!Regular?new Color(.44f,.35f,.22f):new Color(.16f,.15f,.13f);((DrawerSurface)RegularTab.targetGraphic).color=Regular?new Color(.44f,.35f,.22f):new Color(.16f,.15f,.13f);}
     public void SetReferenceMode(bool regular){Regular=regular;CardList.SetReferenceMode(regular);BuildRulebook();PaintModes();Show(CurrentView);if(CurrentView=="Rulebook")OpenRulebook();}
     public bool ReturnToIndex(){if(CurrentView=="Index")return false;Show("Index");return true;}
-    void Show(string view){if(CurrentView=="Audio")GameAudioSettings.Save();CurrentView=view;audioPage.SetActive(view=="Audio");header.gameObject.SetActive(view=="Index");index.SetActive(view=="Index");reader.SetActive(view=="Rulebook");cards.SetActive(view=="Card List");modeBar.SetActive(view=="Rulebook"||view=="Card List");windowTitle.text=view=="Rulebook"?Document.title:view=="Card List"?CardList.Data.Text("guide.title"):view=="Audio"?"Audio":"";windowTitle.gameObject.SetActive(view!="Index");modeBar.transform.SetAsLastSibling();}
+    void Show(string view){if(CurrentView=="Audio")GameAudioSettings.Save();CurrentView=view;languagePage.SetActive(view=="Language");englishLanguage.targetGraphic.color=UILocalization.Japanese?new Color(.20f,.18f,.14f):new Color(.44f,.35f,.22f);japaneseLanguage.targetGraphic.color=UILocalization.Japanese?new Color(.44f,.35f,.22f):new Color(.20f,.18f,.14f);audioPage.SetActive(view=="Audio");header.gameObject.SetActive(view=="Index");index.SetActive(view=="Index");reader.SetActive(view=="Rulebook");cards.SetActive(view=="Card List");modeBar.SetActive(view=="Rulebook"||view=="Card List");windowTitle.text=view=="Rulebook"?Document.title:view=="Card List"?CardList.Data.Text("guide.title"):view=="Audio"?"Audio":view=="Language"?"Language":"";windowTitle.gameObject.SetActive(view!="Index");modeBar.transform.SetAsLastSibling();}
     void OnEnable(){if(panel!=null)Show("Index");}
     void LateUpdate(){Fit();}
     void Fit()

@@ -22,7 +22,7 @@ public sealed class CardGuideView : MonoBehaviour
  public void Initialize(HandDealer owner=null,bool expandedLayout=false)
  {
   if(Data!=null)return;expanded=expandedLayout;dealer=owner;Data=new CardGuideData();Regular=GameSettings.IsAdvancedRule;
-  font=Resources.Load<Font>("TCardResource/Lora-Regular")??Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+  font=UILocalization.Font(Resources.Load<Font>("TCardResource/Lora-Regular")??Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));UILocalization.Changed+=RefreshLanguage;
   title=Label(transform,"",22,23,256,32,25,ink);
   CardsTab=Button(transform,22,70,125,29,()=>SetTab(false));IconsTab=Button(transform,153,70,125,29,()=>SetTab(true));
   SuitsTab=Button(transform,196,70,82,29,()=>{ShowingSuits=true;ShowingIcons=false;Rebuild();});
@@ -35,12 +35,14 @@ public sealed class CardGuideView : MonoBehaviour
   Rebuild();
  }
  RectTransform Rect(string name,Transform parent,float x,float y,float w,float h){var go=new GameObject(name,typeof(RectTransform));go.layer=gameObject.layer;go.transform.SetParent(parent,false);var r=(RectTransform)go.transform;r.anchorMin=r.anchorMax=r.pivot=new Vector2(0,1);r.anchoredPosition=new Vector2(x,-y);r.sizeDelta=new Vector2(w,h);return r;}
- Text Label(Transform parent,string text,float x,float y,float w,float h,int size,Color color){var r=Rect(text,parent,x,y,w,h);var t=r.gameObject.AddComponent<Text>();t.font=font;t.fontSize=size;t.color=color;t.text=text;t.alignment=TextAnchor.UpperLeft;t.horizontalOverflow=HorizontalWrapMode.Wrap;t.verticalOverflow=VerticalWrapMode.Truncate;t.raycastTarget=false;t.supportRichText=false;CrispTableText.Prepare(t);return t;}
+ Text Label(Transform parent,string text,float x,float y,float w,float h,int size,Color color){var r=Rect(text,parent,x,y,w,h);var t=r.gameObject.AddComponent<Text>();t.font=font;t.fontSize=size;t.color=color;t.text=text;t.alignment=TextAnchor.UpperLeft;t.horizontalOverflow=HorizontalWrapMode.Wrap;t.verticalOverflow=VerticalWrapMode.Truncate;t.raycastTarget=false;t.supportRichText=false;CrispTableText.Prepare(t);UILocalization.Bind(t);return t;}
  DrawerSurface Surface(Transform parent,float x,float y,float w,float h,Color color,float radius=7){var r=Rect("Guide surface",parent,x,y,w,h);var g=r.gameObject.AddComponent<DrawerSurface>();g.radius=radius;g.color=color;g.raycastTarget=false;return g;}
  Button Button(Transform parent,float x,float y,float w,float h,UnityEngine.Events.UnityAction action){var g=Surface(parent,x,y,w,h,new Color(1,1,1,.04f));g.raycastTarget=true;var b=g.gameObject.AddComponent<Button>();b.targetGraphic=g;b.onClick.AddListener(action);var t=Label(g.transform,"",0,0,w,h,12,muted);t.alignment=TextAnchor.MiddleCenter;var c=b.colors;c.highlightedColor=new Color(1.12f,1.12f,1.12f);c.pressedColor=new Color(.70f,.70f,.70f);c.fadeDuration=.1f;b.colors=c;return b;}
  void Paint(Button button,string key,bool selected){button.GetComponentInChildren<Text>().text=Data.Text(key);button.GetComponentInChildren<Text>().color=selected?ink:muted;((DrawerSurface)button.targetGraphic).color=selected?new Color(.70f,.64f,.49f,.24f):new Color(1,1,1,.04f);}
  public void SetTab(bool icons){ShowingIcons=icons;ShowingSuits=false;Rebuild();}
- public void SetLanguage(string language){Data.SetLanguage(language);Rebuild();}
+ void RefreshLanguage(){SetLanguage(UILocalization.Code);}
+
+ public void SetLanguage(string language){Data.SetLanguage(language);font=UILocalization.Font(Resources.Load<Font>("TCardResource/Lora-Regular"));Rebuild();}
  public void SetTitleVisible(bool visible){externalTitle=!visible;if(title!=null)title.gameObject.SetActive(visible);Rebuild();}
  public void SetReferenceMode(bool regular){referenceMode=regular;Rebuild();}
  void OnEnable(){if(Data!=null){Regular=GameSettings.IsAdvancedRule;Rebuild();}}
@@ -128,7 +130,7 @@ public sealed class CardGuideView : MonoBehaviour
   bottom+=Body(panel.transform,Data.Text("guide.suitTie"),12,bottom,224,11,new Color(.35f,.31f,.26f))+15;
   panel.rectTransform.sizeDelta=new Vector2(248,bottom);return bottom*scale;
  }
- void OnDestroy(){if(suitMaterial!=null)Destroy(suitMaterial);}
+ void OnDestroy(){UILocalization.Changed-=RefreshLanguage;if(suitMaterial!=null)Destroy(suitMaterial);}
  void Icon(CardGuideKeyword keyword,Transform parent,float x,float y,float size,bool normalize=false){var box=Rect(keyword.id+" icon box",parent,x,y,size,size);box.gameObject.AddComponent<RectMask2D>();float fit=normalize&&keyword.tile==192?1.42f:1f;var raw=Rect(keyword.id+" icon",box,-size*(fit-1)*.5f,-size*(fit-1)*.5f,size*fit,size*fit).gameObject.AddComponent<RawImage>();var texture=Resources.Load<Texture2D>(keyword.texture);raw.texture=texture;raw.raycastTarget=false;if(texture!=null&&keyword.grid>0){int frame=keyword.frame;raw.uvRect=new Rect((frame%keyword.grid*keyword.pitch+2f)/texture.width,((keyword.grid-1-frame/keyword.grid)*keyword.pitch+2f)/texture.height,keyword.tile/(float)texture.width,keyword.tile/(float)texture.height);}}
  CardData FindCard(string rank){if(dealer==null)dealer=FindFirstObjectByType<HandDealer>();if(dealer==null)return null;return dealer.cardList.Find(c=>c!=null&&CardGuideData.Rank(c)==rank&&(rank=="Joker"||c.suit==Suit.Spade));}
  public void OpenKeyword(string id){SetTab(true);if(keywordRows.TryGetValue(id,out var row)){Canvas.ForceUpdateCanvases();float range=content.rect.height-Scroll.viewport.rect.height;Scroll.verticalNormalizedPosition=range>0?1-Mathf.Clamp01(-row.anchoredPosition.y/range):1;}}

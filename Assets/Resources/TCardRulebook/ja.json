@@ -1,0 +1,249 @@
+{
+  "language": "ja",
+  "entries": [
+    {
+      "key": "guide.title",
+      "value": "カードリスト"
+    },
+    {
+      "key": "guide.subtitle",
+      "value": "各カードの効果を確認できます。"
+    },
+    {
+      "key": "guide.cards",
+      "value": "カード"
+    },
+    {
+      "key": "guide.icons",
+      "value": "アイコン"
+    },
+    {
+      "key": "guide.casual",
+      "value": "カジュアル"
+    },
+    {
+      "key": "guide.regular",
+      "value": "レギュラー"
+    },
+    {
+      "key": "guide.back",
+      "value": "戻る"
+    },
+    {
+      "key": "guide.cost",
+      "value": "コスト {0}"
+    },
+    {
+      "key": "guide.shared",
+      "value": "同じランクの効果は、4種類のスートで共通です。"
+    },
+    {
+      "key": "guide.regularNote",
+      "value": "レギュラーでは有利なスートのバトルパワーが＋2されます。スペード → ハート → クラブ → ダイヤ → スペード。ジョーカーにはスートの相性がありません。"
+    },
+    {
+      "key": "guide.onCards",
+      "value": "対象カード：{0}"
+    },
+    {
+      "key": "guide.raisedKing",
+      "value": "レイズキングも対象"
+    },
+    {
+      "key": "card.ace.title",
+      "value": "エース"
+    },
+    {
+      "key": "card.ace.body",
+      "value": "相手のフィールドカード1枚を選んで破壊し、このエースをディスカードする。"
+    },
+    {
+      "key": "card.two.title",
+      "value": "2"
+    },
+    {
+      "key": "card.two.body",
+      "value": "ガード。攻撃できない。9のレスト効果を受けない。"
+    },
+    {
+      "key": "card.three.title",
+      "value": "3"
+    },
+    {
+      "key": "card.three.body",
+      "value": "ガード。攻撃できない。バトルでジョーカーに勝つ。"
+    },
+    {
+      "key": "card.four.title",
+      "value": "4"
+    },
+    {
+      "key": "card.four.body",
+      "value": "ガード。通常攻撃も、相手の攻撃の妨害もできる。"
+    },
+    {
+      "key": "card.five.title",
+      "value": "5"
+    },
+    {
+      "key": "card.five.body",
+      "value": "プレイ時：自分のデッキの一番上のカードをリソースに置く。"
+    },
+    {
+      "key": "card.six.title",
+      "value": "6"
+    },
+    {
+      "key": "card.six.body",
+      "value": "プレイ時：カードを1枚引く。"
+    },
+    {
+      "key": "card.seven.title",
+      "value": "7"
+    },
+    {
+      "key": "card.seven.body",
+      "value": "プレイしたターンから攻撃できる。"
+    },
+    {
+      "key": "card.eight.title",
+      "value": "8"
+    },
+    {
+      "key": "card.eight.body",
+      "value": "攻撃できない。"
+    },
+    {
+      "key": "card.nine.title",
+      "value": "9"
+    },
+    {
+      "key": "card.nine.body",
+      "value": "2を除く相手のフィールドカードをすべてレストし、この9をディスカードする。"
+    },
+    {
+      "key": "card.ten.title",
+      "value": "10"
+    },
+    {
+      "key": "card.ten.body",
+      "value": "プレイ時：相手は手札をランダムに1枚ディスカードする。"
+    },
+    {
+      "key": "card.jack.title",
+      "value": "ジャック"
+    },
+    {
+      "key": "card.jack.body",
+      "value": "クイーン・キング・ジョーカーに勝つ。\n7・8・10に負ける。"
+    },
+    {
+      "key": "card.jack.regular",
+      "value": "クイーン・キング・ジョーカーに勝つ。\n7・8・10に負ける。"
+    },
+    {
+      "key": "card.queen.title",
+      "value": "クイーン"
+    },
+    {
+      "key": "card.queen.body",
+      "value": "モナーク。1回のウォール攻撃で最大2枚を破壊する。"
+    },
+    {
+      "key": "card.king.title",
+      "value": "キング"
+    },
+    {
+      "key": "card.king.body",
+      "value": "通常プレイ時：デッキからウォールを1枚追加する（最大6枚）。"
+    },
+    {
+      "key": "card.joker.title",
+      "value": "ジョーカー"
+    },
+    {
+      "key": "card.joker.body",
+      "value": "自分以外のフィールドカードをすべて破壊する。"
+    },
+    {
+      "key": "card.joker.regular",
+      "value": "次のどちらかを選ぶ。\n・自分以外のフィールドカードをすべて破壊。\n・ジョーカーをディスカードして追加ターンを得る。"
+    },
+    {
+      "key": "keyword.guard.title",
+      "value": "ガード"
+    },
+    {
+      "key": "keyword.guard.body",
+      "value": "アクティブ時、相手の攻撃を妨害できる。"
+    },
+    {
+      "key": "keyword.swift.title",
+      "value": "スウィフト"
+    },
+    {
+      "key": "keyword.swift.body",
+      "value": "フィールドに出たターンから攻撃できる。"
+    },
+    {
+      "key": "keyword.act.title",
+      "value": "アクト"
+    },
+    {
+      "key": "keyword.act.body",
+      "value": "即座に効果を発動する。"
+    },
+    {
+      "key": "keyword.monarch.title",
+      "value": "モナーク"
+    },
+    {
+      "key": "keyword.monarch.body",
+      "value": "1回の攻撃でウォールを最大2枚破壊する。"
+    },
+    {
+      "key": "keyword.reverse.title",
+      "value": "リバース"
+    },
+    {
+      "key": "keyword.reverse.body",
+      "value": "破壊されたウォールから現れたとき、コストを支払わずにプレイできる。"
+    },
+    {
+      "key": "guide.suits",
+      "value": "スート"
+    },
+    {
+      "key": "guide.suitTitle",
+      "value": "スートの相性"
+    },
+    {
+      "key": "guide.suitBody",
+      "value": "矢印の先のスートに対してバトルパワー＋2。\nジョーカーには相性がない。"
+    },
+    {
+      "key": "guide.suitTie",
+      "value": "ジャック同士は有利なスートが勝つ。相性がなければ相打ち。"
+    },
+    {
+      "key": "card.raisedKing.title",
+      "value": "レイズキング"
+    },
+    {
+      "key": "card.raisedKing.body",
+      "value": "自分の7・8・10の上に、コストの差額を払ってキングを重ねる。ベースカードは下に残る。\nスウィフト。ウォールは増えない。1マッチに2回まで。"
+    },
+    {
+      "key": "guide.raiseCost",
+      "value": "差額コスト"
+    },
+    {
+      "key": "guide.power",
+      "value": "パワー {0}"
+    },
+    {
+      "key": "card.joker.power",
+      "value": "パワー：3とジャック以外のすべてのランクに勝つ。"
+    }
+  ]
+}

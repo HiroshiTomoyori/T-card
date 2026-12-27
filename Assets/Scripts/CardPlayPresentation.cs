@@ -59,12 +59,16 @@ public sealed class CardPlayPresentation : MonoBehaviour
         var reverseClip=isReverse?ReversePlayClip.Create(root,holder,reveal,center,reverseSettings):null;
         var royal=isRaise?RoyalRaiseVisual.Create(root,holder,reveal,center,target,finalSize):null;
         if(royal!=null)royal.ConfigureRippleTimeline(reverseSettings.FaceRevealTime,reverseSettings.Duration,false);
-        float elapsed=0;
+        float elapsed=0;bool spacePrepared=false;
         try
         {
             while(elapsed<(isReverse||isRaise?reverseSettings.Duration:s.TotalTime))
             {
                 float clock=isReverse||isRaise?reverseSettings.NativeTime(elapsed,s):elapsed;
+                float duration=isReverse||isRaise?reverseSettings.Duration:s.TotalTime;
+                float playbackRate=Mathf.Max(.05f,s.speed)*(isReverse||isRaise?Mathf.Max(.05f,reverseSettings.speed):1);
+                if(!spacePrepared&&!isAct&&!deferredJoker&&replaced==null&&layout!=null&&elapsed>=duration-.18f*playbackRate)
+                    spacePrepared=layout.PrepareIncomingSpace();
                 fx.Elapsed=clock;fx.PresentationElapsed=elapsed;float rotate=s.RotateTime,arrival=rotate+s.HoldTime,total=s.TotalTime;
                 float u=Mathf.Clamp01(clock/rotate),zoom=Mathf.Lerp(s.initialSizeRatio,1,Ease(u))+s.zoomOvershoot*Mathf.Sin(Mathf.PI*u),yaw=Mathf.PI*(1-Smooth(0,1,u));
                 float travel=Smooth(arrival,total,clock),fade=1-travel;
@@ -87,6 +91,6 @@ public sealed class CardPlayPresentation : MonoBehaviour
             }
             if(isRaise&&area!=null)RoyalRaiseVisual.Land(area,landing,localSize);
         }
-        finally{if(root!=null){root.gameObject.SetActive(false);Object.Destroy(root.gameObject);}if((isReverse||isRaise)&&s!=null)Object.Destroy(s);}
+        finally{if(spacePrepared&&layout!=null)layout.MarkDirty();if(root!=null){root.gameObject.SetActive(false);Object.Destroy(root.gameObject);}if((isReverse||isRaise)&&s!=null)Object.Destroy(s);}
     }
 }

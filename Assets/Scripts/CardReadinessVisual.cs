@@ -37,7 +37,8 @@ public sealed class CardReadinessVisual:MonoBehaviour
         if(card.hasSummonSickness&&!preparationLanded)
         {
             var drag=GetComponent<CardDrag>();
-            if((drag==null||!drag.IsDropSnapPlaying)&&!CardPlayPresentation.IsPlaying&&!DOTween.IsTweening(transform))NotifyFieldLanded();
+            bool arriving=TryGetComponent<JokerArrivalPresentation>(out var arrival)&&arrival.IsMoving;
+            if((drag==null||!drag.IsDropSnapPlaying)&&!arriving&&!CardPlayPresentation.IsPlaying&&!DOTween.IsTweening(transform))NotifyFieldLanded();
         }
         float darkness=CardReadinessSettings.Load().restDarkness;
         if(!restInitialized||lastTapped!=card.isTapped||lastRestDarkness!=darkness||lastArtwork!=card.artworkImage){card.RefreshStateVisuals();restInitialized=true;lastTapped=card.isTapped;lastRestDarkness=darkness;lastArtwork=card.artworkImage;}
@@ -54,15 +55,20 @@ public sealed class CardReadinessVisual:MonoBehaviour
 }
 public sealed class CardReadinessIconGraphic:MaskableGraphic
 {
-    CardReadinessSettings settings;float opacity=1;
-    public void Configure(CardReadinessSettings s,float transitionOpacity=1){settings=s;opacity=Mathf.Clamp01(transitionOpacity);raycastTarget=false;maskable=false;SetVerticesDirty();}
-    void Quad(VertexHelper vh,Vector2 a,Vector2 b,float width,Color tint){var d=(b-a).normalized;var n=new Vector2(-d.y,d.x)*width*.5f;int i=vh.currentVertCount;vh.AddVert(a+n,tint,Vector2.zero);vh.AddVert(b+n,tint,Vector2.zero);vh.AddVert(b-n,tint,Vector2.zero);vh.AddVert(a-n,tint,Vector2.zero);vh.AddTriangle(i,i+1,i+2);vh.AddTriangle(i,i+2,i+3);}
-    void Disc(VertexHelper vh,float radius,Color tint){int i=vh.currentVertCount;vh.AddVert(Vector2.zero,tint,Vector2.zero);for(int n=0;n<=40;n++){float a=n*Mathf.PI*2/40;vh.AddVert(new Vector2(Mathf.Cos(a),Mathf.Sin(a))*radius,tint,Vector2.zero);if(n>0)vh.AddTriangle(i,i+n,i+n+1);}}
+    Material owned;
+    public void Configure(CardReadinessSettings settings,float transitionOpacity=1)
+    {
+        if(owned==null){owned=new Material(Resources.Load<Shader>("TCardField/PreparationIcon")){hideFlags=HideFlags.HideAndDontSave};material=owned;}
+        raycastTarget=false;maskable=false;color=new Color(1,1,1,Mathf.Clamp01(transitionOpacity));
+        owned.SetColor("_Ink",settings.iconColor);owned.SetColor("_Background",settings.iconBackground);
+        owned.SetFloat("_Pulse",.8f+.2f*(1-Mathf.Cos(Time.unscaledTime/Mathf.Max(.2f,settings.pulsePeriod)*Mathf.PI*2))*.5f);
+    }
     protected override void OnPopulateMesh(VertexHelper vh)
     {
-        vh.Clear();if(settings==null)return;float r=Mathf.Min(rectTransform.rect.width,rectTransform.rect.height)*.5f;var tint=settings.iconColor;tint.a*=opacity;var background=settings.iconBackground;background.a*=opacity;Disc(vh,r,tint);Disc(vh,r*.91f,background);
-        float unit=r/15f,line=Mathf.Max(.7f,1.25f*unit);Vector2 tl=new Vector2(-5,7)*unit,tr=new Vector2(5,7)*unit,bl=new Vector2(-5,-7)*unit,br=new Vector2(5,-7)*unit;
-        Quad(vh,tl,tr,line,tint);Quad(vh,bl,br,line,tint);Quad(vh,tl,new Vector2(-4,3)*unit,line,tint);Quad(vh,tr,new Vector2(4,3)*unit,line,tint);Quad(vh,new Vector2(-4,3)*unit,new Vector2(4,-3)*unit,line,tint);Quad(vh,new Vector2(4,3)*unit,new Vector2(-4,-3)*unit,line,tint);Quad(vh,new Vector2(-4,-3)*unit,bl,line,tint);Quad(vh,new Vector2(4,-3)*unit,br,line,tint);
-        tint.a*=.8f+.2f*(1-Mathf.Cos(Time.unscaledTime/Mathf.Max(.2f,settings.pulsePeriod)*Mathf.PI*2))*.5f;Quad(vh,new Vector2(-2.8f,-5)*unit,new Vector2(2.8f,-5)*unit,2*unit,tint);
+        vh.Clear();var r=rectTransform.rect;
+        vh.AddVert(new Vector3(r.xMin,r.yMin),color,new Vector2(-1,-1));vh.AddVert(new Vector3(r.xMin,r.yMax),color,new Vector2(-1,1));
+        vh.AddVert(new Vector3(r.xMax,r.yMax),color,new Vector2(1,1));vh.AddVert(new Vector3(r.xMax,r.yMin),color,new Vector2(1,-1));
+        vh.AddTriangle(0,1,2);vh.AddTriangle(0,2,3);
     }
+    protected override void OnDestroy(){if(owned!=null)Destroy(owned);base.OnDestroy();}
 }

@@ -3585,7 +3585,7 @@ public bool IsSelectingDestroyTarget()
             if(target != null)
             {
                 if(target.data!=null&&target.data.IgnoresNine){if(CardEffectManager.I!=null)CardEffectManager.I.PlayNineImmunityPulse(target);}
-                else target.Tap();
+                else target.TapFromNine();
             }
         }
     }
@@ -4640,7 +4640,7 @@ public partial class TurnManager
         value.resizeTextForBestFit = true;
         value.resizeTextMaxSize = fontSize;
         value.resizeTextMinSize = Mathf.RoundToInt(fontSize * .68f);
-        value.raycastTarget = false;
+        value.raycastTarget = false;UILocalization.Bind(value);
         return value;
     }
 
@@ -4783,7 +4783,7 @@ public partial class TurnManager
         playerDecisionGlowColor = focusColor ?? AttackSelectionSettings.Load().normalTargetColor;
         playerDecisionGlowStrength = focusStrength;
         playerDecisionRevision++;
-        playerDecisionWindow.Message.font = ConfirmationWindow.WindowFont;
+        playerDecisionWindow.Message.font = UILocalization.Font(ConfirmationWindow.WindowFont);
         playerDecisionWindow.Message.text = message;
         playerDecisionOverlay.gameObject.SetActive(true);
         PositionPlayerDecisionPanel();

@@ -69,8 +69,12 @@ internal static class MenuReferenceGeometry
             }
             if(backdrop==null||backdrop.sprite==null)return;
             var sprite=backdrop.sprite;backdropTexture=sprite.texture;backdropUV=DataUtility.GetOuterUV(sprite);backdropTint=backdrop.color;
-            var tr=backdrop.rectTransform;var rect=tr.rect;
-            if(backdrop.preserveAspect)
+            if(navigation==null)navigation=Object.FindFirstObjectByType<MenuScreenNavigation>();
+            var movie=navigation!=null?navigation.BackgroundPlayback?.MainSurface:null;
+            bool useMovie=movie!=null&&movie.enabled&&movie.texture!=null;
+            if(useMovie){backdropTexture=movie.texture;var uv=movie.uvRect;backdropUV=new Vector4(uv.xMin,uv.yMin,uv.xMax,uv.yMax);backdropTint=movie.color;}
+            var tr=useMovie?movie.rectTransform:backdrop.rectTransform;var rect=tr.rect;
+            if(!useMovie&&backdrop.preserveAspect)
             {
                 float ratio=sprite.rect.width/sprite.rect.height;
                 Vector2 size=rect.size;

@@ -385,7 +385,7 @@ public class ReverseChoiceManager : MonoBehaviour
         label.alignment = TextAnchor.MiddleCenter;
         label.color = ConfirmationTheme.Load().textColor;
         label.resizeTextForBestFit = true;
-        PlaceLabel(label, y, size.x, size.y, fontSize, 1);
+        PlaceLabel(label, y, size.x, size.y, fontSize, 1);UILocalization.Bind(label);
         return label;
     }
 

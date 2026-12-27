@@ -27,6 +27,7 @@ public class TableDrawer : MonoBehaviour,IBeginDragHandler,IDragHandler,IEndDrag
  void Build()
  {
   if(built||tablePanel==null)return;built=true;parent=(RectTransform)tablePanel.parent;
+  UILocalization.Scope(tablePanel);
   panelVisibility=tablePanel.GetComponent<CanvasGroup>();if(panelVisibility==null)panelVisibility=tablePanel.gameObject.AddComponent<CanvasGroup>();
   promptOwner=FindFirstObjectByType<TurnManager>();promptDealer=FindFirstObjectByType<HandDealer>();
   playerField=parent.Find("PlayerBattleArea") as RectTransform;enemyField=parent.Find("EnemyArea/EnemyBattleArea") as RectTransform;
@@ -66,7 +67,7 @@ public class TableDrawer : MonoBehaviour,IBeginDragHandler,IDragHandler,IEndDrag
  void Layer(GameObject go,int order){var c=go.GetComponent<Canvas>();if(c==null)c=go.AddComponent<Canvas>();c.overrideSorting=true;c.sortingOrder=order;if(go.GetComponent<GraphicRaycaster>()==null)go.AddComponent<GraphicRaycaster>();}
  RectTransform Rect(string name,Transform p,float x,float y,float w,float h){var go=new GameObject(name,typeof(RectTransform));go.layer=tablePanel.gameObject.layer;go.transform.SetParent(p,false);var rt=(RectTransform)go.transform;rt.anchorMin=rt.anchorMax=rt.pivot=new Vector2(0,1);rt.anchoredPosition=new Vector2(x,-y);rt.sizeDelta=new Vector2(w,h);return rt;}
  DrawerSurface Surface(string name,Transform p,float x,float y,float w,float h,Color color,float radius){var rt=Rect(name,p,x,y,w,h);var s=rt.gameObject.AddComponent<DrawerSurface>();s.color=color;s.radius=radius;s.raycastTarget=false;return s;}
- Text Label(Transform p,string value,float x,float y,float w,float h,int size,Color color){var rt=Rect(value,p,x,y,w,h);var t=rt.gameObject.AddComponent<Text>();t.font=font;t.text=value;t.fontSize=size;t.color=color;t.alignment=TextAnchor.MiddleLeft;t.raycastTarget=false;CrispTableText.Prepare(t);return t;}
+ Text Label(Transform p,string value,float x,float y,float w,float h,int size,Color color){var rt=Rect(value,p,x,y,w,h);var t=rt.gameObject.AddComponent<Text>();t.font=font;t.text=value;t.fontSize=size;t.color=color;t.alignment=TextAnchor.MiddleLeft;t.raycastTarget=false;CrispTableText.Prepare(t);UILocalization.Bind(t);if(value=="Confirm surrender")t.GetComponent<LocalizedUILabel>().MarkConfirmation();return t;}
  void Rule(Transform p,float x,float y,float w){Surface("Hairline",p,x,y,w,1,new Color(1,1,1,.09f),0);}
  Button Choice(Transform p,string text,float x,float y,float w,float h,UnityEngine.Events.UnityAction action){var s=Surface(text,p,x,y,w,h,new Color(1,1,1,.045f),7);s.raycastTarget=true;var b=s.gameObject.AddComponent<Button>();b.targetGraphic=s;b.onClick.AddListener(action);Label(s.transform,text,16,0,w-32,h,17,ivory);return b;}
  GameObject Page(string name,string caption){var page=Rect(name,tablePanel,0,0,300,600).gameObject;Choice(page.transform,"Back",27,531,246,43,()=>{Show(home);GameAudioSettings.Save();});if(!string.IsNullOrEmpty(caption))Label(page.transform,caption,27,38,246,48,24,ivory);page.SetActive(false);return page;}

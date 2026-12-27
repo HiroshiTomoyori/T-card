@@ -38,6 +38,7 @@ public sealed class MatchPresentationWarmup : MonoBehaviour
         yield return PetalDestructionPresentation.LoadPages();
         yield return ReversePlayClip.Warmup();
         yield return AceAfterglowClip.Warmup();
+        yield return NineSirenEffect.Warmup();
         FaceOffPresentation.PrewarmFont();
         yield return null;
         Ready = true;

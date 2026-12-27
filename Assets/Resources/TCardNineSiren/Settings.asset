@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: da6b6124b2184e34e820e2983894d222, type: 3}
+  m_Name: Settings
+  m_EditorClassIdentifier:
+  speed: 1.28
+  widthMultiplier: 1.18
+  offset: {x: 0, y: 0}
+  brightness: 1.65
+  shadowStrength: 0.62
+  lowlight: 0.28
+  vignetteStrength: 0.40
+  lowlightColor: {r: 0.12, g: 0.008, b: 0.055, a: 1}
+  tint: {r: 1, g: 1, b: 1, a: 1}

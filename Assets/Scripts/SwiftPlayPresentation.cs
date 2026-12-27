@@ -33,7 +33,8 @@ public sealed class SwiftPlayPresentation : MonoBehaviour
             yield return null;
             while(card!=null&&InField()){
                 var drag=card.GetComponent<CardDrag>();
-                if((drag==null||!drag.IsDropSnapPlaying)&&!CardPlayPresentation.IsPlaying&&!DOTween.IsTweening(card.transform))break;
+                bool arriving=card.TryGetComponent<JokerArrivalPresentation>(out var arrival)&&arrival.IsMoving;
+                if((drag==null||!drag.IsDropSnapPlaying)&&!arriving&&!RoyalRaiseVisual.IsLandingAt(card.transform.parent)&&!CardPlayPresentation.IsPlaying&&!DOTween.IsTweening(card.transform))break;
                 yield return null;
             }
             if(card==null||!InField()||card.artworkImage==null)yield break;

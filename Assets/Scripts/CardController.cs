@@ -18,6 +18,20 @@ public class CardController : MonoBehaviour
     [SerializeField, HideInInspector] bool artworkIsDimmed;
     float restBlend,restBlendStart,restBlendTarget,restBlendElapsed;
     public float RestVisualBlend=>restBlend;
+    float nineRestShadowStarted=float.NegativeInfinity;
+    public const float NineRestShadowDuration=.68f;
+    public static float NineRestShadow(float age)
+    {
+        if(age<0||age>=NineRestShadowDuration)return 0;
+        float fadeIn=Mathf.SmoothStep(0,1,age/.16f);
+        float fadeOut=1-Mathf.SmoothStep(0,1,(age-.16f)/.52f);
+        return .52f*fadeIn*fadeOut;
+    }
+    public void TapFromNine()
+    {
+        if(!isTapped)nineRestShadowStarted=Time.unscaledTime;
+        Tap();
+    }
     public TextMeshProUGUI costText;
     public TextMeshProUGUI attackText;
     public TextMeshProUGUI hpText;
@@ -191,6 +205,7 @@ public class CardController : MonoBehaviour
     public void Untap()
     {
         isTapped = false;
+        nineRestShadowStarted=float.NegativeInfinity;
 
         UpdateTapVisual();
         UpdateAttackGlow();
@@ -309,6 +324,11 @@ public class CardController : MonoBehaviour
     {
         if(!artworkIsDimmed||restArtwork==null)return;
         float brightness=1f-Mathf.Clamp01(CardReadinessSettings.Load().restDarkness)*restBlend;
+        float shadowStarted=nineRestShadowStarted;
+        bool suppressShadow=AttackPresentationActive;
+        if(transform.parent!=null&&transform.parent.TryGetComponent<StackedCard>(out var stack)&&stack.baseCard==gameObject&&transform.parent.TryGetComponent<CardController>(out var king))
+        {shadowStarted=king.nineRestShadowStarted;suppressShadow|=king.AttackPresentationActive;}
+        if(!suppressShadow)brightness*=1-NineRestShadow(Time.unscaledTime-shadowStarted);
         var original=artworkColorBeforeRest;
         restArtwork.color=new Color(original.r*brightness,original.g*brightness,original.b*brightness,original.a);
         if(restBlendTarget==0&&restBlend<=.00001f){restArtwork.color=original;artworkIsDimmed=false;}

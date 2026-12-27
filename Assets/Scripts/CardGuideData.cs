@@ -13,7 +13,7 @@ public sealed class CardGuideData
  public CardGuideCatalog Catalog {get;private set;}
  public string Language {get;private set;}
  readonly Dictionary<string,string> english=new Dictionary<string,string>(),localized=new Dictionary<string,string>();
- public CardGuideData(){Catalog=JsonUtility.FromJson<CardGuideCatalog>(Resources.Load<TextAsset>("TCardRulebook/catalog").text);Read("en",english);SetLanguage("en");}
+ public CardGuideData(){Catalog=JsonUtility.FromJson<CardGuideCatalog>(Resources.Load<TextAsset>("TCardRulebook/catalog").text);Read("en",english);SetLanguage(UILocalization.Code);}
  static bool Read(string code,Dictionary<string,string> target){target.Clear();var asset=Resources.Load<TextAsset>("TCardRulebook/"+code);if(asset==null)return false;foreach(var entry in JsonUtility.FromJson<CardGuideLanguage>(asset.text).entries)target[entry.key]=entry.value;return true;}
  public void SetLanguage(string code){Language=Read(code,localized)?code:"en";}
  public string Text(string key)=>localized.TryGetValue(key,out var value)?value:english.TryGetValue(key,out value)?value:key;

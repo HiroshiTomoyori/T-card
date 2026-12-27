@@ -71,6 +71,7 @@ public sealed class AceSelectionEffect : MonoBehaviour
                 rim = NewLight("AE | Breathing edge", root, rim),
                 convergence = NewLight("AE | Inward confirmation", root, convergence) };
             item.aura=NewRect("ACE | Breathing crimson glow",root).gameObject.AddComponent<CardCueGlowGraphic>();item.aura.transform.SetAsFirstSibling();
+            item.rim.enabled=false;item.shadow.enabled=false;
             item.convergence.gameObject.SetActive(false);
             targets.Add(item); Align(item);
         }
@@ -178,8 +179,9 @@ public sealed class AceSelectionEffect : MonoBehaviour
                 if (item != chosen) Align(item);
             }
             item.aura.rectTransform.sizeDelta=item.cardSize+Vector2.one*(item.cardSize.x/118f*80f);item.aura.gameObject.SetActive(!IsConfirming);
-            float redBreath=.5f-.5f*Mathf.Cos(age*2*Mathf.PI/2.2f);item.aura.Configure(item.cardSize+Vector2.one*(item.cardSize.x*.06f),new Color(.95f,.012f,.065f),intro*fade*Mathf.Lerp(.38f,.9f,redBreath),12);
+            float redBreath=.5f-.5f*Mathf.Cos(age*2*Mathf.PI/2.2f);item.aura.Configure(item.cardSize,new Color(.95f,.012f,.065f),intro*fade*Mathf.Lerp(.24f,.60f,redBreath),8,softOnly:true);
             item.shadow.rectTransform.sizeDelta = item.rim.rectTransform.sizeDelta;
+            item.rim.enabled=item.shadow.enabled=IsConfirming&&!afterglowAvailable;
             item.shadow.SetReveal(IsConfirming ? 1f : intro);
             item.rim.SetReveal(IsConfirming ? 1f : intro);
             float alpha = intro * breath * fade;
@@ -203,12 +205,17 @@ public sealed class AceSelectionEffect : MonoBehaviour
             tint.a *= Mathf.SmoothStep(0f,1f,Mathf.Clamp01(progress/.23f))*(1f-Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(.55f,1f,progress)));
             chosen.convergence.color = tint;
         }
-        RefreshLowlight(intro * Mathf.Clamp01(fade));
+        float backdropFade=afterglowAvailable&&IsConfirming
+            ?1f-Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(.82f,1f,progress)):1f;
+        RefreshLowlight(intro * Mathf.Clamp01(fade) * backdropFade);
     }
     void RefreshLowlight(float opacity)
     {
         if(lowlight==null)return;int count=0;var canvas=GetComponentInParent<Canvas>().rootCanvas;var camera=canvas.renderMode==RenderMode.ScreenSpaceOverlay?null:canvas.worldCamera;
-        foreach(var item in targets){if(item.card==null||!item.card.gameObject.activeInHierarchy||count>=32)continue;var art=item==chosen&&proxy!=null?proxy:item.card.artworkImage;if(art==null)continue;art.rectTransform.GetWorldCorners(dimCorners);Vector2 min=Vector2.positiveInfinity,max=Vector2.negativeInfinity;foreach(var c in dimCorners){var p=RectTransformUtility.WorldToScreenPoint(camera,c);min=Vector2.Min(min,p);max=Vector2.Max(max,p);}dimBoxes[count]=new Vector4((min.x+max.x)/2,(min.y+max.y)/2,max.x-min.x,max.y-min.y);dimFlags[count]=new Vector4(1,0,0,0);count++;}
+        foreach(var item in targets){if(item.card==null||!item.card.gameObject.activeInHierarchy||count>=32)continue;var art=item==chosen&&proxy!=null?proxy:item.card.artworkImage;if(art==null)continue;float opening=1f;
+            if(afterglowAvailable&&IsConfirming){float progress=(age-confirmed)/LocalConfirmationDuration;opening=item==chosen?AceAfterglowClip.CardTint(Color.white,progress).a:1f-Mathf.SmoothStep(0f,1f,Mathf.Clamp01(progress/.12f));}
+            if(opening<=0f)continue;
+            art.rectTransform.GetWorldCorners(dimCorners);Vector2 min=Vector2.positiveInfinity,max=Vector2.negativeInfinity;foreach(var c in dimCorners){var p=RectTransformUtility.WorldToScreenPoint(camera,c);min=Vector2.Min(min,p);max=Vector2.Max(max,p);}dimBoxes[count]=new Vector4((min.x+max.x)/2,(min.y+max.y)/2,max.x-min.x,max.y-min.y);dimFlags[count]=new Vector4(opening,0,0,0);count++;}
         lowlight.Configure(owner,AttackSelectionSettings.Load(),dimBoxes,dimColors,dimFlags,count,opacity,false,confirmation:IsConfirming?1:0);
     }
     float lastLift;

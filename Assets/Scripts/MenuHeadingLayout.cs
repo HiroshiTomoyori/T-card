@@ -18,6 +18,8 @@ public sealed class MenuHeadingLayout:MonoBehaviour
             owned=new Material(shader);owned.SetFloat("_UseSilhouette",1);image.material=owned;
         }
         image.color=settings.headingColor;
+        var oldHeading=transform.Find("Localized Main Menu heading");
+        if(oldHeading!=null)oldHeading.gameObject.SetActive(false);
         MenuReferenceGeometry.HeadingPose(image.rectTransform,settings);
     }
     void OnDestroy(){if(owned!=null)Destroy(owned);}

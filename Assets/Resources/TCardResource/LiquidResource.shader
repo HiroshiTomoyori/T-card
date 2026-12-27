@@ -104,7 +104,7 @@ Shader "T-card/Liquid Resource"
     float3 pastel=lerp(_LiquidColor.rgb,_DryColor.rgb,smoothstep(.08,.92,uv.y));
     liquid=lerp(liquid,pastel,_PaletteGradient);
     // Anchor lavender to the upper vessel: it emerges as the liquid approaches full.
-    float bottom=.88*pow(smoothstep(.50,.94,uv.y),1.8);
+    float bottom=.88*pow(smoothstep(.43,.92,uv.y),1.65);
     // Blend only the two palette colors, without a white or pink intermediate.
     float3 custard=lerp(_LiquidColor.rgb,_BottomColor.rgb,bottom);
     liquid=lerp(liquid,custard,_BottomGradient);

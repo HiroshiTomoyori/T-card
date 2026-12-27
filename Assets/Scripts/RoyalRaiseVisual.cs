@@ -4,8 +4,13 @@ using UnityEngine.UI;
 // Live artwork stays outside the effect. Both game and gallery sample the same clock.
 public sealed class RoyalRaiseVisual:MonoBehaviour
 {
- public const float RevealRippleLead=0f;
+ public const float RevealRippleLead=-.06f;
  public const float LandingTime=1.72f,Duration=LandingTime+SharedIvoryRipple.Duration;
+ public const float LandingRippleSpeed=.65f,LandingRippleTail=.56f;
+ static readonly System.Collections.Generic.HashSet<RoyalRaiseVisual> active=new System.Collections.Generic.HashSet<RoyalRaiseVisual>();
+ Transform landingArea;
+ public static bool IsLandingAt(Transform area){foreach(var fx in active)if(fx!=null&&fx.autonomous&&fx.landingArea==area&&fx.age<LandingTime+LandingRippleTail)return true;return false;}
+ void Awake(){active.Add(this);}
  RoyalRaiseGraphic waves,sparks;RectTransform cardRect;CardCueGlowGraphic revealRim,revealWhite;RawImage crown; RawImage[] rings; RectTransform foreground;CardCueGlowGraphic rim,white;float unit;Vector2 landing,size;
  float age;bool autonomous;float rippleRevealTime=.36f,rippleLandingTime=LandingTime;bool previewLanding=true;
  public void ConfigureRippleTimeline(float reveal,float landing,bool includeLanding=true){rippleRevealTime=Mathf.Max(0,reveal-RevealRippleLead);rippleLandingTime=landing;previewLanding=includeLanding;}
@@ -40,10 +45,12 @@ public sealed class RoyalRaiseVisual:MonoBehaviour
   }
   for(int i=0;i<2;i++){
    bool impact=i==1;float ringAge=time-(impact?rippleLandingTime:rippleRevealTime);
-   float fade=SharedIvoryRipple.ImmediateProgress(ringAge);
+   float fade=SharedIvoryRipple.ImmediateProgress(ringAge*(impact?LandingRippleSpeed:1));
    var ring=rings[i];ring.rectTransform.anchoredPosition=((RectTransform)transform).anchoredPosition+(impact?landing:Vector2.zero);
    ring.rectTransform.sizeDelta=Vector2.one*((impact?108:288)*2*(1024f/690f)*unit);
-   float opacity=impact?.85f*(1-Smooth((ringAge-.08f)/.24f)):.85f;
+   float fadeClock=ringAge*(impact?LandingRippleSpeed/.8f:1);
+   float fadeOut=Smooth(impact?(fadeClock-.04f)/.40f:(fadeClock-.30f)/.42f);
+   float opacity=.85f*Mathf.Pow(1-fadeOut,1.6f);
    SharedIvoryRipple.SampleRaw(ring,impact&&!previewLanding?-1:fade,opacity,new Color(.73f,.37f,1));
   }
   float p=Mathf.Clamp01((time-.36f)/.52f);
@@ -61,10 +68,10 @@ public sealed class RoyalRaiseVisual:MonoBehaviour
   Vector2 size=new Vector2(parent.InverseTransformVector(area.TransformVector(Vector3.right*localSize.x)).magnitude,parent.InverseTransformVector(area.TransformVector(Vector3.up*localSize.y)).magnitude);
   Vector2 point=parent.InverseTransformPoint(world);
   var fx=Create(parent,holder.transform,size*(230f/98f),point,point,size);fx.transform.SetSiblingIndex(area.GetSiblingIndex());fx.unit=size.x/98f;
-  fx.age=LandingTime;fx.autonomous=true;Destroy(holder);fx.Sample(fx.age);
+  fx.landingArea=area;fx.age=LandingTime;fx.autonomous=true;Destroy(holder);fx.Sample(fx.age);
  }
  void Update(){if(!autonomous)return;age+=Time.unscaledDeltaTime;Sample(age);if(age>=Duration)Destroy(gameObject);}
- void OnDestroy(){if(foreground!=null)Destroy(foreground.gameObject);}
+ void OnDestroy(){active.Remove(this);if(foreground!=null)Destroy(foreground.gameObject);}
 }
 
 public sealed class RoyalRaiseGraphic:MaskableGraphic

@@ -13,6 +13,8 @@ public sealed class MenuScreenNavigation : MonoBehaviour
     public Page CurrentPage { get; private set; }
     public MenuNavigationSettings settings;
     TitleManager title;
+    MenuBackgroundPlayback menuBackground;
+    public MenuBackgroundPlayback BackgroundPlayback=>menuBackground;
     Canvas canvas;
     readonly Dictionary<Page,RectTransform> pages=new Dictionary<Page,RectTransform>();
     readonly Dictionary<Page,Button> backButtons=new Dictionary<Page,Button>();
@@ -52,7 +54,24 @@ public sealed class MenuScreenNavigation : MonoBehaviour
         foreach(var owner in Object.FindObjectsByType<TitleManager>(FindObjectsInactive.Include,FindObjectsSortMode.None))
             if(owner.gameObject.scene==scene&&!owner.TryGetComponent<MenuScreenNavigation>(out _))owner.gameObject.AddComponent<MenuScreenNavigation>();
     }
-    IEnumerator Start(){yield return null;Build();}
+    void Awake(){title=GetComponent<TitleManager>();menuBackground=gameObject.AddComponent<MenuBackgroundPlayback>();menuBackground.PrepareInitial(title!=null?title.difficultyBackgroundImage:null,returnToMode?Page.ModeSelect:Page.Main);}
+    IEnumerator Start(){yield return null;Build();if(built&&MenuAvailable)yield return RevealInitialMenu();}
+    IEnumerator RevealInitialMenu()
+    {
+        transitioning=true;SetTransitionForeground();transitionRoot.gameObject.SetActive(true);transitionShade.color=Color.black;
+        try
+        {
+            while(!menuBackground.IsReady)yield return null;
+            for(float t=0;t<.18f;t+=Time.unscaledDeltaTime){transitionShade.color=new Color(0,0,0,1-Mathf.SmoothStep(0,1,t/.18f));yield return null;}
+        }
+        finally{ResetTransition();}
+    }
+    void SetTransitionForeground()
+    {
+        var foreground=transitionRoot.GetComponent<Canvas>();int highest=canvas.sortingOrder+40;
+        foreach(var layer in canvas.GetComponentsInChildren<Canvas>())if(layer!=foreground&&layer.transform!=transitionMatte)highest=Mathf.Max(highest,layer.sortingOrder);
+        foreground.sortingOrder=Mathf.Min(32767,highest+1);
+    }
     bool MenuAvailable => built&&title!=null&&title.difficultyScreen!=null&&title.difficultyScreen.activeInHierarchy&&
         (title.gameScreen==null||!title.gameScreen.activeSelf)&&(title.loadingScreen==null||!title.loadingScreen.activeSelf);
     void Build()
@@ -90,6 +109,7 @@ public sealed class MenuScreenNavigation : MonoBehaviour
         // Empty menu areas must receive UI gestures as well as the four buttons.
         if(title.difficultyBackgroundImage!=null)title.difficultyBackgroundImage.raycastTarget=true;
         foreach(Page page in new[]{Page.ModeSelect,Page.Options,Page.Customize,Page.Shop})CreatePage(page);
+        menuBackground.Initialize(title.difficultyBackgroundImage,pages);
         CreateTransition();
         built=true;CurrentPage=Page.Main;Layout();
         TCardFramePacing.SetMenuActive(true);
@@ -110,7 +130,7 @@ public sealed class MenuScreenNavigation : MonoBehaviour
         var background=new GameObject("Page background",typeof(RectTransform),typeof(CanvasRenderer),typeof(RawImage));background.layer=root.layer;background.transform.SetParent(rect,false);
         var image=background.GetComponent<RawImage>();image.texture=Resources.Load<Texture2D>("TCardMenu/Navigation/"+page);image.color=image.texture!=null?Color.white:new Color(.08f,.07f,.06f,1);
         var bg=image.rectTransform;bg.anchorMin=Vector2.zero;bg.anchorMax=Vector2.one;bg.offsetMin=bg.offsetMax=Vector2.zero;
-        pages.Add(page,rect);AttachSwipe(root);
+        pages.Add(page,rect);AttachSwipe(root);UILocalization.Scope(rect);
         backButtons.Add(page,CreateButton(rect,"Back",Back));
         if(page==Page.ModeSelect)
         {
@@ -143,6 +163,7 @@ public sealed class MenuScreenNavigation : MonoBehaviour
     void ApplyPage(Page page)
     {
         CurrentPage=page;
+        if(menuBackground!=null)menuBackground.Show(page,MenuAvailable&&!startingMatch);
         for(int i=0;i<mainControls.Count;i++)if(mainControls[i]!=null)mainControls[i].SetActive(page==Page.Main&&mainActive[i]);
         foreach(var pair in pages)pair.Value.gameObject.SetActive(pair.Key==page);
         if(EventSystem.current!=null)EventSystem.current.SetSelectedGameObject(null);
@@ -168,9 +189,7 @@ public sealed class MenuScreenNavigation : MonoBehaviour
         transitionOrigins.Clear();transitionOrigins[outgoing]=outgoingHome;transitionOrigins[incoming]=incomingHome;
         Vector2 direction=TransitionDirection(CurrentPage,destination);
         Vector2 shift=Vector2.Scale(direction,((RectTransform)canvas.transform).rect.size)*settings.transitionSlideFraction;
-        var foreground=transitionRoot.GetComponent<Canvas>();int highest=canvas.sortingOrder+40;
-        foreach(var layer in canvas.GetComponentsInChildren<Canvas>())if(layer!=foreground&&layer.transform!=transitionMatte)highest=Mathf.Max(highest,layer.sortingOrder);
-        foreground.sortingOrder=Mathf.Min(32767,highest+1);
+        SetTransitionForeground();
         transitionShade.color=Color.clear;transitionRoot.gameObject.SetActive(true);PlaceTransitionMatte(outgoing);
         float duration=Mathf.Max(.01f,settings.transitionDuration)*.5f;
         try
@@ -186,6 +205,7 @@ public sealed class MenuScreenNavigation : MonoBehaviour
             ApplyPage(destination);PlaceTransitionMatte(incoming);incoming.anchoredPosition=incomingHome-shift;
             yield return null;
             if(settings.transitionBlackHold>0)yield return new WaitForSecondsRealtime(settings.transitionBlackHold);
+            while(!menuBackground.IsReady)yield return null;
             for(float t=0;t<duration;t+=Time.unscaledDeltaTime)
             {
                 float p=Mathf.Clamp01(t/duration),ease=1-Mathf.Pow(1-p,3);
@@ -259,6 +279,7 @@ public sealed class MenuScreenNavigation : MonoBehaviour
     void Update()
     {
         if(!built)return;
+        menuBackground.Show(CurrentPage,MenuAvailable&&!startingMatch);
         TCardFramePacing.SetMenuActive(MenuAvailable&&!startingMatch);
         if(!MenuAvailable){foreach(var page in pages.Values)if(page.gameObject.activeSelf)page.gameObject.SetActive(false);return;}
         if(startingMatch)return;
@@ -294,7 +315,7 @@ public sealed class MenuScreenNavigation : MonoBehaviour
         if(!MenuAvailable||startingMatch||transitioning||CurrentPage!=Page.ModeSelect)return;
         if(!CpuOpponentSettings.Allows(cpu,advanced))return;
         CpuOpponentSettings.Selected=cpu;
-        startingMatch=true;TCardFramePacing.SetMenuActive(false);foreach(var page in pages.Values)page.gameObject.SetActive(false);
+        startingMatch=true;menuBackground.Show(CurrentPage,false);TCardFramePacing.SetMenuActive(false);foreach(var page in pages.Values)page.gameObject.SetActive(false);
         TitleManager.isAdvancedRule=advanced;GameSettings.IsAdvancedRule=advanced;
         CpuOpponentSettings.ConfigureMatch(title.gameScreen,cpu);
         title.SelectDifficulty();
