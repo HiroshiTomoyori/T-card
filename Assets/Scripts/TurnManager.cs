@@ -1684,7 +1684,7 @@ CardData SelectEnemySummonCard(
         enemyAIBrain.KingRecoveriesAvailable = handDealer.EnemyKingRecoveryRemaining;
         CardData aiSelectedCard =
             enemyAIBrain.SelectSummonCard(
-                summonableCards,
+                handDealer.enemyHandCards,
                 enemyWallCount,
                 playerWallCount,
                 playerCards,

@@ -41,6 +41,14 @@ public sealed class TCardVisualPreview : EditorWindow
         var w=GetWindow<TCardVisualPreview>("Live Visual Preview");w.minSize=new Vector2(390,410);
         w.visible=true;w.TrySelection();w.Refresh();w.Show();
     }
+    [MenuItem("T-card/Preview/Raise Diamonds")]
+    public static void OpenRaiseDiamonds()
+    {
+        var w=GetWindow<TCardVisualPreview>("Live Visual Preview");
+        w.extra=4;w.visible=true;w.follow=false;w.animate=true;w.alternate=false;
+        w.SetSubject((Object)Object.FindFirstObjectByType<RaiseCounterPresentation>(FindObjectsInactive.Include)??AttackSelectionSettings.Load());
+        w.Refresh();w.Show();
+    }
     void OnEnable()
     {
         EditorApplication.update+=Tick;Selection.selectionChanged+=TrySelection;
@@ -121,7 +129,7 @@ public sealed class TCardVisualPreview : EditorWindow
             {
                 extra=variant;Clear();
                 if(extra==1||extra==2)SetSubject(AttackSelectionSettings.Load());
-                if(extra==4)SetSubject(Object.FindFirstObjectByType<RaiseCounterPresentation>(FindObjectsInactive.Include));
+                if(extra==4)SetSubject((Object)Object.FindFirstObjectByType<RaiseCounterPresentation>(FindObjectsInactive.Include)??AttackSelectionSettings.Load());
                 if(extra==5)SetSubject(Object.FindFirstObjectByType<ReverseChoiceManager>(FindObjectsInactive.Include));
                 if(extra==6)SetSubject(ConfirmationTheme.Load());
             }
@@ -383,9 +391,16 @@ public sealed class TCardVisualPreview : EditorWindow
     }
     void Raise(object source)
     {
-        float size=Value(source,"diamondSize",28f),gap=Value(source,"rightGap",10f),vgap=Value(source,"verticalGap",10f),seconds=Value(source,"extinguishDuration",.6f);
-        duration=seconds+1;Card("Raise deck",Vector2.zero,new Vector2(118,184),true);
-        for(int i=0;i<2;i++){var g=Graphic<RawImage>("Raise mark "+i,Vector2.one*(size*256/184),new Vector2((59+gap+size*.5f)*(enemy?-1:1),(.5f-i)*(size+vgap)));int frame=Mathf.Clamp((int)(time/Mathf.Max(.1f,seconds)*36),0,35);g.texture=Resources.Load<Texture2D>("TCardField/"+(alternate&&time>=seconds?"RaiseFrame":"RaiseSpend"));g.uvRect=alternate&&time>=seconds?new Rect(0,0,1,1):new Rect((frame%8)/8f,(4-frame/8)/5f,1/8f,1/5f);}
+        float size=Value(source,"diamondSize",40f),gap=Value(source,"rightGap",10f),hgap=Value(source,"horizontalGap",10f),seconds=Value(source,"extinguishDuration",1.6f);
+        duration=8;Card("Raise deck",Vector2.zero,new Vector2(118,184),true);
+        float raw=size/.60f,step=size+hgap,center=(59+gap+(raw+step)*.5f)*(enemy?-1:1);
+        for(int i=0;i<2;i++)
+        {
+            var g=Graphic<RawImage>("Raise mark "+i,Vector2.one*raw,new Vector2(center+(i-.5f)*step,0));
+            bool spent=alternate&&i==1;
+            g.texture=Resources.Load<Texture2D>("TCardRaiseCounter/"+(spent?"Pulse":"Rim"));
+            g.uvRect=RaiseCounterPresentation.FrameUV(spent?RaiseCounterPresentation.SpentFrame(time,seconds):RaiseCounterPresentation.IdleFrame(time),!spent);
+        }
     }
     void ReverseCheck(object source)
     {

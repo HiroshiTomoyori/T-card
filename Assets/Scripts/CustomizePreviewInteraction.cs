@@ -27,10 +27,10 @@ public sealed class CustomizePreviewInteraction:MonoBehaviour,IPointerClickHandl
         var shader=Resources.Load<Shader>("TCardCustomize/CardSheen");sheen.enabled=shader!=null;
         if(shader!=null){sheenMaterial=new Material(shader){hideFlags=HideFlags.HideAndDontSave};sheen.material=sheenMaterial;}
     }
-    public void ShowCard(Sprite backSprite,Sprite ace)
+    public void ShowCard(Sprite backSprite,Sprite ace,bool frontInitially=false)
     {
-        BuildCard();resource=null;cardMode=true;turning=false;faceUp=false;back=backSprite;front=ace;
-        cardRoot.gameObject.SetActive(true);cardRoot.localRotation=Quaternion.identity;artwork.rectTransform.localRotation=Quaternion.identity;ShowArtwork(back);
+        BuildCard();resource=null;cardMode=true;turning=false;faceUp=frontInitially;back=backSprite;front=ace;
+        cardRoot.gameObject.SetActive(true);cardRoot.localRotation=Quaternion.identity;artwork.rectTransform.localRotation=Quaternion.identity;ShowArtwork(faceUp?front:back);
         if(sheenMaterial!=null)sheenMaterial.SetFloat("_Strength",0);
         glow.Configure(cardRoot.sizeDelta,Color.white,.065f,1.2f,.12f);
     }

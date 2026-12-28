@@ -242,7 +242,8 @@ public partial class TCardEnemyAIBrain : MonoBehaviour
             score += chargePlan * 0.8f;
             bool safeCharge = !(retainedPlan >= 10000000f && chargePlan < 10000000f) &&
                 !(retainedPlan > -1000000f && chargePlan <= -1000000f) &&
-                !(maxResource >= 6 && hand.Count <= 2 && chargePlan < retainedPlan - 1600f) &&
+                !(maxResource >= 2 && hand.Count <= 2 && chargePlan < retainedPlan - 350f) &&
+                !(maxResource >= 4 && hand.Count <= 2 && chargePlan <= retainedPlan + 100f) &&
                 !(maxResource >= 13 && chargePlan <= retainedPlan + 50f);
             if (safeCharge) { chargeCards.Add(card); chargeScores.Add(score); }
             if(showDecisionLog)
@@ -1304,6 +1305,8 @@ bool CanSpecialBreak(
         public List<StrategicUnit> foe = new List<StrategicUnit>();
         public bool[] used;
         public float[] retainedValues;
+        public CardData[] handCards;
+        public int futureMana;
         public int ownReveals,foeReveals;
         public int mana, ownWalls, foeWalls, first = -1, slots = 6, kingRecoveries, raisesRemaining;
         public CardController firstBase;
@@ -1418,7 +1421,39 @@ bool CanSpecialBreak(
         foreach(var unit in state.foe) score -= GetCardValue(unit.data) * 0.65f;
         score += GuardCoverage(state.own, state.foe) * profile.Guard - GuardCoverage(state.foe, state.own) * 0.7f;
         score += state.ownWalls * 700f * profile.Walls + state.effectValue + state.handValue;
-        return score+DevelopmentScore(state);
+        return score+DevelopmentScore(state)+ResilienceScore(state);
+    }
+
+    // Hidden enemy cards are never inspected. This is insurance against an unknown
+    // clear or Reverse, discounted by visible pressure and our ability to rebuild.
+    float ResilienceScore(StrategicState state)
+    {
+        if(state.handCards==null||state.handCards.Length==0)return 0;
+        float firstBody=0,secondBody=0,counter=0;int held=0;
+        for(int i=0;i<state.handCards.Length;i++)
+        {
+            var card=state.handCards[i];if(card==null||state.used[i])continue;
+            held++;float value=GetCardValue(card);
+            float affordable=1f/(1f+Mathf.Max(0,card.cost-state.futureMana)*.65f);
+            if(!IsSpell(card)&&!HasEffect(card,EffectType.JokerExtraTurn))
+            {
+                float body=(value+700f)*affordable;
+                if(body>firstBody){secondBody=firstBody;firstBody=body;}
+                else secondBody=Mathf.Max(secondBody,body);
+            }
+            if(IsSpell(card)||HasEffect(card,EffectType.JokerExtraTurn))
+                counter=Mathf.Max(counter,value*affordable);
+        }
+        float style=Difficulty==CpuDifficulty.Jack?.8f:Difficulty==CpuDifficulty.Queen?1.2f:1f;
+        float established=Mathf.Clamp((state.own.Count-state.foe.Count)*.5f,0f,1f);
+        float reserve=(firstBody*.35f+secondBody*.25f+counter*.20f)*established;
+        float exposed=0;foreach(var unit in state.own)exposed+=GetCardValue(unit.data)+650f;
+        float excess=Mathf.Max(0,state.own.Count-2)/(float)Mathf.Max(1,state.own.Count);
+        // Extra bodies remain available for lethal or necessary defense, but are
+        // no longer treated as free permanent value when the opponent can answer.
+        float exposure=exposed*excess*(.16f+.035f*state.foeReveals)*established;
+        if(held==0&&state.own.Count>=2)exposure+=450f*established;
+        return style*(reserve-exposure);
     }
 
     float RetentionValue(CardData card,int mana)
@@ -1602,7 +1637,7 @@ bool CanSpecialBreak(
         float reserve = 0f;var retained=new float[hand.Count];
         for(int i=0;i<hand.Count;i++){retained[i]=RetentionValue(hand[i],Mathf.Max(mana,MaximumResourceForAI));reserve+=retained[i];}
         return new StrategicState { handValue = reserve, own = ReadUnits(enemyField), foe = ReadUnits(playerField),
-            used = new bool[hand.Count],retainedValues=retained, mana = mana, ownWalls = ownWalls, foeWalls = foeWalls,
+            used = new bool[hand.Count],retainedValues=retained,handCards=hand.ToArray(),futureMana=Mathf.Max(mana,MaximumResourceForAI), mana = mana, ownWalls = ownWalls, foeWalls = foeWalls,
             slots = slots, kingRecoveries = KingRecoveriesAvailable, raisesRemaining = RaisesAvailable };
     }
 
@@ -1829,7 +1864,7 @@ bool CanSpecialBreak(
             score -= 2000000f;
         else score -= Mathf.Max(0, breaks - guards) * 700f * profile.Risk;
         if(state.extraTurn) score += 2500f;
-        return score+DevelopmentScore(state);
+        return score+DevelopmentScore(state)+ResilienceScore(state);
     }
 
     string PositionKey(StrategicState state, bool includeHand = false)
@@ -1867,7 +1902,7 @@ bool CanSpecialBreak(
             score += GetCardValue(unit.data) * 0.7f * profile.Material + (CanAttack(unit.data) ? 500f * profile.Attack : 0f);
         foreach(var unit in state.foe) score -= GetCardValue(unit.data) * 0.75f;
         score += GuardCoverage(state.own, state.foe) * profile.Guard - GuardCoverage(state.foe, state.own) * 0.7f;
-        score+=DevelopmentScore(state);
+        score+=DevelopmentScore(state)+ResilienceScore(state);
         if(forecast.useReserve) score += reserveDevelopment[Mathf.Max(0, Mathf.Min(6, state.slots - state.own.Count))];
         return score;
     }

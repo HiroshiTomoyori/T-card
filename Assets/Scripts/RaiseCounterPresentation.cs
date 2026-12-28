@@ -4,16 +4,39 @@ using UnityEngine.UI;
 [DisallowMultipleComponent]
 public sealed class RaiseCounterPresentation : MonoBehaviour
 {
-    const string AssetPath = "TCardField/";
-    const int FrameCount = 36;
+    const int FrameCount = 96;
+    const int IdleFrameCount = 180;
     const int AtlasColumns = 8;
-    const int AtlasRows = 5;
-    const float TileSize = 128f;
+    const int AtlasRows = 12;
+    const float TileSize = 192f;
+    const float Pitch = 196f;
+    public const float ClipDuration = FrameCount / 60f;
+    public const float IdleSpeed = .5f;
 
-    [SerializeField, Min(4)] float diamondSize = 28f;
+    [SerializeField, Min(4)] float diamondSize = 40f;
     [SerializeField, Min(0)] float rightGap = 10f;
-    [SerializeField, Min(0)] float verticalGap = 10f;
-    [SerializeField, Min(.1f)] float extinguishDuration = .6f;
+    [SerializeField, Min(0)] float horizontalGap = 10f;
+    [SerializeField, Min(.1f)] float extinguishDuration = ClipDuration;
+    Texture2D idleAtlas, spendAtlas;
+
+    public static Rect FrameUV(int frame, bool idle = false)
+    {
+        int columns = idle ? 10 : AtlasColumns, rows = idle ? 18 : AtlasRows;
+        frame = Mathf.Clamp(frame, 0, (idle ? IdleFrameCount : FrameCount) - 1);
+        return new Rect((frame % columns * Pitch + 2.5f) / (columns * Pitch),
+            ((rows - 1 - frame / columns) * Pitch + 2.5f) / (rows * Pitch),
+            (TileSize - 1f) / (columns * Pitch), (TileSize - 1f) / (rows * Pitch));
+    }
+
+    public static int IdleFrame(float elapsed)
+        => Mathf.Clamp(Mathf.FloorToInt(Mathf.Repeat(Mathf.Max(0, elapsed) * IdleSpeed * 60f, IdleFrameCount)), 0, IdleFrameCount - 1);
+
+    public static int SpentFrame(float elapsed, float duration = ClipDuration)
+    {
+        duration = Mathf.Max(.1f, duration);
+        if (elapsed >= duration) return FrameCount - 1;
+        return Mathf.Clamp(Mathf.FloorToInt(Mathf.Max(0, elapsed) / duration * FrameCount), 0, FrameCount - 1);
+    }
 
     sealed class Side
     {
@@ -26,19 +49,17 @@ public sealed class RaiseCounterPresentation : MonoBehaviour
     readonly Side player = new Side();
     readonly Side opponent = new Side();
     HandDealer dealer;
-    Texture2D spendAtlas;
-    Texture2D emptyFrame;
 
     internal void Initialize(HandDealer owner)
     {
         dealer = owner;
-        spendAtlas = Resources.Load<Texture2D>(AssetPath + "RaiseSpend");
-        emptyFrame = Resources.Load<Texture2D>(AssetPath + "RaiseFrame");
+        idleAtlas = Resources.Load<Texture2D>("TCardRaiseCounter/Rim");
+        spendAtlas = Resources.Load<Texture2D>("TCardRaiseCounter/Pulse");
     }
 
     void LateUpdate()
     {
-        if (dealer == null || spendAtlas == null || emptyFrame == null) return;
+        if (dealer == null || spendAtlas == null || idleAtlas == null) return;
         bool show = !HandDealer.IsRedrawSelecting && (dealer.turnManager == null || !dealer.turnManager.IsBattleEnded);
         UpdateSide(player, dealer.deckPosition, dealer.PlayerRaisesRemaining, show);
         UpdateSide(opponent, dealer.enemyDeckPosition, dealer.EnemyRaisesRemaining, show);
@@ -84,13 +105,24 @@ public sealed class RaiseCounterPresentation : MonoBehaviour
         Vector3 center = view != null ? view.TopPosition : deckArt.TransformPoint(deckArt.rect.center);
         Vector2 localCenter = group.InverseTransformPoint(center);
         float halfDeck = Mathf.Abs(group.InverseTransformVector(deckArt.TransformVector(Vector3.right * deckArt.rect.width * .5f)).x);
-        float offset = (halfDeck + rightGap + diamondSize * .5f) * (enemy ? -1f : 1f);
-        Vector2 markCenter = localCenter + Vector2.right * offset;
+        float rawSize = diamondSize / .60f; // Video diamond occupies 60% of the square canvas.
+        float step = diamondSize + horizontalGap;
+        float groupWidth = rawSize + (side.Marks.Length - 1) * step;
+        float offset = halfDeck + rightGap + groupWidth * .5f;
+        float direction = enemy ? -1f : 1f;
+        Vector2 deckScreen = RectTransformUtility.WorldToScreenPoint(camera, group.TransformPoint(localCenter));
+        float screenScale = Mathf.Abs(RectTransformUtility.WorldToScreenPoint(camera,
+            group.TransformPoint(localCenter + Vector2.right)).x - deckScreen.x);
+        float needed = (halfDeck + rightGap + groupWidth) * screenScale;
+        float preferredSpace = direction > 0 ? Screen.safeArea.xMax - deckScreen.x : deckScreen.x - Screen.safeArea.xMin;
+        float oppositeSpace = direction > 0 ? deckScreen.x - Screen.safeArea.xMin : Screen.safeArea.xMax - deckScreen.x;
+        if (preferredSpace < needed && oppositeSpace > preferredSpace) direction = -direction;
+        Vector2 markCenter = localCenter + Vector2.right * (offset * direction);
         Vector2 screen = RectTransformUtility.WorldToScreenPoint(camera, group.TransformPoint(markCenter));
-        float screenHalfWidth = Mathf.Abs(RectTransformUtility.WorldToScreenPoint(camera,
-            group.TransformPoint(markCenter + Vector2.right * diamondSize * .5f)).x - screen.x);
-        screen.x = Mathf.Clamp(screen.x, Screen.safeArea.xMin + screenHalfWidth + 2f,
-            Screen.safeArea.xMax - screenHalfWidth - 2f);
+        float screenHalfWidth = groupWidth * .5f * screenScale;
+        if (Screen.safeArea.width > screenHalfWidth * 2 + 4)
+            screen.x = Mathf.Clamp(screen.x, Screen.safeArea.xMin + screenHalfWidth + 2f,
+                Screen.safeArea.xMax - screenHalfWidth - 2f);
         if (RectTransformUtility.ScreenPointToLocalPointInRectangle(group, screen, camera, out Vector2 location))
             side.Root.position = group.TransformPoint(location);
 
@@ -108,22 +140,13 @@ public sealed class RaiseCounterPresentation : MonoBehaviour
         for (int i = 0; i < side.Marks.Length; i++)
         {
             var mark = side.Marks[i];
-            mark.rectTransform.sizeDelta = Vector2.one * (diamondSize * 256f / 184f);
-            mark.rectTransform.anchoredPosition = Vector2.up * ((.5f - i) * (diamondSize + verticalGap));
-            float progress = (now - side.SpendStarted[i]) / Mathf.Max(.1f, extinguishDuration);
-            if (i >= remaining && progress >= 1f)
-            {
-                mark.texture = emptyFrame;
-                mark.uvRect = new Rect(0f, 0f, 1f, 1f);
-                continue;
-            }
+            mark.rectTransform.sizeDelta = Vector2.one * rawSize;
+            mark.rectTransform.anchoredPosition = Vector2.right * ((i - (side.Marks.Length - 1) * .5f) * step);
+            bool spent = i >= remaining; // Left-to-right indices: the rightmost is consumed first.
+            mark.texture = spent ? spendAtlas : idleAtlas;
+            int frame = spent ? SpentFrame(now - side.SpendStarted[i], extinguishDuration) : IdleFrame(now);
+            mark.uvRect = FrameUV(frame, !spent);
 
-            int frame = i < remaining ? 0 : Mathf.Clamp((int)(progress * FrameCount), 0, FrameCount - 1);
-            mark.texture = spendAtlas;
-            float inset = .5f / TileSize;
-            mark.uvRect = new Rect((frame % AtlasColumns + inset) / AtlasColumns,
-                (AtlasRows - 1 - frame / AtlasColumns + inset) / AtlasRows,
-                (1f - 2f * inset) / AtlasColumns, (1f - 2f * inset) / AtlasRows);
         }
     }
 

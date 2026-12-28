@@ -35,11 +35,12 @@ Shader "T-card/UI/Card Face Fit"
    {
     float2 size=float2(1,max(i.ratio,.001)),uv=i.face,p=(uv-.5)*size;
     float4 c=tex2D(_MainTex,lerp(_FaceUV.xy,_FaceUV.zw,uv))+_TextureSampleAdd;
+    c.rgb=lerp(c.rgb,lerp(float3(1,1,1),c.rgb,c.a),saturate(_OpaqueFace));
     c.a=lerp(c.a,1,saturate(_OpaqueFace));
     c*=i.color;
     float radius=size.x*_Radius;float2 q=abs(p)-size*.5+radius;
     float d=length(max(q,0))+min(max(q.x,q.y),0)-radius;
-    c.a*=1-smoothstep(-max(fwidth(d),.02),0,d);
+    c.a*=1-smoothstep(-max(fwidth(d),.0005),0,d);
     #ifdef UNITY_UI_CLIP_RECT
     c.a*=UnityGet2DClipping(i.local,_ClipRect);
     #endif

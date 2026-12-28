@@ -1,0 +1,19 @@
+{
+  "fps": 60,
+  "idle": {
+    "source": "Amethyst_Rim.webm",
+    "frames": 180,
+    "columns": 10,
+    "rows": 18,
+    "speed": 0.5
+  },
+  "spend": {
+    "source": "Amethyst_Pulse.webm",
+    "frames": 96,
+    "columns": 8,
+    "rows": 12,
+    "speed": 1
+  },
+  "tile": 192,
+  "pitch": 196
+}

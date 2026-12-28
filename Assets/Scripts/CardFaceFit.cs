@@ -13,7 +13,7 @@ public sealed class CardFaceFit : BaseMeshEffect
     float lastRadius=-1;
     CardShadowSettings config;
     // Draw previews are solid card stock, including backs with partially transparent pixels.
-    public bool opaqueSurface;
+    public bool opaqueSurface=true;
     public static void SetDrawSprite(Image artwork, Sprite sprite)
     {
         if (artwork == null) return;
@@ -24,8 +24,7 @@ public sealed class CardFaceFit : BaseMeshEffect
     }
     public static Vector4 ArtworkUV(Sprite sprite)
     {
-        if(sprite.texture.name=="EmeraldGem")return new Vector4(19f/1004f,23f/1567f,985f/1004f,1546f/1567f);
-        return DataUtility.GetOuterUV(sprite);
+        return CardArtworkBounds.UV(sprite);
     }
     public static void Ensure(Image image)
     {

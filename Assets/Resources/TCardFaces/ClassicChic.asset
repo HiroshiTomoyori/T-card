@@ -1,0 +1,125 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e30fa3014dd64c7bbac0c3e79b52e822, type: 3}
+  m_Name: ClassicChic
+  m_EditorClassIdentifier:
+  displayName: Classic Chic
+  description: A complete classic deck with the Chic Joker.
+  entries:
+  - card: {fileID: 11400000, guid: 6ac6a150efe680c4fa47b77eee52868e, type: 2}
+    artwork: {fileID: -8733831037798014819, guid: 8b948e14dc42c65489c4026550b6e6cc, type: 3}
+  - card: {fileID: 11400000, guid: 3481b10d878b81e4887c7dec81b3849d, type: 2}
+    artwork: {fileID: 9007191085704671349, guid: 2ec1378ce96433f46a65c9384daa1068, type: 3}
+  - card: {fileID: 11400000, guid: 509945cca574d6f47bf7bf88c82249a8, type: 2}
+    artwork: {fileID: 152111207752021937, guid: f01e1eaadac90ff4f993c9d61308cf86, type: 3}
+  - card: {fileID: 11400000, guid: 8d87cc96d3656c5498e90a9dfc9e74bf, type: 2}
+    artwork: {fileID: -344691593163109514, guid: 8e0a670d14dafac4fb4f0e07490b26b4, type: 3}
+  - card: {fileID: 11400000, guid: 1e23bc8256b13384d8b9fb819fdc9a07, type: 2}
+    artwork: {fileID: -5133312106043693880, guid: 374e2cfd88498554fb63ba783e57669a, type: 3}
+  - card: {fileID: 11400000, guid: 0461e5a09b08bf84da2981ceca9f2c6f, type: 2}
+    artwork: {fileID: 1298963056731064576, guid: 489a17b93e6e5b549a503df795defacd, type: 3}
+  - card: {fileID: 11400000, guid: 2ccbe7f0b4230554b922a90c7b939ee1, type: 2}
+    artwork: {fileID: -4286375859664090823, guid: 59f57aae15bfa2e48973961236362fb6, type: 3}
+  - card: {fileID: 11400000, guid: 80b3df5bb5f2c2748a367c162d7f4e18, type: 2}
+    artwork: {fileID: 5359982073366784891, guid: 11559e8a547090c45ad2a3adaa96f419, type: 3}
+  - card: {fileID: 11400000, guid: 07afa93ea8969ad4495e516b388294a7, type: 2}
+    artwork: {fileID: -1222568090744081446, guid: 8f6679169eb0477439d2982aec0888e2, type: 3}
+  - card: {fileID: 11400000, guid: 951de991e57929d48af6a6aad30b6777, type: 2}
+    artwork: {fileID: 392577288434421295, guid: ea3ef37967c4d064392f5b6ddf6c90b9, type: 3}
+  - card: {fileID: 11400000, guid: 223bb5aaa845d494994913ced271d50f, type: 2}
+    artwork: {fileID: -8293683387332802478, guid: 40ecf7c7827be7345bf924390379fda6, type: 3}
+  - card: {fileID: 11400000, guid: 09f777533869de44a9613630be3ae437, type: 2}
+    artwork: {fileID: 7147670303333867416, guid: 5a0cbd5ef35229746acb7199dfb562c4, type: 3}
+  - card: {fileID: 11400000, guid: 71f61b7f74bede74a94ff133196de197, type: 2}
+    artwork: {fileID: -2719750856576500942, guid: d58f72014c5bc8647ad5d89d64fc206a, type: 3}
+  - card: {fileID: 11400000, guid: a7e6bc4b4adbab34397f8b851c088a79, type: 2}
+    artwork: {fileID: 721452637053161989, guid: d840a667e9ea8804594052559d190757, type: 3}
+  - card: {fileID: 11400000, guid: 5f0ec734804903847b5cd11500e22255, type: 2}
+    artwork: {fileID: 8227769892035416637, guid: ee9b9161f9fa89f4086efc6c8f7088e3, type: 3}
+  - card: {fileID: 11400000, guid: 3e0ed2bb8cd495c4788c58a994a555a1, type: 2}
+    artwork: {fileID: -5663207854108841957, guid: 16dbc5155e3d67a4b83510be8e7fe751, type: 3}
+  - card: {fileID: 11400000, guid: 6e18eb872b43fd34dae9d57f043a494e, type: 2}
+    artwork: {fileID: 8841693528127781096, guid: 94307b186634fb74e9788d8ff076a3f1, type: 3}
+  - card: {fileID: 11400000, guid: 9909939f80ab59244b5a88a28aff0579, type: 2}
+    artwork: {fileID: -3696878651466489775, guid: 9ebbd177634d24f4b8c156dab7c3422a, type: 3}
+  - card: {fileID: 11400000, guid: 0d2f119cf31a20f48bbe4412e8396d80, type: 2}
+    artwork: {fileID: -5940349692006919703, guid: 9093dda31c3fee94bb35835fcf437530, type: 3}
+  - card: {fileID: 11400000, guid: 25f17886f6de1644bafe2a2dc18ec46e, type: 2}
+    artwork: {fileID: 44291491892188137, guid: b6aa9c125ab3ca94a8c99cb10d717159, type: 3}
+  - card: {fileID: 11400000, guid: 814a4d0038665a348a97b47d350195b1, type: 2}
+    artwork: {fileID: 488341489377595098, guid: 7c5cda7c8820a0742b73398f5463e999, type: 3}
+  - card: {fileID: 11400000, guid: 436f2e9004e45af46b6afaffbeda65a1, type: 2}
+    artwork: {fileID: 4821457283941090583, guid: 112ac928dd506c6489dc96233b6859fd, type: 3}
+  - card: {fileID: 11400000, guid: dec0e42839d1cd144b6aba899dde26bc, type: 2}
+    artwork: {fileID: 3099767872221060952, guid: 348c1f712ce4c414a8d2005297693425, type: 3}
+  - card: {fileID: 11400000, guid: 538245c0a24a7c64095c672176adfaaf, type: 2}
+    artwork: {fileID: 3667335136044052801, guid: de787081db8388c4b87870ac4100cc1e, type: 3}
+  - card: {fileID: 11400000, guid: a61b236db51b03e4a93c72249afea6d9, type: 2}
+    artwork: {fileID: 7596721597025463220, guid: 9afc6826f7c21a54787859f1577232db, type: 3}
+  - card: {fileID: 11400000, guid: 8dcecc6b57ba3684ca141355c4ad7f17, type: 2}
+    artwork: {fileID: 3909022232252426718, guid: 122260a10a922a94591dc85b8a4cdea8, type: 3}
+  - card: {fileID: 11400000, guid: f937ca5e9a797e94db499dd20458f684, type: 2}
+    artwork: {fileID: -5959320867369574049, guid: 8ebf302d7dc9eef43b69b9f7b80db50e, type: 3}
+  - card: {fileID: 11400000, guid: ed4d0215cb4680046917143f28b1641b, type: 2}
+    artwork: {fileID: -4186533502587462693, guid: c48cbf437eb4eaf4089b2bff1fcced16, type: 3}
+  - card: {fileID: 11400000, guid: a0ea1b3ef7b7e194399776b338cfffb3, type: 2}
+    artwork: {fileID: 2156269875753086015, guid: 9f222607832ac794f858e28854877d63, type: 3}
+  - card: {fileID: 11400000, guid: 87250d8612c6c624ca23dda5d3463dac, type: 2}
+    artwork: {fileID: 4185301821405940330, guid: 9710f753df1c3da40bd08c4fd54cf0d6, type: 3}
+  - card: {fileID: 11400000, guid: c855f3ea6457a664384270d47f127aa0, type: 2}
+    artwork: {fileID: 5319641743738899540, guid: 6f5d30128205b744c84b455ada7df6d0, type: 3}
+  - card: {fileID: 11400000, guid: e6df6d4e4e634924aa732caaab12bd68, type: 2}
+    artwork: {fileID: -5316191876331944822, guid: 510c678ef1e5a184b8c87e9eb47f112b, type: 3}
+  - card: {fileID: 11400000, guid: 453726feb1ab56d4cb138aebe4cac416, type: 2}
+    artwork: {fileID: 7340743718459440764, guid: 329226a82d803fc4aa0467d0fcfe8729, type: 3}
+  - card: {fileID: 11400000, guid: 7b7d865bb3a68e6409c11363ce8b0b13, type: 2}
+    artwork: {fileID: -418058899562165472, guid: 380b235abaa41c3418c1746d227a307d, type: 3}
+  - card: {fileID: 11400000, guid: 4d93507aa18e6304e9f3d808cc10cb44, type: 2}
+    artwork: {fileID: 4942276408197051916, guid: f8b6eb7c281fcd14bbb460d477720440, type: 3}
+  - card: {fileID: 11400000, guid: 61205ed8aa78e104a8cd66374d23d7fb, type: 2}
+    artwork: {fileID: 5205581400928024782, guid: e87c5ba1ed8ef234e80d610e44190f0a, type: 3}
+  - card: {fileID: 11400000, guid: 80eeceb7a2df91e458075a55764cd903, type: 2}
+    artwork: {fileID: -6793359937858632997, guid: 56083407d872cef4ca3249fd1ab0f509, type: 3}
+  - card: {fileID: 11400000, guid: cb4f05511362e724f90fcd23f7c6e284, type: 2}
+    artwork: {fileID: 244132595197174725, guid: 929533e0349c6a045b29ff1b48a30b5b, type: 3}
+  - card: {fileID: 11400000, guid: 584a92364e71cdb4faf431c229f2d655, type: 2}
+    artwork: {fileID: -6506226826545129079, guid: 51c1d7e439cd2f84596a21db35b68b33, type: 3}
+  - card: {fileID: 11400000, guid: 375d6e36735167645b82f0bec3b8f659, type: 2}
+    artwork: {fileID: 21300000, guid: bbb982af11bf458d80f48806aaea3bcc, type: 3}
+  - card: {fileID: 11400000, guid: e36cc1615ef10d24d8fa31889707c563, type: 2}
+    artwork: {fileID: 21300000, guid: bbb982af11bf458d80f48806aaea3bcc, type: 3}
+  - card: {fileID: 11400000, guid: 1d1cf7f2420fad540a053eea4394a592, type: 2}
+    artwork: {fileID: -6225621759782095458, guid: f2a2e07edcfa9db4fbfd2c061b50749a, type: 3}
+  - card: {fileID: 11400000, guid: 2542e8c605483d04d83a473804ce01a7, type: 2}
+    artwork: {fileID: -7742564447628603722, guid: ec5388233ab1a1844a66c01bb23ef878, type: 3}
+  - card: {fileID: 11400000, guid: a35e0bddaf575014888acf4d753a4531, type: 2}
+    artwork: {fileID: 2801959813271186911, guid: 51f09245fd5cf0d4594b6963f7db4ddf, type: 3}
+  - card: {fileID: 11400000, guid: aff0b5116afd0c045bd2855bd65b556d, type: 2}
+    artwork: {fileID: 6648857463320236326, guid: 1d72a4a17529fe74ca2d4cdef424fec5, type: 3}
+  - card: {fileID: 11400000, guid: 7d83d113f71009840b3c2f6714e28195, type: 2}
+    artwork: {fileID: -687160438649483240, guid: 950a6f3b6d92d5849aa8ebc9c4dde4e9, type: 3}
+  - card: {fileID: 11400000, guid: f5810daf0c1c11b4da0e2c62cce980b3, type: 2}
+    artwork: {fileID: 6989553708237941548, guid: e8f3565c47b7d3f49a8c39a63339120b, type: 3}
+  - card: {fileID: 11400000, guid: 781388ae78032ac408a7ccfa3cb2fbf8, type: 2}
+    artwork: {fileID: -8419562364206955232, guid: c02c51f69cdfc6645bcb376b49640183, type: 3}
+  - card: {fileID: 11400000, guid: 2adde0330515afd48bd02b6bb92458b6, type: 2}
+    artwork: {fileID: 6903135097342427594, guid: 4915cacd5b70e6d4b9cbcf6988ca77d2, type: 3}
+  - card: {fileID: 11400000, guid: 3e6809239e57e9341a823e4e18ff605d, type: 2}
+    artwork: {fileID: -933584447422526964, guid: b7b373426b8d9b74aa24bb11c18beffa, type: 3}
+  - card: {fileID: 11400000, guid: 4652edb96181aac48aa3a016c5b3e9f1, type: 2}
+    artwork: {fileID: -7762712640874861190, guid: 60c206b3fbdff1245a006af324a22a96, type: 3}
+  - card: {fileID: 11400000, guid: 6d7db69b79f5d9a4c95b2142b7473374, type: 2}
+    artwork: {fileID: 5589328956444278383, guid: 9ffb41e768c30c343aed565029638d89, type: 3}
+  - card: {fileID: 11400000, guid: 4914114dd0422034b9bb44e0d347002f, type: 2}
+    artwork: {fileID: -6683059324617246445, guid: 2cf7e98dbf590b74ba0f7f92dd2b589e, type: 3}
+  - card: {fileID: 11400000, guid: 1d5be3284c5ba9a4f9362f3f54bf6fd5, type: 2}
+    artwork: {fileID: -7349815669029918639, guid: d9546e1912ed97643b3089d261f70951, type: 3}

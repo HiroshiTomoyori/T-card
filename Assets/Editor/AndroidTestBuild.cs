@@ -22,6 +22,7 @@ public static class AndroidTestBuild
         busy=true;File.Delete(Root+"request");
         var oldArch=PlayerSettings.Android.targetArchitectures;
         var oldId=PlayerSettings.GetApplicationIdentifier(BuildTargetGroup.Android);
+        string oldName=PlayerSettings.productName;
         bool oldBundle=EditorUserBuildSettings.buildAppBundle;
         try {
             File.WriteAllText(Root+"status.txt","Building ARM64 Android APK");
@@ -29,6 +30,13 @@ public static class AndroidTestBuild
             PlayerSettings.Android.optimizedFramePacing=true;
             string id=oldId;
             if(string.IsNullOrEmpty(id)||System.Text.RegularExpressions.Regex.IsMatch(id,@"(^|\.)[0-9]"))id="com.misak.tcard";
+            // Optional separate preview app: preserve an installed app signed with a different key.
+            if(File.Exists(Root+"package-override.txt")) {
+                string previewId=File.ReadAllText(Root+"package-override.txt").Trim();
+                if(!System.Text.RegularExpressions.Regex.IsMatch(previewId,@"^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$"))throw new Exception("Invalid preview application ID");
+                id=previewId;
+                PlayerSettings.productName="T-card Preview";
+            }
             PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android,id);
             EditorUserBuildSettings.buildAppBundle=false;
             string path=Root+"T-card-Android-Test.apk";
@@ -44,6 +52,7 @@ public static class AndroidTestBuild
         finally {
             PlayerSettings.Android.targetArchitectures=oldArch;
             PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android,oldId);
+            PlayerSettings.productName=oldName;
             EditorUserBuildSettings.buildAppBundle=oldBundle;
         }
     }
